@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CashFlow Budget Tracker</title>
+<meta name="description" content="CashFlow Budget Tracker — Interactive personal finance & cash-flow analytics dashboard with Sankey diagrams, 50/30/20 allocation, Safe-to-Spend gauge, Net Worth tracker, and Income-Shock stress tests.">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="CashFlow Budget Tracker — Finance Portfolio Dashboard">
+<meta property="og:description" content="Interactive cash-flow analytics: Sankey flow map, smart spending insights, Safe-to-Spend gauge, Net Worth snapshot, and executive monthly PDF statement.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CashFlow Budget Tracker — Finance Portfolio Dashboard">
+<meta name="twitter:description" content="Interactive personal finance & cash-flow analytics dashboard built for a finance portfolio.">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --green-bg: rgba(21, 128, 61, 0.10);
+    --amber: #B45309;
+    --amber-bg: rgba(180, 83, 9, 0.11);
+    --red: #B91C1C;
+    --red-bg: rgba(185, 28, 28, 0.10);
+    --blue: #1D4ED8;
+    --violet: #6D28D9;
+    --teal: #0F766E;
+    --split: rgba(17, 18, 20, 0.10);
+    --radius-card: 20px;
+    --radius-inner: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --blue: #60A5FA;
+      --violet: #A78BFA;
+      --teal: #2DD4BF;
+      --split: rgba(255, 255, 255, 0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 16px 0;
+    display: grid;
+    gap: 14px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  button, select, input {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    outline: none;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-key {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .btn-icon {
+    width: 44px;
+    padding: 0;
+  }
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  /* Grid layout on wide screens */
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 780px) {
+    .grid-main {
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: start;
+    }
+    .span-2 {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px;
+    min-width: 0;
+  }
+  .hero {
+    background: radial-gradient(120% 120% at 10% 0%, #1E3A8A 0%, #0F172A 55%, #090D16 100%);
+    color: #FFFFFF;
+    overflow: hidden;
+    display: grid;
+    gap: 16px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.72);
+    margin: 0 0 4px;
+  }
+  .hero-num {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+  .hero-pill {
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .hero-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hero-kpi {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-inner);
+    padding: 12px;
+    min-width: 0;
+  }
+  .hero-kpi .k {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 4px;
+  }
+  .hero-kpi .v {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-bar-wrap {
+    display: grid;
+    gap: 6px;
+  }
+  .hero-bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--fill);
+    overflow: hidden;
+  }
+  .hero .track {
+    background: rgba(255, 255, 255, 0.20);
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--key);
+    transition: width 200ms ease-out;
+  }
+  .hero .bar-fill {
+    background: #FFFFFF;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* 50/30/20 allocation */
+  .alloc-list {
+    display: grid;
+    gap: 12px;
+  }
+  .alloc-row {
+    display: grid;
+    gap: 6px;
+  }
+  .alloc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .alloc-name {
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .alloc-vals {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .alloc-vals strong {
+    color: var(--text);
+  }
+
+  /* Chart */
+  .chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+  .chart-svg {
+    width: 100%;
+    height: 170px;
+    display: block;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Category budgets */
+  .cat-list {
+    display: grid;
+    gap: 10px;
+  }
+  .cat-row {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .cat-row:active { transform: scale(0.985); }
+  .cat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cat-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 0;
+  }
+  .cat-right {
+    font-size: 13px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .tag-ok { color: var(--green); background: var(--green-bg); }
+  .tag-warn { color: var(--amber); background: var(--amber-bg); }
+  .tag-over { color: var(--red); background: var(--red-bg); }
+
+  /* Filter chips + Ledger */
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .field:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .field::placeholder { color: var(--faint); }
+
+  .tx-list {
+    display: grid;
+    gap: 4px;
+  }
+  .tx-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 54px;
+    padding: 8px 6px;
+    border-radius: var(--radius-inner);
+  }
+  .tx-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .tx-title {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tx-meta {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .tx-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .tx-amt {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .amt-pos { color: var(--green); }
+  .del-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--faint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .del-btn:hover { color: var(--red); background: var(--fill); }
+
+  /* Sheet modal */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 40;
+    padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+    display: grid;
+    gap: 12px;
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sheet-head h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .form-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  label.lbl {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .footer-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 4px 2px 8px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .prompt-link {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--card);
+  }
+  .empty {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--quiet);
+    font-size: 14px;
+  }
+
+  /* Forecast & Runway */
+  .runway-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-tile {
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 12px;
+    min-width: 0;
+  }
+  .stat-tile .k {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-bottom: 4px;
+  }
+  .stat-tile .v {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .slider-group {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .slider-row {
+    display: grid;
+    gap: 6px;
+  }
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .slider-top span { color: var(--quiet); }
+  .slider-top strong { color: var(--text); }
+  input[type="range"].range {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--fill);
+    cursor: pointer;
+  }
+  input[type="range"].range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--key);
+    cursor: pointer;
+  }
+  .reserve-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .reserve-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .reserve-input {
+    width: 130px;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .forecast-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .forecast-big {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .forecast-gain {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  /* Stress Test & Ratios */
+  .ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (min-width: 640px) {
+    .ratio-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .stress-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* Safe-to-Spend & Net Worth */
+  .duo-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  .duo-col { min-width: 0; display: grid; gap: 12px; align-content: start; }
+  @media (min-width: 780px) {
+    .duo-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
+    .duo-col + .duo-col { padding-left: 22px; border-left: 1px solid var(--split); }
+  }
+  .gauge-wrap svg { width: 100%; max-width: 268px; height: auto; display: block; margin: 0 auto; }
+  .runway-grid.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
+  .runway-grid.trio .v { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint { margin: 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .nw-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .nw-ratio { text-align: right; }
+  .nw-ratio-val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .nw-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--fill); }
+  .nw-seg { height: 100%; transition: width 220ms ease-out; min-width: 0; }
+  .nw-seg-asset { background: var(--green); }
+  .nw-seg-debt { background: var(--red); }
+  .nw-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--quiet); margin-top: 8px; }
+  .nw-legend strong { color: var(--text); font-weight: 700; }
+  .nw-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  @media (max-width: 420px) { .nw-groups { grid-template-columns: 1fr; } }
+  .nw-group { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: var(--radius-inner); background: var(--fill); min-width: 0; }
+  .nw-group-title { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .nw-group .field { background: var(--card); }
+
+  /* Sankey cash-flow map */
+  .sankey-svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  .sk-el { cursor: pointer; transition: opacity 140ms ease-out; }
+  .sk-flow { fill: var(--sk, var(--quiet)); fill-opacity: 0.30; transition: fill-opacity 140ms ease-out, opacity 140ms ease-out; }
+  .sk-node { fill: var(--sk, var(--key)); }
+  .sk-hit { fill: transparent; pointer-events: all; }
+  .sk-label { fill: var(--text); font-weight: 700; }
+  .sk-sub { fill: var(--quiet); font-weight: 500; }
+  .sk-label, .sk-sub { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+  .sk-el.sk-dim { opacity: 0.16; }
+  .sk-el.sk-hl.sk-flow { fill-opacity: 0.78; }
+  .sk-info { display: flex; align-items: flex-start; gap: 9px; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-inner); background: var(--fill); min-height: 54px; }
+  .sk-info .dot { margin-top: 5px; }
+  .sk-info-text { min-width: 0; }
+  .sk-info-title { font-size: 14px; font-weight: 700; }
+  .sk-info-sub { font-size: 12px; color: var(--quiet); margin-top: 1px; }
+
+  /* Smart Insights */
+  .ins-list { display: grid; gap: 8px; }
+  .ins-item { padding: 11px 12px; border-radius: var(--radius-inner); background: var(--fill); display: grid; gap: 4px; }
+  .ins-top { display: flex; align-items: center; gap: 7px; }
+  .ins-title { font-size: 14px; font-weight: 700; }
+  .ins-body { font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+  .ins-act { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.45; }
+
+  /* Executive Monthly Statement */
+  .stmt-preview { margin-top: 0; margin-bottom: 12px; }
+  .stmt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stmt-actions .btn { flex: 1 1 180px; }
+  #printArea { display: none; }
+  @media print {
+    @page { margin: 12mm; }
+    html, body { background: #FFFFFF !important; color: #111827 !important; padding: 0 !important; }
+    .wrap, .sheet-backdrop { display: none !important; }
+    #printArea { display: block !important; background: #FFFFFF; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-9"/></svg>
+      <h1>CashFlow</h1>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="currencyBtn" type="button" title="Switch display currency">USD $</button>
+      <button class="btn" id="exportBtn" type="button">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        CSV
+      </button>
+      <button class="btn btn-key" id="addBtn" type="button">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add
+      </button>
+    </div>
+  </header>
+
+  <main class="grid-main">
+    <!-- Hero Net Cash Flow Card -->
+    <section class="card hero span-2" aria-label="Monthly Cash Flow Summary">
+      <div class="hero-top">
+        <div>
+          <p class="hero-label" id="heroMonthLabel">December 2026 · Net Cash Flow</p>
+          <p class="hero-num" id="heroNet">$0</p>
+        </div>
+        <span class="hero-pill" id="savingsRatePill">Savings Rate 0%</span>
+      </div>
+
+      <div class="hero-kpis">
+        <div class="hero-kpi">
+          <div class="k">Income</div>
+          <div class="v" id="kpiIncome">$0</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="k">Expenses</div>
+          <div class="v" id="kpiExpense">$0</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="k">Invested</div>
+          <div class="v" id="kpiInvest">$0</div>
+        </div>
+      </div>
+
+      <div class="hero-bar-wrap">
+        <div class="hero-bar-meta">
+          <span id="budgetUsedLabel">Budget utilization</span>
+          <span id="budgetUsedPct">0%</span>
+        </div>
+        <div class="track"><div class="bar-fill" id="heroBudgetBar" style="width:0%"></div></div>
+      </div>
+    </section>
+
+    <!-- Safe-to-Spend Today & Net Worth Snapshot -->
+    <section class="card span-2" aria-label="Safe to Spend Today and Net Worth Snapshot">
+      <div class="duo-grid">
+        <div class="duo-col">
+          <div class="card-head">
+            <h2 class="card-title">Safe-to-Spend Today</h2>
+            <span class="tag tag-ok" id="safeTag">On track</span>
+          </div>
+          <div class="gauge-wrap">
+            <svg id="safeGauge" viewBox="0 0 240 140" role="img" aria-label="Safe-to-spend daily gauge"></svg>
+          </div>
+          <div class="runway-grid trio">
+            <div class="stat-tile">
+              <div class="k">Remaining Budget</div>
+              <div class="v" id="safeRemaining">$0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Days Left</div>
+              <div class="v" id="safeDays">0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">20% Savings Target</div>
+              <div class="v" id="safeTarget">$0</div>
+            </div>
+          </div>
+          <p class="hint" id="safeNote"></p>
+        </div>
+
+        <div class="duo-col">
+          <div class="card-head">
+            <h2 class="card-title">Net Worth Snapshot</h2>
+            <span class="tag tag-ok" id="nwTag">Positive</span>
+          </div>
+          <div class="nw-head">
+            <div>
+              <div class="card-sub">Total Net Worth</div>
+              <div class="forecast-big" id="nwTotal">$0</div>
+            </div>
+            <div class="nw-ratio">
+              <div class="card-sub">Debt-to-Asset</div>
+              <div class="nw-ratio-val" id="nwRatio">0%</div>
+            </div>
+          </div>
+          <div class="nw-bar" role="img" aria-label="Assets versus debt">
+            <div class="nw-seg nw-seg-asset" id="nwAssetBar" style="width:100%"></div>
+            <div class="nw-seg nw-seg-debt" id="nwDebtBar" style="width:0%"></div>
+          </div>
+          <div class="nw-legend">
+            <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Assets <strong id="nwAssetsLbl">$0</strong></span>
+            <span class="legend-item"><span class="dot" style="background:var(--red)"></span>Debt <strong id="nwDebtLbl">$0</strong></span>
+          </div>
+          <div class="nw-groups">
+            <div class="nw-group">
+              <div class="nw-group-title">Assets (USD $)</div>
+              <label class="lbl">Cash Reserve
+                <input class="field nw-input" id="nwCash" data-nw="cash" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+              </label>
+              <label class="lbl">ETF &amp; Investments
+                <input class="field nw-input" id="nwEtf" data-nw="etf" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+              </label>
+              <label class="lbl">Other Assets
+                <input class="field nw-input" id="nwOther" data-nw="other" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+              </label>
+            </div>
+            <div class="nw-group">
+              <div class="nw-group-title">Liabilities (USD $)</div>
+              <label class="lbl">Credit Cards
+                <input class="field nw-input" id="nwCard" data-nw="card" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+              </label>
+              <label class="lbl">Student / Personal Loans
+                <input class="field nw-input" id="nwLoans" data-nw="loans" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sankey Cash-Flow Diagram -->
+    <section class="card" aria-label="Cash-Flow Sankey Diagram">
+      <div class="card-head">
+        <h2 class="card-title">Cash-Flow Map</h2>
+        <span class="card-sub">Income → buckets → categories</span>
+      </div>
+      <div class="chart-wrap">
+        <svg class="sankey-svg" id="sankeySvg" viewBox="0 0 420 350" role="img" aria-label="Sankey diagram of income flowing to needs, wants, savings and categories"></svg>
+      </div>
+      <div class="sk-info" id="sankeyInfo" aria-live="polite">
+        <span class="dot" id="skDot" style="background:var(--quiet)"></span>
+        <div class="sk-info-text">
+          <div class="sk-info-title" id="skTitle">Tap or hover a flow</div>
+          <div class="sk-info-sub" id="skSub">See the exact amount and share of income.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart Insights -->
+    <section class="card" aria-label="Smart Insights">
+      <div class="card-head">
+        <h2 class="card-title">Smart Insights</h2>
+        <span class="card-sub">Live rule-based analysis</span>
+      </div>
+      <div class="ins-list" id="insightList"></div>
+    </section>
+
+    <!-- 50/30/20 Allocation + Cash Flow Trend -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">50 / 30 / 20 Benchmark</h2>
+        <span class="card-sub">vs. monthly income</span>
+      </div>
+      <div class="alloc-list" id="allocList"></div>
+
+      <div class="card-head" style="margin-top:20px;margin-bottom:8px;">
+        <h2 class="card-title">6-Month Cash Flow</h2>
+        <span class="card-sub">Income vs. Outflow</span>
+      </div>
+      <div class="chart-wrap">
+        <svg class="chart-svg" id="cashChart" viewBox="0 0 420 170" role="img" aria-label="6-Month Cash Flow Chart"></svg>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Income</span>
+        <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>Expenses</span>
+        <span class="legend-item"><span class="dot" style="background:var(--violet)"></span>Savings / ETF</span>
+      </div>
+    </section>
+
+    <!-- Category Budget Caps -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Budget Caps</h2>
+        <span class="card-sub">Tap a category to adjust cap</span>
+      </div>
+      <div class="cat-list" id="catList"></div>
+    </section>
+
+    <!-- Forecast & Runway Simulator -->
+    <section class="card span-2" aria-label="Forecast and Runway Simulator">
+      <div class="card-head">
+        <h2 class="card-title">Forecast &amp; Emergency Runway</h2>
+        <span class="tag tag-ok" id="runwayTag">Solid</span>
+      </div>
+
+      <div class="reserve-row">
+        <label for="reserveInput">Liquid Cash Reserve (USD $)</label>
+        <input class="reserve-input" id="reserveInput" type="number" min="0" step="100" value="3600">
+      </div>
+
+      <div class="runway-grid">
+        <div class="stat-tile">
+          <div class="k">Emergency Runway</div>
+          <div class="v" id="runwayMonths">0 mo</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">Daily Burn Rate</div>
+          <div class="v" id="burnRate">$0 / day</div>
+        </div>
+      </div>
+
+      <div class="card-head" style="margin-top:6px;margin-bottom:10px;">
+        <h2 class="card-title">Compound Investment What-If</h2>
+        <span class="card-sub">Principal vs. compounded return</span>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-row">
+          <div class="slider-top"><span>Monthly Contribution</span><strong id="simContribVal">$450</strong></div>
+          <input class="range" id="simContrib" type="range" min="50" max="2000" step="25" value="450">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Expected Annual Return</span><strong id="simRateVal">8%</strong></div>
+          <input class="range" id="simRate" type="range" min="2" max="15" step="0.5" value="8">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Investment Horizon</span><strong id="simYearsVal">5 yrs</strong></div>
+          <input class="range" id="simYears" type="range" min="1" max="20" step="1" value="5">
+        </div>
+      </div>
+
+      <div class="forecast-summary">
+        <div>
+          <div class="card-sub">Projected Portfolio Value</div>
+          <div class="forecast-big" id="forecastTotal">$0</div>
+        </div>
+        <div class="forecast-gain" id="forecastGain">+$0 compound gain</div>
+      </div>
+
+      <div class="chart-wrap">
+        <svg class="chart-svg" id="forecastChart" viewBox="0 0 420 150" role="img" aria-label="Compound Growth Forecast"></svg>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>Principal</span>
+        <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Compounded Value</span>
+      </div>
+    </section>
+
+    <!-- Financial Ratios & Stress Test -->
+    <section class="card span-2" aria-label="Financial Ratios and Stress Test">
+      <div class="card-head">
+        <h2 class="card-title">Financial Ratios &amp; Stress Test</h2>
+        <span class="tag tag-ok" id="stressTag">Resilient</span>
+      </div>
+
+      <div class="chips" id="stressChips">
+        <button class="chip active" data-shock="0" type="button">Base Case (0%)</button>
+        <button class="chip" data-shock="0.15" type="button">-15% Income</button>
+        <button class="chip" data-shock="0.20" type="button">-20% Income</button>
+        <button class="chip" data-shock="0.30" type="button">-30% Income</button>
+      </div>
+
+      <div class="ratio-grid">
+        <div class="stat-tile">
+          <div class="k">Stressed Net Flow</div>
+          <div class="v" id="stNet">$0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">Savings Rate</div>
+          <div class="v" id="stSavRate">0%</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">Expense / Income</div>
+          <div class="v" id="stExpRatio">0%</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">Fixed vs Variable</div>
+          <div class="v" id="stFixVar">0 / 0</div>
+        </div>
+      </div>
+      <p class="stress-note" id="stressNote">Simulates an income drop against current fixed and variable expenses.</p>
+    </section>
+
+    <!-- Executive Monthly Statement -->
+    <section class="card span-2" aria-label="Executive Monthly Statement">
+      <div class="card-head">
+        <h2 class="card-title">Executive Monthly Statement</h2>
+        <span class="card-sub" id="stmtPeriod">Statement</span>
+      </div>
+      <div class="ratio-grid stmt-preview">
+        <div class="stat-tile">
+          <div class="k">Net Cash Flow</div>
+          <div class="v" id="stmtNet">$0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">Savings Rate</div>
+          <div class="v" id="stmtSav">0%</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">Net Worth</div>
+          <div class="v" id="stmtNw">$0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">Safe-to-Spend / Day</div>
+          <div class="v" id="stmtSafe">$0</div>
+        </div>
+      </div>
+      <p class="hint">A wealth-management style monthly report: Net Cash Flow, Savings Rate, Net Worth, 50/30/20 allocation, Category Caps vs. Actuals, Stress Test summary, and Top Insights.</p>
+      <div class="stmt-actions">
+        <button class="btn" id="printBtn" type="button">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print / Save PDF
+        </button>
+        <button class="btn btn-key" id="downloadStatementBtn" type="button">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Statement (.html)
+        </button>
+      </div>
+      <p class="hint">Print / Save PDF uses the browser print dialog (desktop and Vercel). On iPhone, Download Statement opens the share sheet so you can save or send the self-contained report.</p>
+    </section>
+
+    <!-- Transaction Ledger -->
+    <section class="card span-2">
+      <div class="card-head">
+        <h2 class="card-title">Transaction Ledger</h2>
+        <span class="card-sub" id="txCountSub">0 entries</span>
+      </div>
+
+      <div class="chips" id="filterChips">
+        <button class="chip active" data-filter="all" type="button">All</button>
+        <button class="chip" data-filter="expense" type="button">Expenses</button>
+        <button class="chip" data-filter="income" type="button">Income</button>
+        <button class="chip" data-filter="invest" type="button">Savings &amp; ETF</button>
+      </div>
+
+      <div class="search-row">
+        <input class="field" id="searchInput" type="search" placeholder="Search merchant, category, or note...">
+      </div>
+
+      <div class="tx-list" id="txList"></div>
+    </section>
+  </main>
+
+  <footer class="footer-links">
+    <span>Built for Finance Portfolio · Local-first persistence</span>
+    <span>CashFlow · Finance Analytics Dashboard</span>
+  </footer>
+</div>
+
+<!-- Add Transaction Sheet -->
+<div class="sheet-backdrop" id="txSheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="txSheetTitle">
+    <div class="sheet-head">
+      <h3 id="txSheetTitle">New Entry</h3>
+      <button class="btn btn-icon" id="closeTxSheet" type="button" aria-label="Close">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="form-grid" id="txForm">
+      <div class="form-row-2">
+        <label class="lbl">Type
+          <select class="field" id="fType">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="invest">Savings / ETF</option>
+          </select>
+        </label>
+        <label class="lbl">Category
+          <select class="field" id="fCat">
+            <option value="Housing">Housing</option>
+            <option value="Food">Food</option>
+            <option value="Transit">Transit</option>
+            <option value="Study">Study &amp; Books</option>
+            <option value="Lifestyle">Lifestyle</option>
+            <option value="ETF / Savings">ETF / Savings</option>
+            <option value="Income">Salary / Stipend</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row-2">
+        <label class="lbl">Amount (USD $)
+          <input class="field" id="fAmt" type="number" step="0.01" min="0.01" placeholder="45.00" required>
+        </label>
+        <label class="lbl">Date
+          <input class="field" id="fDate" type="date" required>
+        </label>
+      </div>
+      <label class="lbl">Description
+        <input class="field" id="fTitle" type="text" placeholder="e.g. Index ETF DCA, Groceries, Part-time pay" required>
+      </label>
+      <button class="btn btn-key" type="submit" style="width:100%;">Save Entry</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Cap Sheet -->
+<div class="sheet-backdrop" id="capSheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="capSheetTitle">
+    <div class="sheet-head">
+      <h3 id="capSheetTitle">Adjust Monthly Cap</h3>
+      <button class="btn btn-icon" id="closeCapSheet" type="button" aria-label="Close">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="form-grid" id="capForm">
+      <label class="lbl" id="capLabel">Monthly Cap (USD $)
+        <input class="field" id="fCapAmt" type="number" step="10" min="10" required>
+      </label>
+      <button class="btn btn-key" type="submit" style="width:100%;">Update Cap</button>
+    </form>
+  </div>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+(function() {
+  const KRW_RATE = 1430;
+  const CATEGORIES = {
+    Housing:       { bucket: 'needs', color: '#2563EB', defaultCap: 450 },
+    Food:          { bucket: 'needs', color: '#0D9488', defaultCap: 280 },
+    Transit:       { bucket: 'needs', color: '#0284C7', defaultCap: 90 },
+    Study:         { bucket: 'needs', color: '#4F46E5', defaultCap: 100 },
+    Lifestyle:     { bucket: 'wants', color: '#D97706', defaultCap: 220 },
+    'ETF / Savings': { bucket: 'savings', color: '#7C3AED', defaultCap: 400 }
+  };
+
+  const BUCKETS = {
+    needs:   { name: 'Needs', color: 'var(--blue)' },
+    wants:   { name: 'Wants', color: 'var(--amber)' },
+    savings: { name: 'Savings & ETF', color: 'var(--violet)' },
+    surplus: { name: 'Unspent Surplus', color: 'var(--teal)' },
+    deficit: { name: 'Shortfall', color: 'var(--red)' }
+  };
+
+  const NW_KEYS = {
+    cash: 'bt_cash_reserve',
+    etf: 'bt_nw_etf',
+    other: 'bt_nw_other_asset',
+    card: 'bt_nw_card_debt',
+    loans: 'bt_nw_loans'
+  };
+  const NW_RESERVE_DEFAULT = 3600;
+
+  const ST_CSS = [
+    '.st-doc{font-family:Pretendard,system-ui,-apple-system,sans-serif;color:#111827;font-size:13px;line-height:1.5;background:#FFFFFF;}',
+    '.st-doc *{box-sizing:border-box;}',
+    '.st-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:18px;border-bottom:2px solid #111827;}',
+    '.st-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6B7280;}',
+    '.st-title{margin:4px 0 2px;font-size:26px;font-weight:800;letter-spacing:-.02em;}',
+    '.st-period{font-size:12px;color:#6B7280;}',
+    '.st-badge{text-align:right;padding:10px 14px;border:1px solid #E5E7EB;border-radius:12px;min-width:160px;}',
+    '.st-badge-k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;font-weight:700;}',
+    '.st-badge-v{font-size:22px;font-weight:800;letter-spacing:-.02em;}',
+    '.st-badge-s{font-size:11px;color:#6B7280;}',
+    '.st-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 22px;}',
+    '.st-kpi{border:1px solid #E5E7EB;border-radius:10px;padding:9px 10px;}',
+    '.st-kpi .k{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#6B7280;font-weight:700;}',
+    '.st-kpi .v{font-size:15px;font-weight:800;margin-top:2px;}',
+    '.st-section{margin-top:22px;break-inside:avoid;}',
+    '.st-section h2{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #111827;}',
+    '.st-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}',
+    '.st-box{border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;}',
+    '.st-box h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B7280;}',
+    '.st-big{font-size:22px;font-weight:800;letter-spacing:-.02em;}',
+    'table.st-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}',
+    '.st-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#6B7280;padding:4px 6px;border-bottom:1px solid #D1D5DB;font-weight:700;}',
+    '.st-tbl td{padding:5px 6px;border-bottom:1px solid #F0F1F3;}',
+    '.st-tbl .num{text-align:right;white-space:nowrap;}',
+    '.st-tbl tr:last-child td{border-bottom:0;}',
+    '.st-total td{font-weight:800;border-top:1px solid #111827;}',
+    '.st-pos{color:#15803D;font-weight:700;}',
+    '.st-neg{color:#B91C1C;font-weight:700;}',
+    '.st-warnT{color:#B45309;font-weight:700;}',
+    '.st-muted{color:#6B7280;font-size:11.5px;}',
+    '.st-note{margin:8px 0 0;font-size:11px;color:#6B7280;}',
+    '.st-insight{padding:9px 0;border-bottom:1px solid #F0F1F3;}',
+    '.st-insight:last-child{border-bottom:0;}',
+    '.st-insight .t{font-weight:800;font-size:13px;}',
+    '.st-insight .b{color:#374151;font-size:12px;margin-top:2px;}',
+    '.st-insight .a{font-weight:700;font-size:12px;margin-top:2px;}',
+    '.st-foot{margin-top:24px;padding-top:10px;border-top:1px solid #E5E7EB;font-size:10.5px;color:#6B7280;}',
+    '@media (max-width:640px){.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.st-two{grid-template-columns:1fr;}.st-head{flex-direction:column;}.st-badge{text-align:left;width:100%;}}'
+  ].join('\n');
+
+  const ST_DOC_CSS = [
+    'html,body{margin:0;background:#EEF0F4;color:#111827;font-family:Pretendard,system-ui,-apple-system,sans-serif;}',
+    '.st-doc{background:#fff;max-width:820px;margin:24px auto;padding:32px 36px;box-shadow:0 4px 24px rgba(0,0,0,.08);}',
+    '@media (max-width:640px){.st-doc{padding:18px;margin:0;}}',
+    '@media print{body{background:#fff;}.st-doc{margin:0;padding:0;box-shadow:none;max-width:none;}}'
+  ].join('\n');
+
+  const DEFAULT_TXS = [
+    { id: 't1', date: '2026-12-01', type: 'income', category: 'Income', title: 'Part-time Analyst Stipend', amount: 1450 },
+    { id: 't2', date: '2026-12-03', type: 'income', category: 'Income', title: 'Tutoring & Research Assist', amount: 420 },
+    { id: 't3', date: '2026-12-04', type: 'expense', category: 'Housing', title: 'Monthly Studio Rent & Utilities', amount: 410 },
+    { id: 't4', date: '2026-12-06', type: 'invest', category: 'ETF / Savings', title: 'S&P 500 ETF Monthly DCA', amount: 350 },
+    { id: 't5', date: '2026-12-09', type: 'expense', category: 'Food', title: 'Groceries & Meal Prep', amount: 138 },
+    { id: 't6', date: '2026-12-12', type: 'expense', category: 'Transit', title: 'Busan Metro & KTX Pass', amount: 64 },
+    { id: 't7', date: '2026-12-15', type: 'expense', category: 'Study', title: 'CFA / Finance Prep Materials', amount: 72 },
+    { id: 't8', date: '2026-12-19', type: 'expense', category: 'Lifestyle', title: 'Coffee & Weekend Dining', amount: 96 },
+    { id: 't9', date: '2026-12-22', type: 'expense', category: 'Food', title: 'Fresh Produce & Protein', amount: 88 },
+    { id: 't10', date: '2026-12-24', type: 'invest', category: 'ETF / Savings', title: 'High-Yield Cash Reserve', amount: 120 }
+  ];
+
+  const HIST_MONTHS = [
+    { label: 'Jul', inc: 1650, exp: 1120, sav: 320 },
+    { label: 'Aug', inc: 1720, exp: 1190, sav: 350 },
+    { label: 'Sep', inc: 1600, exp: 1080, sav: 340 },
+    { label: 'Oct', inc: 1780, exp: 1150, sav: 410 },
+    { label: 'Nov', inc: 1810, exp: 1140, sav: 430 }
+  ];
+
+  let currency = localStorage.getItem('bt_currency') || 'USD';
+  let activeFilter = 'all';
+  let shockPct = 0;
+  let editingCat = null;
+  let skPinned = null;
+  let skHover = null;
+  let skIndex = {};
+  let skNames = {};
+  let lastCtx = null;
+
+  function loadTxs() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('bt_tx_')) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.id && !obj._deleted) items.push(obj);
+        } catch (_) {}
+      }
+    }
+    const deletedIds = new Set();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('bt_del_')) deletedIds.add(k.slice(7));
+    }
+    const existingIds = new Set(items.map(x => x.id));
+    for (const d of DEFAULT_TXS) {
+      if (!existingIds.has(d.id) && !deletedIds.has(d.id)) items.push(d);
+    }
+    return items.sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  function loadCaps() {
+    const caps = {};
+    for (const cat of Object.keys(CATEGORIES)) {
+      const saved = localStorage.getItem('bt_cap_' + cat);
+      caps[cat] = saved ? Number(saved) : CATEGORIES[cat].defaultCap;
+    }
+    return caps;
+  }
+
+  function fmt(usd) {
+    if (currency === 'KRW') {
+      const won = Math.round(usd * KRW_RATE);
+      return '₩' + won.toLocaleString('en-US');
+    }
+    const abs = Math.abs(usd);
+    const str = abs.toLocaleString('en-US', { minimumFractionDigits: abs % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    return (usd < 0 ? '-$' : '$') + str;
+  }
+
+  function render() {
+    const txs = loadTxs();
+    const caps = loadCaps();
+
+    let income = 0, expense = 0, invest = 0;
+    const catTotals = {};
+    for (const c of Object.keys(CATEGORIES)) catTotals[c] = 0;
+
+    let needs = 0, wants = 0, savings = 0;
+    for (const t of txs) {
+      if (t.type === 'income') income += t.amount;
+      else if (t.type === 'invest') {
+        invest += t.amount;
+        savings += t.amount;
+        catTotals['ETF / Savings'] = (catTotals['ETF / Savings'] || 0) + t.amount;
+      } else {
+        expense += t.amount;
+        catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+        const b = CATEGORIES[t.category] ? CATEGORIES[t.category].bucket : 'wants';
+        if (b === 'needs') needs += t.amount;
+        else if (b === 'wants') wants += t.amount;
+        else savings += t.amount;
+      }
+    }
+
+    const netCashFlow = income - expense;
+    const savingsRate = income > 0 ? Math.round((netCashFlow / income) * 1000) / 10 : 0;
+    const totalCap = Object.keys(CATEGORIES).reduce((s, c) => c === 'ETF / Savings' ? s : s + caps[c], 0);
+    const utilPct = totalCap > 0 ? Math.round((expense / totalCap) * 100) : 0;
+
+    document.getElementById('heroNet').textContent = fmt(netCashFlow);
+    document.getElementById('kpiIncome').textContent = fmt(income);
+    document.getElementById('kpiExpense').textContent = fmt(expense);
+    document.getElementById('kpiInvest').textContent = fmt(invest);
+    document.getElementById('savingsRatePill').textContent = 'Savings Rate ' + savingsRate + '%';
+    document.getElementById('budgetUsedLabel').textContent = 'Budget utilization (' + fmt(expense) + ' / ' + fmt(totalCap) + ')';
+    document.getElementById('budgetUsedPct').textContent = utilPct + '%';
+    document.getElementById('heroBudgetBar').style.width = Math.min(100, utilPct) + '%';
+
+    // 50/30/20 allocation
+    const allocData = [
+      { name: 'Needs (Target 50%)', val: needs, target: 50, color: 'var(--blue)' },
+      { name: 'Wants (Target 30%)', val: wants, target: 30, color: 'var(--amber)' },
+      { name: 'Savings & ETF (Target 20%)', val: savings, target: 20, color: 'var(--violet)' }
+    ];
+    const allocEl = document.getElementById('allocList');
+    allocEl.innerHTML = '';
+    for (const a of allocData) {
+      const pct = income > 0 ? Math.round((a.val / income) * 100) : 0;
+      const row = document.createElement('div');
+      row.className = 'alloc-row';
+      row.innerHTML =
+        '<div class="alloc-top">' +
+          '<span class="alloc-name"><span class="dot" style="background:' + a.color + '"></span>' + a.name + '</span>' +
+          '<span class="alloc-vals"><strong>' + pct + '%</strong> · ' + fmt(a.val) + '</span>' +
+        '</div>' +
+        '<div class="track"><div class="bar-fill" style="width:' + Math.min(100, pct) + '%;background:' + a.color + '"></div></div>';
+      allocEl.appendChild(row);
+    }
+
+    // 6-Month Cash Flow SVG Chart
+    renderChart(income, expense, invest);
+
+    // Forecast & Runway
+    renderForecast(expense);
+
+    // Financial Ratios & Stress Test
+    renderStressTest(income, expense, needs, wants);
+
+    // Category Budget Caps
+    const catEl = document.getElementById('catList');
+    catEl.innerHTML = '';
+    for (const cat of Object.keys(CATEGORIES)) {
+      const spent = catTotals[cat] || 0;
+      const cap = caps[cat];
+      const ratio = cap > 0 ? Math.round((spent / cap) * 100) : 0;
+      let tagClass = 'tag-ok', tagText = ratio + '%';
+      if (cat === 'ETF / Savings') {
+        tagClass = ratio >= 100 ? 'tag-ok' : 'tag-warn';
+        tagText = ratio >= 100 ? 'Goal met' : ratio + '% of goal';
+      } else if (ratio > 100) {
+        tagClass = 'tag-over'; tagText = 'Over +' + (ratio - 100) + '%';
+      } else if (ratio >= 85) {
+        tagClass = 'tag-warn'; tagText = ratio + '% used';
+      }
+      const row = document.createElement('div');
+      row.className = 'cat-row';
+      row.innerHTML =
+        '<div class="cat-top">' +
+          '<span class="cat-left"><span class="dot" style="background:' + CATEGORIES[cat].color + '"></span>' + cat + '</span>' +
+          '<span class="cat-right">' + fmt(spent) + ' / ' + fmt(cap) + ' <span class="tag ' + tagClass + '">' + tagText + '</span></span>' +
+        '</div>' +
+        '<div class="track"><div class="bar-fill" style="width:' + Math.min(100, ratio) + '%;background:' + (ratio > 100 && cat !== 'ETF / Savings' ? 'var(--red)' : CATEGORIES[cat].color) + '"></div></div>';
+      row.addEventListener('click', () => openCapSheet(cat, cap));
+      catEl.appendChild(row);
+    }
+
+    // --- Derived context for Safe-to-Spend, Net Worth, Sankey, Insights, Statement ---
+    const now = new Date();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const dayOfMonth = now.getDate();
+    const daysLeft = daysInMonth - dayOfMonth + 1;
+    const savingsTarget = income * 0.2;
+    const incomeCeiling = income > 0 ? income * 0.8 : totalCap;
+    const ceiling = income > 0 ? Math.min(totalCap > 0 ? totalCap : incomeCeiling, incomeCeiling) : totalCap;
+    const remainingBudget = ceiling - expense;
+    const safeDaily = remainingBudget > 0 ? remainingBudget / daysLeft : 0;
+    const spentPct = ceiling > 0 ? expense / ceiling : 0;
+    const pace = dayOfMonth / daysInMonth;
+    const ctx = {
+      txs: txs, caps: caps, income: income, expense: expense, invest: invest,
+      needs: needs, wants: wants, savings: savings, catTotals: catTotals,
+      netCashFlow: netCashFlow, savingsRate: savingsRate, totalCap: totalCap, utilPct: utilPct,
+      daysInMonth: daysInMonth, dayOfMonth: dayOfMonth, daysLeft: daysLeft,
+      savingsTarget: savingsTarget, ceiling: ceiling, remainingBudget: remainingBudget,
+      safeDaily: safeDaily, spentPct: spentPct, pace: pace
+    };
+    ctx.insights = computeInsights(ctx);
+    lastCtx = ctx;
+
+    renderSafe(ctx);
+    renderNetWorth(ctx);
+    renderSankey(ctx);
+    renderInsights(ctx.insights);
+    renderStatementPreview(ctx);
+
+    // Ledger
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = txs.filter(t => {
+      if (activeFilter !== 'all' && t.type !== activeFilter) return false;
+      if (q && !t.title.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    document.getElementById('txCountSub').textContent = filtered.length + ' entries';
+    const txEl = document.getElementById('txList');
+    txEl.innerHTML = '';
+    if (!filtered.length) {
+      txEl.innerHTML = '<div class="empty">No matching transactions. Tap Add to log an entry.</div>';
+      return;
+    }
+    for (const t of filtered) {
+      const row = document.createElement('div');
+      row.className = 'tx-row';
+      const sign = t.type === 'income' ? '+' : '-';
+      const amtClass = t.type === 'income' ? 'tx-amt amt-pos' : 'tx-amt';
+      const color = t.type === 'income' ? 'var(--green)' : (CATEGORIES[t.category] ? CATEGORIES[t.category].color : 'var(--quiet)');
+      row.innerHTML =
+        '<div class="tx-left">' +
+          '<span class="dot" style="background:' + color + '"></span>' +
+          '<div style="min-width:0">' +
+            '<div class="tx-title"></div>' +
+            '<div class="tx-meta">' + t.date + ' · ' + t.category + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tx-right">' +
+          '<span class="' + amtClass + '">' + sign + fmt(t.amount) + '</span>' +
+          '<button class="del-btn" type="button" aria-label="Delete entry"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' +
+        '</div>';
+      row.querySelector('.tx-title').textContent = t.title;
+      row.querySelector('.del-btn').addEventListener('click', () => {
+        localStorage.removeItem('bt_tx_' + t.id);
+        localStorage.setItem('bt_del_' + t.id, '1');
+        render();
+      });
+      txEl.appendChild(row);
+    }
+  }
+
+  function renderChart(curInc, curExp, curSav) {
+    const data = [...HIST_MONTHS, { label: 'Dec', inc: curInc, exp: curExp, sav: curSav }];
+    const maxVal = Math.max(2000, ...data.map(d => Math.max(d.inc, d.exp + d.sav)));
+    const svg = document.getElementById('cashChart');
+    const W = 420, H = 170, padB = 26, padT = 10, chartH = H - padB - padT;
+    let out = '';
+    const groupW = W / data.length;
+    data.forEach((d, idx) => {
+      const x0 = idx * groupW + groupW * 0.2;
+      const bw = 11;
+      const hInc = (d.inc / maxVal) * chartH;
+      const hExp = (d.exp / maxVal) * chartH;
+      const hSav = (d.sav / maxVal) * chartH;
+      out += '<rect x="' + x0 + '" y="' + (padT + chartH - hInc) + '" width="' + bw + '" height="' + hInc + '" rx="4" fill="var(--green)" opacity="0.88"/>';
+      out += '<rect x="' + (x0 + bw + 3) + '" y="' + (padT + chartH - hExp) + '" width="' + bw + '" height="' + hExp + '" rx="4" fill="var(--blue)" opacity="0.88"/>';
+      out += '<rect x="' + (x0 + (bw + 3) * 2) + '" y="' + (padT + chartH - hSav) + '" width="' + bw + '" height="' + hSav + '" rx="4" fill="var(--violet)" opacity="0.88"/>';
+      out += '<text x="' + (idx * groupW + groupW / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="var(--quiet)" font-size="11" font-weight="600">' + d.label + '</text>';
+    });
+    svg.innerHTML = out;
+  }
+
+  function renderForecast(monthlyExpense) {
+    const reserve = Number(localStorage.getItem('bt_cash_reserve') || 3600);
+    const resInput = document.getElementById('reserveInput');
+    if (document.activeElement !== resInput) resInput.value = reserve;
+
+    const burnDaily = monthlyExpense / 30;
+    const runway = monthlyExpense > 0 ? (reserve / monthlyExpense) : 0;
+    document.getElementById('runwayMonths').textContent = runway.toFixed(1) + ' mo';
+    document.getElementById('burnRate').textContent = fmt(burnDaily) + ' / day';
+
+    const rTag = document.getElementById('runwayTag');
+    if (runway >= 6) {
+      rTag.className = 'tag tag-ok'; rTag.textContent = 'Strong (6+ mo)';
+    } else if (runway >= 3) {
+      rTag.className = 'tag tag-warn'; rTag.textContent = 'Solid (3–6 mo)';
+    } else {
+      rTag.className = 'tag tag-over'; rTag.textContent = 'Fragile (<3 mo)';
+    }
+
+    const contrib = Number(document.getElementById('simContrib').value);
+    const rate = Number(document.getElementById('simRate').value);
+    const years = Number(document.getElementById('simYears').value);
+
+    document.getElementById('simContribVal').textContent = fmt(contrib) + ' / mo';
+    document.getElementById('simRateVal').textContent = rate + '%';
+    document.getElementById('simYearsVal').textContent = years + (years === 1 ? ' yr' : ' yrs');
+
+    const rMonthly = rate / 100 / 12;
+    const pts = [];
+    for (let y = 1; y <= years; y++) {
+      const n = y * 12;
+      const principal = contrib * n;
+      const fv = rMonthly > 0 ? contrib * ((Math.pow(1 + rMonthly, n) - 1) / rMonthly) : principal;
+      pts.push({ y, principal, fv });
+    }
+    const last = pts[pts.length - 1];
+    const gain = last.fv - last.principal;
+    document.getElementById('forecastTotal').textContent = fmt(last.fv);
+    document.getElementById('forecastGain').textContent = '+' + fmt(gain) + ' compound gain';
+
+    const svg = document.getElementById('forecastChart');
+    const W = 420, H = 150, padL = 8, padR = 8, padT = 12, padB = 24;
+    const cw = W - padL - padR, ch = H - padT - padB;
+    const maxV = Math.max(1000, last.fv);
+
+    let areaFv = 'M ' + padL + ' ' + (padT + ch);
+    let areaPr = 'M ' + padL + ' ' + (padT + ch);
+    let labels = '';
+    pts.forEach((p, i) => {
+      const x = pts.length === 1 ? padL + cw : padL + (i / (pts.length - 1)) * cw;
+      const yFv = padT + ch - (p.fv / maxV) * ch;
+      const yPr = padT + ch - (p.principal / maxV) * ch;
+      areaFv += ' L ' + x.toFixed(1) + ' ' + yFv.toFixed(1);
+      areaPr += ' L ' + x.toFixed(1) + ' ' + yPr.toFixed(1);
+      if (i === 0 || i === pts.length - 1 || (years >= 6 && i === Math.floor(pts.length / 2))) {
+        labels += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" fill="var(--quiet)" font-size="11" font-weight="600">Y' + p.y + '</text>';
+      }
+    });
+    areaFv += ' L ' + (padL + cw) + ' ' + (padT + ch) + ' Z';
+    areaPr += ' L ' + (padL + cw) + ' ' + (padT + ch) + ' Z';
+
+    svg.innerHTML =
+      '<path d="' + areaFv + '" fill="var(--green)" opacity="0.24"/>' +
+      '<path d="' + areaPr + '" fill="var(--blue)" opacity="0.28"/>' +
+      labels;
+  }
+
+  function renderStressTest(income, expense, needs, wants) {
+    const stressedInc = income * (1 - shockPct);
+    const stressedNet = stressedInc - expense;
+    const savRate = stressedInc > 0 ? Math.round((stressedNet / stressedInc) * 1000) / 10 : 0;
+    const expRatio = stressedInc > 0 ? Math.round((expense / stressedInc) * 1000) / 10 : 0;
+    const totalExp = needs + wants;
+    const fixPct = totalExp > 0 ? Math.round((needs / totalExp) * 100) : 0;
+    const varPct = totalExp > 0 ? 100 - fixPct : 0;
+
+    const netEl = document.getElementById('stNet');
+    netEl.textContent = fmt(stressedNet);
+    netEl.style.color = stressedNet >= 0 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('stSavRate').textContent = savRate + '%';
+    document.getElementById('stExpRatio').textContent = expRatio + '%';
+    document.getElementById('stFixVar').textContent = fixPct + '% / ' + varPct + '%';
+
+    const tag = document.getElementById('stressTag');
+    const note = document.getElementById('stressNote');
+    if (stressedNet < 0) {
+      tag.className = 'tag tag-over'; tag.textContent = 'Cash Deficit';
+      note.textContent = 'At -' + Math.round(shockPct * 100) + '% income, monthly burn exceeds inflows by ' + fmt(Math.abs(stressedNet)) + '. Discretionary Wants (' + fmt(wants) + ') would need trimming.';
+    } else if (savRate < 15) {
+      tag.className = 'tag tag-warn'; tag.textContent = 'Tight Buffer';
+      note.textContent = 'Positive cash flow (' + fmt(stressedNet) + '), but savings rate drops below 15%.';
+    } else {
+      tag.className = 'tag tag-ok'; tag.textContent = 'Resilient';
+      note.textContent = 'Cash flow remains positive with a ' + savRate + '% savings buffer even under ' + (shockPct ? '-' + Math.round(shockPct * 100) + '% income.' : 'base case.');
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function(ch) {
+      if (ch === '&') return '&amp;';
+      if (ch === '<') return '&lt;';
+      if (ch === '>') return '&gt;';
+      if (ch === '"') return '&quot;';
+      return '&#39;';
+    });
+  }
+
+  function periodLabel() {
+    return new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+
+  function todayLabel() {
+    return new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function getReserve() {
+    const r = localStorage.getItem(NW_KEYS.cash);
+    return r === null ? NW_RESERVE_DEFAULT : (Number(r) || 0);
+  }
+
+  function nwAmount(kind) {
+    if (kind === 'cash') return getReserve();
+    const r = localStorage.getItem(NW_KEYS[kind]);
+    return r === null ? 0 : (Number(r) || 0);
+  }
+
+  function netWorthTotals() {
+    const cash = nwAmount('cash');
+    const etf = nwAmount('etf');
+    const other = nwAmount('other');
+    const card = nwAmount('card');
+    const loans = nwAmount('loans');
+    const assets = cash + etf + other;
+    const debt = card + loans;
+    return { cash: cash, etf: etf, other: other, card: card, loans: loans, assets: assets, debt: debt, net: assets - debt };
+  }
+
+  function renderSafe(c) {
+    const tag = document.getElementById('safeTag');
+    let tagClass = 'tag-ok', tagText = 'On track';
+    if (c.ceiling <= 0 && c.expense <= 0) {
+      tagClass = 'tag-ok'; tagText = 'No data';
+    } else if (c.remainingBudget < 0) {
+      tagClass = 'tag-over'; tagText = 'Over budget';
+    } else if (c.spentPct <= c.pace + 0.02) {
+      tagClass = 'tag-ok'; tagText = 'On track';
+    } else {
+      tagClass = 'tag-warn'; tagText = 'Ahead of pace';
+    }
+    tag.className = 'tag ' + tagClass;
+    tag.textContent = tagText;
+
+    const strokeColor = tagClass === 'tag-ok' ? 'var(--green)' : (tagClass === 'tag-warn' ? 'var(--amber)' : 'var(--red)');
+    const R = 86, cx = 120, cy = 112;
+    const len = Math.PI * R;
+    const frac = Math.max(0, Math.min(1, c.spentPct));
+    const off = len * (1 - frac);
+    const dailyTxt = fmt(c.safeDaily);
+    const fs = dailyTxt.length > 9 ? 19 : (dailyTxt.length > 7 ? 23 : 30);
+
+    const ang = Math.PI * (1 - Math.max(0, Math.min(1, c.pace)));
+    const tx1 = cx + (R - 12) * Math.cos(ang), ty1 = cy - (R - 12) * Math.sin(ang);
+    const tx2 = cx + (R + 10) * Math.cos(ang), ty2 = cy - (R + 10) * Math.sin(ang);
+    const arc = 'M ' + (cx - R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 0 1 ' + (cx + R) + ' ' + cy;
+
+    let out = '';
+    out += '<path d="' + arc + '" fill="none" stroke="var(--fill)" stroke-width="14" stroke-linecap="round"/>';
+    if (frac > 0.002) {
+      out += '<path d="' + arc + '" fill="none" stroke="' + strokeColor + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + len.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>';
+    }
+    out += '<line x1="' + tx1.toFixed(1) + '" y1="' + ty1.toFixed(1) + '" x2="' + tx2.toFixed(1) + '" y2="' + ty2.toFixed(1) + '" stroke="var(--text)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>';
+    out += '<text x="120" y="88" text-anchor="middle" fill="var(--text)" font-size="' + fs + '" font-weight="700" letter-spacing="-0.5">' + esc(dailyTxt) + '</text>';
+    out += '<text x="120" y="106" text-anchor="middle" fill="var(--quiet)" font-size="11" font-weight="600">per day · ' + c.daysLeft + (c.daysLeft === 1 ? ' day left' : ' days left') + '</text>';
+    out += '<text x="34" y="134" text-anchor="start" fill="var(--quiet)" font-size="11" font-weight="600">Spent ' + Math.round(c.spentPct * 100) + '%</text>';
+    out += '<text x="206" y="134" text-anchor="end" fill="var(--quiet)" font-size="11" font-weight="600">Budget ' + esc(fmt(c.ceiling)) + '</text>';
+    document.getElementById('safeGauge').innerHTML = out;
+
+    const remEl = document.getElementById('safeRemaining');
+    remEl.textContent = fmt(c.remainingBudget);
+    remEl.style.color = c.remainingBudget < 0 ? 'var(--red)' : '';
+    document.getElementById('safeDays').textContent = c.daysLeft + (c.daysLeft === 1 ? ' day' : ' days');
+    document.getElementById('safeTarget').textContent = fmt(c.savingsTarget);
+
+    const note = document.getElementById('safeNote');
+    if (c.income <= 0 && c.expense <= 0) {
+      note.textContent = 'Add income and expenses to see what you can safely spend each day.';
+    } else if (c.remainingBudget < 0) {
+      note.textContent = 'You have spent ' + fmt(c.expense) + ' against a ' + fmt(c.ceiling) + ' monthly budget — ' + fmt(-c.remainingBudget) + ' over. Trim Wants (' + fmt(c.wants) + ') or pause discretionary spending for the ' + c.daysLeft + ' remaining days.';
+    } else {
+      note.textContent = 'Monthly budget ' + fmt(c.ceiling) + ' = the tighter of your category caps (' + fmt(c.totalCap) + ') and 80% of income (' + fmt(c.income * 0.8) + '). Spending up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' remaining days keeps you on budget and above your 20% savings target (' + fmt(c.savingsTarget) + '). The tick on the gauge marks where a steady spender would be today.';
+    }
+  }
+
+  function renderNetWorth() {
+    const t = netWorthTotals();
+    const inputs = { nwCash: t.cash, nwEtf: t.etf, nwOther: t.other, nwCard: t.card, nwLoans: t.loans };
+    Object.keys(inputs).forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = String(inputs[id]);
+    });
+
+    const totalEl = document.getElementById('nwTotal');
+    totalEl.textContent = fmt(t.net);
+    totalEl.style.color = t.net < 0 ? 'var(--red)' : (t.net > 0 ? 'var(--green)' : '');
+
+    const total = t.assets + t.debt;
+    const assetPct = total > 0 ? (t.assets / total) * 100 : 100;
+    document.getElementById('nwAssetBar').style.width = (total > 0 ? assetPct : 100).toFixed(1) + '%';
+    document.getElementById('nwDebtBar').style.width = (total > 0 ? 100 - assetPct : 0).toFixed(1) + '%';
+    document.getElementById('nwAssetsLbl').textContent = fmt(t.assets);
+    document.getElementById('nwDebtLbl').textContent = fmt(t.debt);
+
+    const ratio = t.assets > 0 ? (t.debt / t.assets) * 100 : null;
+    const ratioEl = document.getElementById('nwRatio');
+    ratioEl.textContent = ratio === null ? (t.debt > 0 ? '—' : '0%') : (Math.round(ratio * 10) / 10) + '%';
+    ratioEl.style.color = ratio === null ? (t.debt > 0 ? 'var(--red)' : '') : (ratio <= 30 ? 'var(--green)' : (ratio <= 60 ? 'var(--amber)' : 'var(--red)'));
+
+    const tag = document.getElementById('nwTag');
+    if (t.net < 0) {
+      tag.className = 'tag tag-over'; tag.textContent = 'Negative';
+    } else if (t.debt <= 0) {
+      tag.className = 'tag tag-ok'; tag.textContent = 'Debt-free';
+    } else if (ratio !== null && ratio <= 30) {
+      tag.className = 'tag tag-ok'; tag.textContent = 'Healthy';
+    } else {
+      tag.className = 'tag tag-warn'; tag.textContent = 'Leveraged';
+    }
+  }
+
+  function buildSankey(c) {
+    const catGroup = {};
+    for (const cat in c.catTotals) {
+      const v = c.catTotals[cat];
+      if (v <= 0) continue;
+      let b;
+      if (cat === 'ETF / Savings') b = 'savings';
+      else b = CATEGORIES[cat] ? CATEGORIES[cat].bucket : 'wants';
+      if (!catGroup[b]) catGroup[b] = [];
+      catGroup[b].push({ id: 'cat:' + cat, label: cat, value: v, color: CATEGORIES[cat] ? CATEGORIES[cat].color : '#64748B' });
+    }
+    for (const b in catGroup) catGroup[b].sort(function(a, b2) { return b2.value - a.value; });
+
+    const bVals = { needs: c.needs, wants: c.wants, savings: c.savings };
+    const outTotal = bVals.needs + bVals.wants + bVals.savings;
+    const leftover = c.income - outTotal;
+    const buckets = [];
+    ['needs', 'wants', 'savings'].forEach(function(id) {
+      if (bVals[id] <= 0) return;
+      buckets.push({ id: id, name: BUCKETS[id].name, value: bVals[id], color: BUCKETS[id].color, children: catGroup[id] || [] });
+    });
+    if (leftover > 0.005) {
+      buckets.push({ id: 'surplus', name: BUCKETS.surplus.name, value: leftover, color: BUCKETS.surplus.color, children: [] });
+    } else if (leftover < -0.005) {
+      buckets.push({ id: 'deficit', name: BUCKETS.deficit.name, value: -leftover, color: BUCKETS.deficit.color, children: [] });
+    }
+    return { income: c.income, out: outTotal, buckets: buckets };
+  }
+
+  function ribbonPath(x1, y1a, y1b, x2, y2a, y2b) {
+    const xm = (x1 + x2) / 2;
+    const n = function(v) { return v.toFixed(1); };
+    return 'M' + n(x1) + ' ' + n(y1a) +
+      'C' + n(xm) + ' ' + n(y1a) + ' ' + n(xm) + ' ' + n(y2a) + ' ' + n(x2) + ' ' + n(y2a) +
+      'L' + n(x2) + ' ' + n(y2b) +
+      'C' + n(xm) + ' ' + n(y2b) + ' ' + n(xm) + ' ' + n(y1b) + ' ' + n(x1) + ' ' + n(y1b) + 'Z';
+  }
+
+  function renderSankey(c) {
+    const svg = document.getElementById('sankeySvg');
+    const m = buildSankey(c);
+    skIndex = {};
+    skNames = {};
+    if (!(c.income > 0)) {
+      svg.style.display = 'none';
+      document.getElementById('skDot').style.background = 'var(--quiet)';
+      document.getElementById('skTitle').textContent = 'No income entries yet';
+      document.getElementById('skSub').textContent = 'Add an income transaction to map where your money flows.';
+      return;
+    }
+    svg.style.display = 'block';
+
+    const W = 420, PAD_T = 40, PAD_B = 8, GAP = 32;
+    const X_LEFT = 6, W_LEFT = 9, X_MID = 166, W_MID = 9, X_RIGHT = 306, W_RIGHT = 8;
+
+    const rightNodes = [];
+    m.buckets.forEach(function(b) {
+      b.children.forEach(function(ch) {
+        rightNodes.push({ id: ch.id, label: ch.label, value: ch.value, color: ch.color, bucket: b.id });
+      });
+    });
+    const rightTotal = rightNodes.reduce(function(s, n) { return s + n.value; }, 0);
+    let scale;
+    if (rightNodes.length) {
+      scale = (292 - GAP * (rightNodes.length - 1)) / Math.max(1, rightTotal);
+    } else {
+      scale = 292 / Math.max(1, m.out + (m.buckets.length ? m.buckets[m.buckets.length - 1].value : c.income));
+    }
+    scale = Math.max(0.03, Math.min(0.6, scale));
+
+    let ry = PAD_T;
+    rightNodes.forEach(function(n) {
+      n.h = Math.max(6, n.value * scale);
+      n.y = ry;
+      ry += n.h + GAP;
+    });
+    const rightBottom = rightNodes.length ? (ry - GAP) : PAD_T;
+
+    const grid = m.buckets.map(function(b) {
+      const kids = rightNodes.filter(function(n) { return n.bucket === b.id; });
+      const h = kids.length ? kids.reduce(function(s, k) { return s + k.h; }, 0) : Math.max(6, b.value * scale);
+      return { b: b, kids: kids, y: 0, h: h };
+    });
+    let prevBottom = null;
+    grid.forEach(function(g) {
+      if (g.kids.length) {
+        g.y = g.kids[0].y;
+        const lastKid = g.kids[g.kids.length - 1];
+        prevBottom = Math.max(prevBottom === null ? 0 : prevBottom, lastKid.y + lastKid.h);
+      } else {
+        g.y = prevBottom === null ? PAD_T : prevBottom + GAP;
+        prevBottom = Math.max(prevBottom === null ? 0 : prevBottom, g.y + g.h);
+      }
+    });
+
+    const gridTop = Math.min.apply(null, grid.map(function(g) { return g.y; }));
+    const gridBottom = Math.max.apply(null, grid.map(function(g) { return g.y + g.h; }));
+    const sumBucketH = grid.reduce(function(s, g) { return s + g.h; }, 0);
+    const leftH = Math.max(6, Math.min(sumBucketH, c.income * scale));
+    const leftTop = gridTop + (gridBottom - gridTop - leftH) / 2;
+
+    const flows = [];
+    const comp = sumBucketH > 0 ? leftH / sumBucketH : 1;
+    let slot = leftTop;
+    grid.forEach(function(g) {
+      const th = g.h * comp;
+      flows.push({ from: 'income', to: g.b.id, value: g.b.value, x1: X_LEFT + W_LEFT, y1a: slot, y1b: slot + th, x2: X_MID, y2a: g.y, y2b: g.y + g.h, color: g.b.color });
+      slot += th;
+    });
+    grid.forEach(function(g) {
+      if (!g.kids.length) return;
+      let s2 = g.y;
+      g.kids.forEach(function(k) {
+        flows.push({ from: g.b.id, to: k.id, value: k.value, x1: X_MID + W_MID, y1a: s2, y1b: s2 + k.h, x2: X_RIGHT, y2a: k.y, y2b: k.y + k.h, color: k.color });
+        s2 += k.h;
+      });
+    });
+
+    skNames['income'] = { label: 'Total Income', color: 'var(--key)', value: c.income };
+    grid.forEach(function(g) { skNames[g.b.id] = { label: g.b.name, color: g.b.color, value: g.b.value }; });
+    rightNodes.forEach(function(n) { skNames[n.id] = { label: n.label, color: n.color, value: n.value }; });
+
+    const H = Math.ceil(Math.max(rightBottom, gridBottom, leftTop + leftH) + PAD_B);
+    const pctStr = function(v) { return Math.round((v / c.income) * 1000) / 10; };
+
+    let out = '';
+    flows.forEach(function(f) {
+      const key = 'flow|' + f.from + '>' + f.to;
+      skIndex[key] = { kind: 'flow', id: key, from: f.from, to: f.to, value: f.value };
+      out += '<path class="sk-el sk-flow" data-sk="' + esc(key) + '" style="--sk:' + f.color + '" d="' + ribbonPath(f.x1, f.y1a, f.y1b, f.x2, f.y2a, f.y2b) + '"/>';
+    });
+
+    function nodeSvg(id, label, value, color, x, y, w, h, pos) {
+      const key = 'node|' + id;
+      skIndex[key] = { kind: 'node', id: id, value: value };
+      let s = '<g class="sk-el" data-sk="' + esc(key) + '">';
+      const hitH = Math.max(h + 8, 20);
+      const hitY = y - (hitH - h) / 2;
+      if (pos === 'left') {
+        s += '<rect class="sk-hit" x="0" y="' + (y - 28).toFixed(1) + '" width="88" height="' + (28 + h).toFixed(1) + '" rx="6"/>';
+      } else if (pos === 'mid') {
+        s += '<rect class="sk-hit" x="' + (x - 4) + '" y="' + hitY.toFixed(1) + '" width="' + (w + 8) + '" height="' + hitH.toFixed(1) + '" rx="6"/>';
+        s += '<rect class="sk-hit" x="' + (x - 2) + '" y="' + (y - 29).toFixed(1) + '" width="112" height="27" rx="6"/>';
+      } else {
+        const cyHit = y + h / 2;
+        s += '<rect class="sk-hit" x="' + (x - 4) + '" y="' + (cyHit - 16).toFixed(1) + '" width="118" height="32" rx="6"/>';
+      }
+      s += '<rect class="sk-node" x="' + x + '" y="' + y.toFixed(1) + '" width="' + w + '" height="' + Math.max(2, h).toFixed(1) + '" rx="' + Math.min(4, Math.max(1, h / 2)).toFixed(1) + '" style="--sk:' + color + '"/>';
+      if (pos === 'left') {
+        s += '<text class="sk-sub" x="' + x + '" y="' + (y - 22).toFixed(1) + '" font-size="11">Total Income</text>';
+        s += '<text class="sk-label" x="' + x + '" y="' + (y - 6).toFixed(1) + '" font-size="14">' + esc(fmt(value)) + '</text>';
+      } else if (pos === 'mid') {
+        s += '<text class="sk-label" x="' + (x + 2) + '" y="' + (y - 17).toFixed(1) + '" font-size="12">' + esc(label) + '</text>';
+        s += '<text class="sk-sub" x="' + (x + 2) + '" y="' + (y - 4).toFixed(1) + '" font-size="11">' + esc(fmt(value)) + ' · ' + pctStr(value) + '%</text>';
+      } else {
+        const cy = y + h / 2;
+        s += '<text class="sk-label" x="' + (x + w + 8) + '" y="' + (cy - 1).toFixed(1) + '" font-size="12">' + esc(label) + '</text>';
+        s += '<text class="sk-sub" x="' + (x + w + 8) + '" y="' + (cy + 11).toFixed(1) + '" font-size="10.5">' + esc(fmt(value)) + ' · ' + pctStr(value) + '%</text>';
+      }
+      s += '</g>';
+      return s;
+    }
+
+    out += nodeSvg('income', 'Total Income', c.income, 'var(--key)', X_LEFT, leftTop, W_LEFT, leftH, 'left');
+    grid.forEach(function(g) { out += nodeSvg(g.b.id, g.b.name, g.b.value, g.b.color, X_MID, g.y, W_MID, g.h, 'mid'); });
+    rightNodes.forEach(function(n) { out += nodeSvg(n.id, n.label, n.value, n.color, X_RIGHT, n.y, W_RIGHT, n.h, 'right'); });
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
+    svg.innerHTML = out;
+    applySkHighlight();
+  }
+
+  function applySkHighlight() {
+    const svg = document.getElementById('sankeySvg');
+    const els = svg.querySelectorAll('.sk-el');
+    if (!els.length) return;
+    let active = skHover || skPinned;
+    if (active && !skIndex[active]) active = null;
+    if (!active) {
+      els.forEach(function(el) { el.classList.remove('sk-hl', 'sk-dim'); });
+      setSkInfo(null);
+      return;
+    }
+    const rel = {};
+    rel[active] = true;
+    const e = skIndex[active];
+    if (e.kind === 'node') {
+      for (const k in skIndex) {
+        const o = skIndex[k];
+        if (o.kind === 'flow' && (o.from === e.id || o.to === e.id)) {
+          rel[k] = true;
+          rel['node|' + o.from] = true;
+          rel['node|' + o.to] = true;
+        }
+      }
+    } else {
+      rel['node|' + e.from] = true;
+      rel['node|' + e.to] = true;
+    }
+    els.forEach(function(el) {
+      const k = el.getAttribute('data-sk');
+      const on = !!rel[k];
+      el.classList.toggle('sk-hl', on);
+      el.classList.toggle('sk-dim', !on);
+    });
+    setSkInfo(active);
+  }
+
+  function setSkInfo(key) {
+    const titleEl = document.getElementById('skTitle');
+    const subEl = document.getElementById('skSub');
+    const dotEl = document.getElementById('skDot');
+    if (!key || !skIndex[key]) {
+      dotEl.style.background = 'var(--quiet)';
+      titleEl.textContent = 'Tap or hover a flow';
+      subEl.textContent = 'Compare any node or ribbon — exact amount and share of income appear here.';
+      return;
+    }
+    const e = skIndex[key];
+    const c = lastCtx;
+    const pct = c && c.income > 0 ? Math.round((e.value / c.income) * 1000) / 10 : 0;
+    if (e.kind === 'node') {
+      const n = skNames[e.id] || { label: e.id, color: 'var(--quiet)' };
+      dotEl.style.background = n.color;
+      titleEl.textContent = n.label;
+      let extra = '';
+      if (e.id === 'income') {
+        extra = ' · source';
+      } else if (e.id.indexOf('cat:') === 0) {
+        for (const k in skIndex) {
+          const o = skIndex[k];
+          if (o.kind === 'flow' && o.to === e.id && skNames[o.from]) { extra = ' · from ' + skNames[o.from].label; break; }
+        }
+      } else {
+        let count = 0;
+        for (const k in skIndex) {
+          const o = skIndex[k];
+          if (o.kind === 'flow' && o.from === e.id && o.to.indexOf('cat:') === 0) count++;
+        }
+        if (count) extra = ' · ' + count + (count === 1 ? ' category' : ' categories');
+      }
+      subEl.textContent = fmt(e.value) + ' · ' + pct + '% of income' + extra;
+    } else {
+      const a = skNames[e.from] || { label: e.from };
+      const b = skNames[e.to] || { label: e.to, color: 'var(--quiet)' };
+      dotEl.style.background = b.color || 'var(--quiet)';
+      titleEl.textContent = a.label + ' → ' + b.label;
+      subEl.textContent = fmt(e.value) + ' · ' + pct + '% of income';
+    }
+  }
+
+  function computeInsights(c) {
+    const out = [];
+    const pct = function(v) { return c.income > 0 ? Math.round((v / c.income) * 1000) / 10 : 0; };
+
+    // 1) Categories over or near their cap
+    const over = [], near = [];
+    for (const cat of Object.keys(CATEGORIES)) {
+      if (cat === 'ETF / Savings') continue;
+      const spent = c.catTotals[cat] || 0;
+      const cap = c.caps[cat];
+      if (cap > 0) {
+        const r = spent / cap;
+        if (r > 1) over.push({ cat: cat, spent: spent, cap: cap, over: spent - cap, r: r });
+        else if (r >= 0.85) near.push({ cat: cat, spent: spent, cap: cap, left: cap - spent, r: r });
+      }
+    }
+    over.sort(function(a, b) { return b.over - a.over; });
+    near.sort(function(a, b) { return b.r - a.r; });
+
+    if (over.length) {
+      const t = over[0];
+      const totalOver = over.reduce(function(s, o) { return s + o.over; }, 0);
+      out.push({
+        sev: 'alert', score: 100,
+        title: t.cat + ' is ' + fmt(t.over) + ' over its ' + fmt(t.cap) + ' cap',
+        body: 'You have spent ' + fmt(t.spent) + ' (' + Math.round(t.r * 100) + '% of cap) with ' + c.daysLeft + ' days left' + (over.length > 1 ? ' — ' + over.length + ' categories are over cap, ' + fmt(totalOver) + ' in total.' : '.'),
+        action: 'Action: trim ' + fmt(totalOver) + ' to bring every category back to its cap.'
+      });
+    } else if (near.length) {
+      const t = near[0];
+      out.push({
+        sev: 'warn', score: 70,
+        title: t.cat + ' is at ' + Math.round(t.r * 100) + '% of its cap',
+        body: 'You have spent ' + fmt(t.spent) + ' of ' + fmt(t.cap) + ' — ' + fmt(t.left) + ' left' + (near.length > 1 ? ', and ' + (near.length - 1) + ' other categor' + (near.length > 2 ? 'ies are' : 'y is') + ' also at 85%+.' : ' with ' + c.daysLeft + ' days to go.'),
+        action: 'Action: keep ' + t.cat + ' under ' + fmt(t.left / Math.max(1, c.daysLeft)) + ' a day for the rest of the month.'
+      });
+    } else if (c.expense > 0 && c.totalCap > 0) {
+      out.push({
+        sev: 'good', score: 50,
+        title: 'Every category is inside its cap',
+        body: 'Spending is at ' + c.utilPct + '% of your ' + fmt(c.totalCap) + ' cap budget, leaving ' + fmt(Math.max(0, c.totalCap - c.expense)) + ' of headroom.',
+        action: 'You can safely spend up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' days left.'
+      });
+    }
+
+    // 2) Anomaly: one charge far above the usual amount for its category
+    const byCat = {};
+    for (const t of c.txs) {
+      if (t.type !== 'expense') continue;
+      if (!byCat[t.category]) byCat[t.category] = [];
+      byCat[t.category].push(t);
+    }
+    let anomaly = null;
+    for (const cat in byCat) {
+      const list = byCat[cat];
+      if (list.length < 2) continue;
+      for (const t of list) {
+        let sum = 0, n = 0;
+        for (const o of list) { if (o !== t) { sum += o.amount; n++; } }
+        const avg = n > 0 ? sum / n : 0;
+        if (avg > 0 && t.amount >= avg * 1.8 && t.amount >= c.income * 0.05) {
+          if (!anomaly || t.amount > anomaly.t.amount) anomaly = { t: t, cat: cat, ratio: t.amount / avg, avg: avg };
+        }
+      }
+    }
+    if (anomaly) {
+      out.push({
+        sev: 'warn', score: 80,
+        title: 'Anomaly: ' + anomaly.cat + ' charge is ' + (Math.round(anomaly.ratio * 10) / 10) + '× your usual',
+        body: anomaly.t.title + ' on ' + anomaly.t.date + ' was ' + fmt(anomaly.t.amount) + ' against a ' + fmt(anomaly.avg) + ' average ' + anomaly.cat + ' entry (' + pct(anomaly.t.amount) + '% of income).',
+        action: 'Action: confirm it is one-off before trusting this month forecast.'
+      });
+    }
+
+    // 3) Largest expense driver
+    let topCat = null, topVal = 0;
+    for (const cat of Object.keys(CATEGORIES)) {
+      if (cat === 'ETF / Savings') continue;
+      const v = c.catTotals[cat] || 0;
+      if (v > topVal) { topVal = v; topCat = cat; }
+    }
+    if (topCat && c.expense > 0) {
+      const share = Math.round((topVal / c.expense) * 100);
+      const cap = c.caps[topCat];
+      out.push({
+        sev: 'info', score: 45,
+        title: topCat + ' drives ' + share + '% of your spending',
+        body: fmt(topVal) + ' of ' + fmt(c.expense) + ' total expenses (' + pct(topVal) + '% of income), using ' + (cap > 0 ? Math.round((topVal / cap) * 100) + '% of its cap' : 'no cap set') + '.',
+        action: 'Action: a 10% trim here frees ' + fmt(topVal * 0.1) + ' a month.'
+      });
+    }
+
+    // 4) Savings rate versus the 20% benchmark
+    if (c.income > 0) {
+      const bench = c.income * 0.2;
+      const diff = c.netCashFlow - bench;
+      if (c.savingsRate >= 20) {
+        out.push({
+          sev: 'good', score: 60,
+          title: 'Savings rate ' + c.savingsRate + '% beats the 20% target',
+          body: 'Net cash flow of ' + fmt(c.netCashFlow) + ' is ' + fmt(diff) + ' ahead of the 20% benchmark (' + fmt(bench) + '). You have invested ' + fmt(c.invest) + ' this month.',
+          action: c.invest < bench ? 'Action: route ' + fmt(bench - c.invest) + ' more into ETF / savings to hit the target in deed, not only on paper.' : 'On track — consider directing the surplus to your ETF or cash reserve.'
+        });
+      } else {
+        out.push({
+          sev: c.savingsRate < 0 ? 'alert' : 'warn', score: 90,
+          title: 'Savings rate ' + c.savingsRate + '% is ' + (Math.round((20 - c.savingsRate) * 10) / 10) + ' pts below the 20% target',
+          body: 'Net cash flow is ' + fmt(c.netCashFlow) + ' against a 20% benchmark of ' + fmt(bench) + '.',
+          action: 'Action: free up ' + fmt(bench - c.netCashFlow) + ' this month — Wants of ' + fmt(c.wants) + ' is your most flexible line.'
+        });
+      }
+    }
+
+    // 5) Fixed versus variable flexibility
+    if (c.expense > 0) {
+      const totalExp = c.needs + c.wants;
+      const fixPct = totalExp > 0 ? Math.round((c.needs / totalExp) * 100) : 0;
+      out.push({
+        sev: 'info', score: 40,
+        title: 'Fixed costs are ' + fixPct + '% of your spending',
+        body: 'Needs ' + fmt(c.needs) + ' (' + pct(c.needs) + '% of income) vs. Wants ' + fmt(c.wants) + ' (' + pct(c.wants) + '%). Discretionary Wants are your quick lever.',
+        action: 'Action: cutting Wants by 25% frees ' + fmt(c.wants * 0.25) + ' a month (' + fmt(c.wants * 0.25 * 12) + ' a year).'
+      });
+    }
+
+    out.sort(function(a, b) { return b.score - a.score; });
+    return out.slice(0, 4);
+  }
+
+  function renderInsights(ins) {
+    const el = document.getElementById('insightList');
+    el.innerHTML = '';
+    if (!ins || !ins.length) {
+      el.innerHTML = '<div class="empty">Add income and expenses to generate insights.</div>';
+      return;
+    }
+    const sevColor = { alert: 'var(--red)', warn: 'var(--amber)', good: 'var(--green)', info: 'var(--blue)' };
+    ins.forEach(function(it) {
+      const row = document.createElement('div');
+      row.className = 'ins-item';
+      row.innerHTML =
+        '<div class="ins-top"><span class="dot" style="background:' + (sevColor[it.sev] || 'var(--quiet)') + '"></span><span class="ins-title"></span></div>' +
+        '<div class="ins-body"></div>' +
+        '<div class="ins-act"></div>';
+      row.querySelector('.ins-title').textContent = it.title;
+      row.querySelector('.ins-body').textContent = it.body;
+      row.querySelector('.ins-act').textContent = it.action;
+      el.appendChild(row);
+    });
+  }
+
+  function renderStatementPreview(c) {
+    const nw = netWorthTotals();
+    document.getElementById('stmtPeriod').textContent = periodLabel() + ' · Monthly report';
+    document.getElementById('stmtNet').textContent = fmt(c.netCashFlow);
+    document.getElementById('stmtSav').textContent = c.savingsRate + '%';
+    document.getElementById('stmtNw').textContent = fmt(nw.net);
+    document.getElementById('stmtSafe').textContent = fmt(c.safeDaily);
+  }
+
+  function buildStatementBody(c) {
+    const nw = netWorthTotals();
+    const ins = c.insights || [];
+    const pctI = function(v) { return c.income > 0 ? Math.round((v / c.income) * 1000) / 10 : 0; };
+    const ratioTxt = nw.assets > 0 ? (Math.round((nw.debt / nw.assets) * 1000) / 10) + '%' : (nw.debt > 0 ? '—' : '0%');
+
+    let h = '<style>' + ST_CSS + '</style>';
+    h += '<div class="st-doc">';
+    h += '<header class="st-head"><div>';
+    h += '<div class="st-kicker">CashFlow · Finance Portfolio</div>';
+    h += '<h1 class="st-title">Executive Monthly Statement</h1>';
+    h += '<div class="st-period">' + esc(periodLabel()) + ' · Prepared ' + esc(todayLabel()) + ' · Figures in ' + (currency === 'KRW' ? 'KRW (₩1,430 per USD)' : 'USD ($)') + '</div>';
+    h += '</div><div class="st-badge"><div class="st-badge-k">Net Cash Flow</div><div class="st-badge-v' + (c.netCashFlow < 0 ? ' st-neg' : '') + '">' + esc(fmt(c.netCashFlow)) + '</div><div class="st-badge-s">Savings rate ' + c.savingsRate + '% · ' + esc(fmt(c.invest)) + ' invested</div></div></header>';
+
+    h += '<div class="st-kpis">';
+    [['Total Income', fmt(c.income)], ['Total Expenses', fmt(c.expense)], ['Invested', fmt(c.invest)], ['Net Cash Flow', fmt(c.netCashFlow)], ['Savings Rate', c.savingsRate + '%']].forEach(function(kv) {
+      h += '<div class="st-kpi"><div class="k">' + kv[0] + '</div><div class="v">' + esc(kv[1]) + '</div></div>';
+    });
+    h += '</div>';
+
+    // 01 Net worth & safe-to-spend
+    h += '<section class="st-section"><h2>01 · Net Worth Snapshot &amp; Safe-to-Spend</h2>';
+    h += '<div class="st-two">';
+    h += '<div class="st-box"><h3>Assets</h3><table class="st-tbl">';
+    h += '<tr><td>Cash Reserve</td><td class="num">' + esc(fmt(nw.cash)) + '</td></tr>';
+    h += '<tr><td>ETF &amp; Investments</td><td class="num">' + esc(fmt(nw.etf)) + '</td></tr>';
+    h += '<tr><td>Other Assets</td><td class="num">' + esc(fmt(nw.other)) + '</td></tr>';
+    h += '<tr class="st-total"><td>Total Assets</td><td class="num">' + esc(fmt(nw.assets)) + '</td></tr>';
+    h += '</table></div>';
+    h += '<div class="st-box"><h3>Liabilities</h3><table class="st-tbl">';
+    h += '<tr><td>Credit Cards</td><td class="num">' + esc(fmt(nw.card)) + '</td></tr>';
+    h += '<tr><td>Student / Personal Loans</td><td class="num">' + esc(fmt(nw.loans)) + '</td></tr>';
+    h += '<tr class="st-total"><td>Total Liabilities</td><td class="num">' + esc(fmt(nw.debt)) + '</td></tr>';
+    h += '</table></div></div>';
+    h += '<div class="st-two" style="margin-top:10px;">';
+    h += '<div class="st-box"><h3>Total Net Worth</h3><div class="st-big' + (nw.net < 0 ? ' st-neg' : '') + '">' + esc(fmt(nw.net)) + '</div><div class="st-muted">Debt-to-Asset Ratio ' + ratioTxt + ' · Assets ' + esc(fmt(nw.assets)) + ' vs. Debt ' + esc(fmt(nw.debt)) + '</div></div>';
+    h += '<div class="st-box"><h3>Safe-to-Spend Today</h3><div class="st-big">' + esc(fmt(c.safeDaily)) + ' / day</div><div class="st-muted">' + c.daysLeft + (c.daysLeft === 1 ? ' day' : ' days') + ' left · remaining budget ' + esc(fmt(c.remainingBudget)) + ' of ' + esc(fmt(c.ceiling)) + ' · spent ' + Math.round(c.spentPct * 100) + '% · 20% savings target ' + esc(fmt(c.savingsTarget)) + '</div></div>';
+    h += '</div></section>';
+
+    // 02 50/30/20
+    h += '<section class="st-section"><h2>02 · 50 / 30 / 20 Allocation</h2>';
+    h += '<table class="st-tbl"><tr><th>Bucket</th><th class="num">Target</th><th class="num">Target Amount</th><th class="num">Actual</th><th class="num">% of Income</th><th>Status</th></tr>';
+    [
+      { name: 'Needs', val: c.needs, target: 50, sav: false },
+      { name: 'Wants', val: c.wants, target: 30, sav: false },
+      { name: 'Savings & ETF', val: c.savings, target: 20, sav: true }
+    ].forEach(function(a) {
+      const targetAmt = c.income * a.target / 100;
+      const actualPct = pctI(a.val);
+      let status, cls;
+      if (a.sav) {
+        if (actualPct >= a.target) { status = 'On target'; cls = 'st-pos'; } else { status = 'Below target'; cls = 'st-neg'; }
+      } else if (actualPct <= a.target) { status = 'Within target'; cls = 'st-pos'; }
+      else { status = 'Over target'; cls = 'st-neg'; }
+      h += '<tr><td>' + a.name + '</td><td class="num">' + a.target + '%</td><td class="num">' + esc(fmt(targetAmt)) + '</td><td class="num">' + esc(fmt(a.val)) + '</td><td class="num">' + actualPct + '%</td><td class="' + cls + '">' + status + '</td></tr>';
+    });
+    h += '<tr class="st-total"><td>Total Income</td><td class="num">100%</td><td class="num">' + esc(fmt(c.income)) + '</td><td class="num">' + esc(fmt(c.needs + c.wants + c.savings)) + '</td><td class="num">' + (c.income > 0 ? Math.round(((c.needs + c.wants + c.savings) / c.income) * 1000) / 10 : 0) + '%</td><td>' + (c.income - c.needs - c.wants - c.savings >= 0 ? 'Surplus ' + esc(fmt(c.income - c.needs - c.wants - c.savings)) : 'Shortfall ' + esc(fmt(c.needs + c.wants + c.savings - c.income))) + '</td></tr>';
+    h += '</table></section>';
+
+    // 03 Category caps vs actuals
+    h += '<section class="st-section"><h2>03 · Category Caps vs. Actuals</h2>';
+    h += '<table class="st-tbl"><tr><th>Category</th><th class="num">Cap</th><th class="num">Actual</th><th class="num">Remaining</th><th class="num">Used</th><th>Status</th></tr>';
+    for (const cat of Object.keys(CATEGORIES)) {
+      const spent = c.catTotals[cat] || 0;
+      const cap = c.caps[cat];
+      const used = cap > 0 ? Math.round((spent / cap) * 100) : 0;
+      const variance = cap - spent;
+      let status, cls;
+      if (cat === 'ETF / Savings') {
+        cls = used >= 100 ? 'st-pos' : 'st-warnT';
+        status = used >= 100 ? 'Goal met' : used + '% of goal';
+      } else if (spent > cap) { cls = 'st-neg'; status = 'Over cap'; }
+      else if (used >= 85) { cls = 'st-warnT'; status = 'Near cap'; }
+      else { cls = 'st-pos'; status = 'Within cap'; }
+      h += '<tr><td>' + esc(cat) + '</td><td class="num">' + esc(fmt(cap)) + '</td><td class="num">' + esc(fmt(spent)) + '</td><td class="num">' + esc(variance < 0 ? '-' + fmt(-variance) : fmt(variance)) + '</td><td class="num">' + used + '%</td><td class="' + cls + '">' + status + '</td></tr>';
+    }
+    h += '</table></section>';
+
+    // 04 Stress test
+    h += '<section class="st-section"><h2>04 · Income-Shock Stress Test</h2>';
+    h += '<table class="st-tbl"><tr><th>Scenario</th><th class="num">Stressed Income</th><th class="num">Net Flow</th><th class="num">Savings Rate</th><th class="num">Expense / Income</th></tr>';
+    [0.15, 0.20, 0.30].forEach(function(p) {
+      const sInc = c.income * (1 - p);
+      const sNet = sInc - c.expense;
+      const sRate = sInc > 0 ? Math.round((sNet / sInc) * 1000) / 10 : 0;
+      const sExp = sInc > 0 ? Math.round((c.expense / sInc) * 1000) / 10 : 0;
+      h += '<tr><td>-' + Math.round(p * 100) + '% Income</td><td class="num">' + esc(fmt(sInc)) + '</td><td class="num ' + (sNet < 0 ? 'st-neg' : 'st-pos') + '">' + esc(fmt(sNet)) + '</td><td class="num">' + sRate + '%</td><td class="num">' + sExp + '%</td></tr>';
+    });
+    h += '</table>';
+    const totalExp = c.needs + c.wants;
+    const fixShare = totalExp > 0 ? Math.round((c.needs / totalExp) * 100) : 0;
+    h += '<p class="st-note">Fixed Needs are ' + fixShare + '% of total expenses (' + esc(fmt(c.needs)) + '); discretionary Wants of ' + esc(fmt(c.wants)) + ' are the flexible buffer in a shock.</p>';
+    h += '</section>';
+
+    // 05 Top insights
+    h += '<section class="st-section"><h2>05 · Top Insights</h2>';
+    if (!ins.length) {
+      h += '<p class="st-note">No insights available yet.</p>';
+    } else {
+      ins.forEach(function(it) {
+        h += '<div class="st-insight"><div class="t">' + esc(it.title) + '</div><div class="b">' + esc(it.body) + '</div><div class="a">' + esc(it.action) + '</div></div>';
+      });
+    }
+    h += '</section>';
+
+    h += '<footer class="st-foot">Generated locally from the device ledger by CashFlow Budget Tracker · ' + esc(periodLabel()) + ' · Figures ' + (currency === 'KRW' ? 'converted at ₩1,430 per USD' : 'in USD') + '. For personal planning only — not financial advice.</footer>';
+    h += '</div>';
+    return h;
+  }
+
+  function buildStatementHTML(c) {
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>CashFlow Executive Statement — ' + esc(periodLabel()) + '</title>\n<style>\n' + ST_DOC_CSS + '\n</style>\n</head>\n<body>\n' + buildStatementBody(c) + '\n</body>\n</html>';
+  }
+
+  function openCapSheet(cat, currentCap) {
+    editingCat = cat;
+    document.getElementById('capSheetTitle').textContent = cat + ' Monthly Cap';
+    document.getElementById('fCapAmt').value = currentCap;
+    document.getElementById('capSheet').classList.add('open');
+  }
+
+  document.getElementById('currencyBtn').addEventListener('click', () => {
+    currency = currency === 'USD' ? 'KRW' : 'USD';
+    localStorage.setItem('bt_currency', currency);
+    document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
+    render();
+  });
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('txSheet').classList.add('open');
+  });
+  document.getElementById('closeTxSheet').addEventListener('click', () => {
+    document.getElementById('txSheet').classList.remove('open');
+  });
+  document.getElementById('closeCapSheet').addEventListener('click', () => {
+    document.getElementById('capSheet').classList.remove('open');
+  });
+
+  document.getElementById('txForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const type = document.getElementById('fType').value;
+    const category = type === 'income' ? 'Income' : (type === 'invest' ? 'ETF / Savings' : document.getElementById('fCat').value);
+    const amount = Number(document.getElementById('fAmt').value);
+    const date = document.getElementById('fDate').value;
+    const title = document.getElementById('fTitle').value.trim();
+    if (!amount || !title) return;
+    const id = 'u' + Date.now();
+    localStorage.setItem('bt_tx_' + id, JSON.stringify({ id, type, category, amount, date, title }));
+    document.getElementById('txForm').reset();
+    document.getElementById('txSheet').classList.remove('open');
+    render();
+  });
+
+  document.getElementById('capForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = Number(document.getElementById('fCapAmt').value);
+    if (editingCat && val > 0) {
+      localStorage.setItem('bt_cap_' + editingCat, String(val));
+      document.getElementById('capSheet').classList.remove('open');
+      render();
+    }
+  });
+
+  document.getElementById('filterChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c === btn));
+    render();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', render);
+
+  document.getElementById('reserveInput').addEventListener('input', (e) => {
+    const val = Math.max(0, Number(e.target.value) || 0);
+    localStorage.setItem('bt_cash_reserve', String(val));
+    render();
+  });
+  ['simContrib', 'simRate', 'simYears'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+  });
+
+  document.getElementById('stressChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    shockPct = Number(btn.dataset.shock) || 0;
+    document.querySelectorAll('#stressChips .chip').forEach(c => c.classList.toggle('active', c === btn));
+    render();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const txs = loadTxs();
+    const lines = ['Date,Type,Category,Title,Amount_USD'];
+    for (const t of txs) {
+      lines.push([t.date, t.type, t.category, '"' + t.title.replace(/"/g, '""') + '"', t.amount].join(','));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cashflow-budget-2026-12.csv';
+    a.click();
+  });
+
+  // Net Worth inputs (persisted per key; never written on load)
+  document.querySelectorAll('.nw-input').forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      const kind = inp.getAttribute('data-nw');
+      if (!kind || !NW_KEYS[kind]) return;
+      const val = Math.max(0, Number(inp.value) || 0);
+      localStorage.setItem(NW_KEYS[kind], String(val));
+      render();
+    });
+  });
+
+  // Sankey interaction: hover on desktop, tap to pin/unpin on touch
+  (function() {
+    const svg = document.getElementById('sankeySvg');
+    const findEl = function(target) {
+      return target && target.closest ? target.closest('[data-sk]') : null;
+    };
+    svg.addEventListener('click', function(e) {
+      const el = findEl(e.target);
+      if (!el) { skPinned = null; applySkHighlight(); return; }
+      const k = el.getAttribute('data-sk');
+      skPinned = (skPinned === k) ? null : k;
+      skHover = null;
+      applySkHighlight();
+    });
+    svg.addEventListener('pointerover', function(e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const el = findEl(e.target);
+      const k = el ? el.getAttribute('data-sk') : null;
+      if (k !== skHover) { skHover = k; applySkHighlight(); }
+    });
+    svg.addEventListener('pointerleave', function() {
+      if (skHover) { skHover = null; applySkHighlight(); }
+    });
+  })();
+
+  // Executive Monthly Statement exports
+  document.getElementById('printBtn').addEventListener('click', function() {
+    if (!lastCtx) return;
+    document.getElementById('printArea').innerHTML = buildStatementBody(lastCtx);
+    window.print();
+  });
+
+  document.getElementById('downloadStatementBtn').addEventListener('click', function() {
+    if (!lastCtx) return;
+    const html = buildStatementHTML(lastCtx);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cashflow-executive-statement.html';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 5000);
+  });
+
+  document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
+  render();
+})();
+</script>
+</body>
+</html>
