@@ -31,7 +31,40 @@ The interface is an Apple-grade design system built from the company's best UI/U
   $$FV = PMT \times \frac{(1 + r)^{n} - 1}{r}$$
   comparing total principal vs. compounded growth over 1–20 years.
 - **Income-Shock Stress Test:** Simulates `-15%`, `-20%`, and `-30%` income shocks to evaluate **Stressed Net Flow**, **Savings Rate**, **Expense-to-Income Ratio**, and **Fixed vs. Variable Cost Split**.
-- **Interactive Ledger & CSV Export:** Add/delete transactions, adjust category monthly caps, search/filter, and export ledger data to `.csv`.
+- **Interactive Ledger & CSV Export:** Add/delete transactions, adjust category monthly caps, search/filter, export ledger data to `.csv`, and import transactions from a 1-tap `#sync=` link (on-device URL-fragment payload).
+
+## 1-Tap Sync Import (`#sync=`)
+
+CashFlow can import transactions from a link whose URL fragment is a URL-safe base64 JSON payload. Nothing is uploaded: the `#sync=...` fragment never leaves the browser (URL fragments are never sent to servers).
+
+```text
+https://<your-site>/#sync=<base64url(JSON)>
+```
+
+Payload (UTF-8 JSON, base64url, padding optional):
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `txns` | array | **Required.** Each item: `{ id?: string, date: "YYYY-MM-DD", name: string, cat: string, type: "income" \| "expense", amount: number, note?: string }` |
+| `currency` | `"USD"` \| `"KRW"` | Optional. The unit of the `amount` values (default `USD`) and the display currency to switch to. `KRW` amounts are converted into the USD ledger at ₩1,430 per USD. |
+| `mode` | `"merge"` \| `"replace"` | Optional, default `merge`. |
+
+- **`merge`** appends only transactions that are not already in the ledger — deduped by `id` when given, otherwise by `date|name|type|amount` (name compared case-insensitively). Re-opening the same link adds nothing.
+- **`replace`** rewrites the whole ledger with the payload's transactions (the built-in sample entries are hidden with `bt_del_*` markers).
+- `cat` is matched to the dashboard's categories (`Housing`, `Food`, `Transit`, `Study`, `Lifestyle`, `ETF / Savings`) or common aliases (`Transport` → `Transit`, `Groceries` → `Food`, `Savings` → `ETF / Savings`). `type: "income"` always lands in `Income`; unknown expense categories fall back to `Lifestyle`. Entries with `date` missing/invalid get today's date, and zero/invalid amounts are skipped.
+- On load and on `hashchange`, CashFlow decodes the fragment, saves entries under `bt_tx_*`, saves `bt_currency` when `currency` is given, re-renders, shows a Liquid Glass toast (`Synced X new transaction(s) to CashFlow`), and clears `#sync=...` with `history.replaceState` so a refresh never re-imports. A malformed link shows a short error toast and changes nothing.
+
+Example payload builder (Node.js):
+
+```js
+const payload = {
+  txns: [{ date: '2026-12-26', name: 'Toss coffee', cat: 'Food', type: 'expense', amount: 4500 }],
+  currency: 'KRW',
+  mode: 'merge'
+};
+const token = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+console.log('https://hasanboii.github.io/cashflowbudget-tracker/#sync=' + token);
+```
 
 ## Deploy to Vercel in 60 Seconds
 

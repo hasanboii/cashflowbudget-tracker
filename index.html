@@ -964,12 +964,61 @@
     .wrap, .sheet-backdrop, .glass-nav, .island-wrap { display: none !important; }
     #printArea { display: block !important; background: #FFFFFF; }
   }
+  /* ===== 1-Tap #sync= Import toast (Liquid Glass) ===== */
+  .sync-toast {
+    position: fixed;
+    left: 50%;
+    top: calc(12px + env(safe-area-inset-top));
+    transform: translate(-50%, -18px) scale(0.97);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10000;
+    max-width: min(92vw, 460px);
+    width: max-content;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px 12px 14px;
+    border-radius: 24px;
+    background: var(--glass-bg);
+    color: var(--text);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    transition: opacity 0.26s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sync-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .sync-toast .sync-dot {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--green-bg);
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .sync-toast.is-error .sync-dot { background: var(--red-bg); color: var(--red); }
+  @media print { .sync-toast { display: none !important; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 </style>
 </head>
 <body>
+<!-- 1-Tap #sync= Import toast -->
+<div class="sync-toast" id="syncToast" role="status" aria-live="polite">
+  <span class="sync-dot" id="syncToastIcon" aria-hidden="true">✓</span>
+  <span id="syncToastText"></span>
+</div>
 <!-- ===== iOS 16–18 Dynamic Island / Live Activity pill ===== -->
 <div class="island-wrap">
   <div class="island" id="island">
@@ -2942,8 +2991,253 @@
     }, { passive: true });
   })();
 
+  // ===== 1-Tap #sync= Import (100% on-device — the URL fragment never leaves the browser) =====
+  // Link: <page-url>#sync=<URL-safe base64 of UTF-8 JSON>
+  // JSON: { txns: [ { id?, date: "YYYY-MM-DD", name, cat, type: "income"|"expense", amount, note? } ],
+  //         currency?: "USD"|"KRW", mode?: "merge"|"replace" }
+  // • amount values are in the payload's currency (default USD, the ledger's base unit).
+  //   currency:"KRW" converts each amount to USD at KRW_RATE and switches the display to KRW.
+  // • mode:"merge" (default) appends only transactions that are not already in the ledger,
+  //   deduping by id (when provided) or by date|name|type|amount.
+  // • mode:"replace" rewrites the whole ledger with the payload's transactions.
+  let syncToastTimer = null;
+
+  function showSyncToast(message, isError) {
+    const el = document.getElementById('syncToast');
+    if (!el) return;
+    const txt = document.getElementById('syncToastText');
+    const icon = document.getElementById('syncToastIcon');
+    if (txt) txt.textContent = message;
+    if (icon) icon.textContent = isError ? '!' : '✓';
+    el.classList.toggle('is-error', !!isError);
+    el.classList.add('show');
+    clearTimeout(syncToastTimer);
+    syncToastTimer = setTimeout(function() { el.classList.remove('show'); }, isError ? 4600 : 3800);
+  }
+
+  function syncDecodePayload(token) {
+    let t = String(token == null ? '' : token).trim();
+    try { t = decodeURIComponent(t); } catch (_) {}
+    t = t.replace(/\s+/g, '');
+    if (!t) throw new Error('empty');
+    const std = t.replace(/-/g, '+').replace(/_/g, '/');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(std)) throw new Error('encoding');
+    const body = std.replace(/=+$/, '');
+    if (body.length % 4 === 1) throw new Error('encoding');
+    const padded = body + '='.repeat((4 - (body.length % 4)) % 4);
+    const bin = atob(padded);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    let json;
+    if (typeof TextDecoder !== 'undefined') {
+      json = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } else {
+      json = decodeURIComponent(escape(bin));
+    }
+    const payload = JSON.parse(json.replace(/^\uFEFF/, ''));
+    if (!payload || typeof payload !== 'object') throw new Error('payload');
+    return payload;
+  }
+
+  function syncNormalizeCat(cat, type) {
+    if (type === 'income') return 'Income';
+    const raw = String(cat == null ? '' : cat).trim();
+    for (const k of Object.keys(CATEGORIES)) {
+      if (k.toLowerCase() === raw.toLowerCase()) return k;
+    }
+    const key = raw.toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+    if (!key) return type === 'invest' ? 'ETF / Savings' : 'Lifestyle';
+    const rules = [
+      [/food|grocer|grocery|meal|coffee|cafe|restaurant|lunch|dinner|breakfast|snack|eat|drink|bakery|convenience/, 'Food'],
+      [/hous|rent|utilit|electric|water|internet|wifi|maintenance|apartment/, 'Housing'],
+      [/transit|transport|bus|metro|subway|taxi|ktx|train|fuel|parking|toll|flight|uber/, 'Transit'],
+      [/study|book|course|tuition|education|school|university|class|exam|stationery|supplies/, 'Study'],
+      [/etf|saving|invest|stock|fund|dca|pension/, 'ETF / Savings'],
+      [/lifestyle|shopping|entertain|movie|game|hobby|cloth|fashion|beauty|gift|subscription|personal/, 'Lifestyle']
+    ];
+    for (const rule of rules) {
+      if (rule[0].test(key)) return rule[1];
+    }
+    return type === 'invest' ? 'ETF / Savings' : 'Lifestyle';
+  }
+
+  function syncIsValidYmd(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1) return false;
+    return d <= new Date(y, mo, 0).getDate();
+  }
+
+  function syncNormalizeTxn(raw, scale) {
+    if (!raw || typeof raw !== 'object') return null;
+    const rawType = String(raw.type == null ? '' : raw.type).trim().toLowerCase();
+    let type = 'expense';
+    if (rawType === 'income' || rawType === 'in' || rawType === 'credit') type = 'income';
+    else if (rawType === 'invest' || rawType === 'investment' || rawType === 'saving' || rawType === 'savings' || rawType === 'etf') type = 'invest';
+
+    let amountRaw;
+    if (typeof raw.amount === 'number') amountRaw = raw.amount;
+    else amountRaw = parseFloat(String(raw.amount == null ? '' : raw.amount).replace(/[^0-9.\-]/g, ''));
+    if (!isFinite(amountRaw) || amountRaw === 0) return null;
+    const amount = Math.round(Math.abs(amountRaw) * scale * 10000) / 10000;
+    if (!isFinite(amount) || amount <= 0) return null;
+
+    let date = String(raw.date == null ? '' : raw.date).trim().slice(0, 10);
+    if (!syncIsValidYmd(date)) {
+      const now = new Date();
+      date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
+
+    let category = syncNormalizeCat(raw.cat != null ? raw.cat : raw.category, type);
+    if (type !== 'income' && category === 'ETF / Savings') type = 'invest';
+    if (type === 'income') category = 'Income';
+
+    let title = String(raw.name != null ? raw.name : (raw.title != null ? raw.title : '')).trim();
+    if (!title) title = type === 'income' ? 'Imported income' : (type === 'invest' ? 'Imported savings' : 'Imported expense');
+
+    const txn = { id: '', type: type, category: category, amount: amount, date: date, title: title.slice(0, 120) };
+    const note = raw.note == null ? '' : String(raw.note).trim();
+    if (note) txn.note = note.slice(0, 240);
+    if (typeof raw.id === 'string' && raw.id.trim()) txn.id = raw.id.trim().slice(0, 80);
+    return txn;
+  }
+
+  function syncFingerprint(t) {
+    return [t.date, String(t.title || '').trim().toLowerCase(), t.type, Number(t.amount).toFixed(2)].join('|');
+  }
+
+  function applySyncPayload(payload) {
+    const isArr = Array.isArray(payload);
+    const list = isArr ? payload : payload.txns;
+    if (!Array.isArray(list)) throw new Error('no-txns');
+    const mode = (!isArr && String(payload.mode || '').trim().toLowerCase() === 'replace') ? 'replace' : 'merge';
+
+    let displayCur = null;
+    let scale = 1;
+    if (!isArr) {
+      const cur = String(payload.currency || '').trim().toUpperCase();
+      if (cur === 'KRW') { displayCur = 'KRW'; scale = 1 / KRW_RATE; }
+      else if (cur === 'USD') { displayCur = 'USD'; scale = 1; }
+    }
+
+    const incoming = [];
+    for (const raw of list) {
+      const t = syncNormalizeTxn(raw, scale);
+      if (t) incoming.push(t);
+    }
+    if (mode === 'replace' && incoming.length === 0) throw new Error('no-valid-txns');
+
+    const existing = mode === 'merge' ? loadTxs() : [];
+    const seenIds = new Set(existing.map(function(t) { return t.id; }));
+    const seenFps = new Set(existing.map(syncFingerprint));
+    const picked = [];
+    let skipped = 0;
+    for (const t of incoming) {
+      const fp = syncFingerprint(t);
+      const dup = (t.id && seenIds.has(t.id)) || seenFps.has(fp);
+      if (dup) { skipped++; continue; }
+      if (!t.id) t.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      while (seenIds.has(t.id)) t.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      seenIds.add(t.id);
+      seenFps.add(fp);
+      picked.push(t);
+    }
+    if (mode === 'replace' && picked.length === 0) throw new Error('no-valid-txns');
+
+    try {
+      if (mode === 'replace') {
+        const dead = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.indexOf('bt_tx_') === 0 || k.indexOf('bt_del_') === 0)) dead.push(k);
+        }
+        for (const k of dead) localStorage.removeItem(k);
+        const written = new Set();
+        for (const t of picked) {
+          localStorage.setItem('bt_tx_' + t.id, JSON.stringify(t));
+          written.add(t.id);
+        }
+        // Keep the built-in sample entries from reappearing after a replace.
+        for (const d of DEFAULT_TXS) {
+          if (!written.has(d.id)) localStorage.setItem('bt_del_' + d.id, '1');
+        }
+      } else {
+        for (const t of picked) {
+          if (localStorage.getItem('bt_del_' + t.id) !== null) localStorage.removeItem('bt_del_' + t.id);
+          localStorage.setItem('bt_tx_' + t.id, JSON.stringify(t));
+        }
+      }
+      if (displayCur) localStorage.setItem('bt_currency', displayCur);
+    } catch (_) {
+      const err = new Error('storage');
+      throw err;
+    }
+
+    if (displayCur) {
+      currency = displayCur;
+      const cb = document.getElementById('currencyBtn');
+      if (cb) cb.textContent = displayCur === 'USD' ? 'USD $' : 'KRW ₩';
+    }
+    return { mode: mode, added: picked.length, skipped: skipped, currency: displayCur };
+  }
+
+  function applySyncFromHash() {
+    const hash = location.hash || '';
+    if (hash.indexOf('#sync=') !== 0) return false;
+    let payload = null;
+    let failed = false;
+    try {
+      payload = syncDecodePayload(hash.slice(6));
+      const list = Array.isArray(payload) ? payload : payload.txns;
+      if (!Array.isArray(list)) throw new Error('no-txns');
+    } catch (_) {
+      failed = true;
+    }
+
+    // Clear #sync=... from the URL bar so a refresh never re-imports.
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (_) {
+      try { location.hash = ''; } catch (__) {}
+    }
+
+    if (failed) {
+      showSyncToast("That sync link couldn't be read — nothing was imported", true);
+      return true;
+    }
+    const list = Array.isArray(payload) ? payload : payload.txns;
+    if (!list.length) {
+      showSyncToast('That sync link has no transactions — nothing changed', true);
+      return true;
+    }
+
+    let res;
+    try {
+      res = applySyncPayload(payload);
+    } catch (e) {
+      if (e && e.message === 'storage') showSyncToast("Couldn't save the sync — device storage is full", true);
+      else showSyncToast("That sync link couldn't be read — nothing was imported", true);
+      return true;
+    }
+
+    render();
+    if (res.added === 0) {
+      showSyncToast(res.skipped + ' transaction' + (res.skipped === 1 ? ' was' : 's were') + ' already in CashFlow');
+    } else if (res.mode === 'replace') {
+      showSyncToast('Replaced ledger with ' + res.added + ' transaction' + (res.added === 1 ? '' : 's'));
+    } else {
+      let msg = 'Synced ' + res.added + ' new transaction' + (res.added === 1 ? '' : 's') + ' to CashFlow';
+      if (res.skipped > 0) msg += ' · ' + res.skipped + ' duplicate' + (res.skipped === 1 ? '' : 's') + ' skipped';
+      showSyncToast(msg);
+    }
+    return true;
+  }
+
   document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
   render();
+  applySyncFromHash();
+  window.addEventListener('hashchange', applySyncFromHash);
 })();
 </script>
 </body>
