@@ -2,6 +2,8 @@
 
 A zero-dependency, local-first personal finance and cash-flow analytics web app built for a Finance portfolio. It goes beyond basic expense logging by modeling **50/30/20 allocation benchmarks**, **emergency fund runway**, **compound investment forecasting**, **income-shock stress testing**, an **interactive Sankey cash-flow map**, a **rule-based analyst insights engine**, a **safe-to-spend daily gauge with a net worth snapshot**, and an **executive monthly statement** export — wrapped in an interactive layer: a **⌘K command palette**, **click-to-filter Sankey and 6-month chart**, **live What-If budget-cap sliders**, **1-click recruiter personas**, and **drag-and-drop JSON / CSV import**.
 
+It also ships as an installable **Progressive Web App** with a **mobile floating Liquid Glass tab bar** and **Apple micro-interactions** — animated rolling numbers, a pointer-tracking 3D hero card with specular sheen, and staggered Bento entrances.
+
 The interface is an Apple-grade design system built from the company's best UI/UX and product innovations of 2019–2026 — Liquid Glass, Dynamic Island, Focus modes, Activity Rings and Apple Intelligence — with zero external libraries, fonts, trackers, or network calls.
 
 ## Apple Design System (2019–2026)
@@ -33,6 +35,14 @@ The interface is an Apple-grade design system built from the company's best UI/U
 - **Income-Shock Stress Test:** Simulates `-15%`, `-20%`, and `-30%` income shocks to evaluate **Stressed Net Flow**, **Savings Rate**, **Expense-to-Income Ratio**, and **Fixed vs. Variable Cost Split**.
 - **Interactive Ledger & CSV Export:** Add/delete transactions, adjust category monthly caps, search/filter, export ledger data to `.csv`, and import transactions from a 1-tap `#sync=` link (on-device URL-fragment payload).
 - **Loans & Qarz (Receivables & Payables):** A Wallet-style module that keeps money you lend and borrow out of the ledger so it never distorts the 50/30/20 split or Savings Rate. It shows **Total Lent (Owed to you)**, **Total Borrowed (You owe)** and **Net Receivables** for open loans, plus the count of open and settled loans. Add an entry with person/counterparty, type (`Lent` / `Borrowed`), amount (entered in the active currency and stored in the USD base), date, optional due date and note; open loans carry a due/overdue tag and a 1-tap **Mark Repaid / Reopen** toggle plus delete. Loans are listed under the Ledger Focus mode, appear in the Executive Statement, are appended to the CSV export and are included in a **Backup JSON** export (also a valid `#sync=` payload). Saved under `bt_loan_*` keys, with `bt_delloan_*` markers hiding the demo loans once real data replaces them.
+
+## Apple Micro-Interactions & Mobile PWA
+
+- **Rolling numbers** — hero Net Cash Flow, Income, Expenses, Savings Rate, Emergency Runway and the Stress Test readouts tween smoothly (ease-out cubic, 560 ms) when switching personas, toggling USD/KRW, syncing, or changing stress shocks. Range-slider drags stay instant and `prefers-reduced-motion: reduce` disables the tween.
+- **3D Apple Card tilt + specular sheen** — the Hero card tilts up to ±3.5° toward the pointer with a radial glass highlight in Light and Dark mode, easing back on `pointerleave`; disabled on touch-only pointers and reduced motion.
+- **Staggered Bento entrance** — switching Focus modes fades and springs each visible section in sequence (42 ms stagger).
+- **Mobile floating Liquid Glass tab bar** (`≤760px`) — fixed bottom pill with **Overview · Analytics · Forecast · Ledger · ＋ Add**, synced with the Focus state and `⌘K` switcher; body and footer padding clear the bar and `env(safe-area-inset-bottom)`.
+- **Installable PWA + offline shell** — `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` and a network-first `sw.js` (HTML network-first, cached shell fallback offline) registered only on HTTPS/localhost. When Chrome fires `beforeinstallprompt`, an **Install App** action appears in `⌘K`; iOS Safari supports **Add to Home Screen** with standalone chrome.
 
 ## Interactive Upgrades
 
@@ -131,7 +141,7 @@ console.log('https://hasanboii.github.io/cashflowbudget-tracker/#sync=' + token)
 
 ## Deploy to Vercel in 60 Seconds
 
-1. Create a new GitHub repository and push the contents of this folder (`index.html`, `vercel.json`, `robots.txt`, `sitemap.xml`, `README.md`).
+1. Create a new GitHub repository and push the contents of this folder (`index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `vercel.json`, `robots.txt`, `sitemap.xml`, `README.md`).
 2. Go to [vercel.com/new](https://vercel.com/new) and import your repository.
 3. Keep Framework Preset as **Other** and click **Deploy** — no build step required.
 4. Once the live URL is known, update the `<loc>` in `sitemap.xml` to match it, then submit the sitemap in Google Search Console if you want it indexed.
@@ -141,4 +151,5 @@ console.log('https://hasanboii.github.io/cashflowbudget-tracker/#sync=' + token)
 - Vanilla HTML5, CSS3 (custom properties for semantic theming, `backdrop-filter` Liquid Glass, CSS `@property` animation, responsive Bento grid + light/dark/auto modes), and ES6 JavaScript — a single self-contained `index.html`
 - Custom inline SVG data visualizations (Sankey cash-flow diagram, safe-to-spend gauge, 50/30/20 activity rings, budget utilization ring, 6-month grouped bar chart, compound growth area curve) — zero external libraries, fonts, or network calls; plus four optional `@lucasmarkes/hairline` interactive wireframe figures lazily imported from esm.sh with a silent offline fallback
 - `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_del_*`, `bt_loan_*`, `bt_delloan_*`, `bt_cap_*`, `bt_nw_*`, `bt_savings_target`, `bt_persona`, `bt_persona_backup`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV (ledger + Loans & Qarz block), Backup JSON (now including `savingsTarget`) and self-contained HTML statement export (`@media print` for PDF)
+- PWA layer: Web App Manifest with maskable PNG icons, Apple home-screen meta tags, and a network-first service worker (`sw.js`) with offline app-shell fallback
 - Interactive layer: ⌘K command palette, click-to-filter Sankey and 6-month chart, live What-If cap + savings-target range sliders, 1-click recruiter personas with a 1-tap Restore backup, and drag-and-drop / file-picker JSON + CSV import (reusing the on-device `#sync=` normaliser and dedupe engine)
