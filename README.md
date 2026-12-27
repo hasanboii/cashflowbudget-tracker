@@ -177,8 +177,9 @@ Payload (UTF-8 JSON, base64url, padding optional):
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `txns` | array | Required unless `loans` is given. Each item: `{ id?: string, date: "YYYY-MM-DD", name: string, cat: string, type: "income" \| "expense", amount: number, note?: string }` |
+| `txns` | array | Required unless `loans` or `netWorth` is given. Each item: `{ id?: string, date: "YYYY-MM-DD", name: string, cat: string, type: "income" \| "expense", amount: number, note?: string }` |
 | `loans` | array | Optional. Each item: `{ id?: string, person: string, direction: "lent" \| "borrowed", amount: number, date: "YYYY-MM-DD", dueDate?: "YYYY-MM-DD", note?: string, status?: "open" \| "repaid", repaidDate?: "YYYY-MM-DD" }`. Amounts follow `currency` just like `txns`. |
+| `netWorth` | object | Optional Net Worth snapshot: `{ etf, cash, other, card, loans }` — ETF & Investments, Cash Reserve, Other Assets, Credit Cards, Student / Personal Loans. Aliases (`investments`, `cash_reserve`, `other_assets`, `credit_cards`, `personal_loans`) and string amounts (`"₩28,758,059"`) are accepted; negatives clamp to 0. Values follow `currency` too, so `currency: "KRW"` divides them by 1,430 into the USD base. May ride along with `txns`/`loans` or be sent on its own. |
 | `currency` | `"USD"` \| `"KRW"` | Optional. The unit of the `amount` values (default `USD`) and the display currency to switch to. `KRW` amounts are converted into the USD ledger at ₩1,430 per USD. |
 | `mode` | `"merge"` \| `"replace"` | Optional, default `merge`. |
 
@@ -186,7 +187,8 @@ Payload (UTF-8 JSON, base64url, padding optional):
 - **`replace`** rewrites the whole ledger with the payload's transactions (the built-in sample entries are hidden with `bt_del_*` markers).
 - `cat` is matched to the dashboard's categories (`Housing`, `Food`, `Transit`, `Study`, `Lifestyle`, `ETF / Savings`) or common aliases (`Transport` → `Transit`, `Groceries` → `Food`, `Savings` → `ETF / Savings`). `type: "income"` always lands in `Income`; unknown expense categories fall back to `Lifestyle`. Entries with `date` missing/invalid get today's date, and zero/invalid amounts are skipped.
 - **Loans & Qarz in `#sync=`:** a transaction whose `cat` is `Loan`, `Loans`, `Debt` or `Qarz` is **not** added to the ledger — it becomes a loan instead (`type: "income"` → `borrowed`, `type: "expense"` → `lent`), so lent money never counts as spending. An optional `loans` array may ride along with `txns`, or be sent on its own (`{ "loans": [...] }`), which leaves the transaction ledger untouched. Loans dedupe by `id` or by `person|direction|amount|date`; `merge` adds only new ones, while `replace` swaps the whole loan list (and hides the built-in demo loans) when the payload carries loan data. A `replace` payload with no loan data still hides the demo loans so real figures stay clean.
-- On load and on `hashchange`, CashFlow decodes the fragment, saves entries under `bt_tx_*` (loans under `bt_loan_*`), saves `bt_currency` when `currency` is given, re-renders, shows a Liquid Glass toast (`Synced X new transaction(s) to CashFlow`), and clears `#sync=...` with `history.replaceState` so a refresh never re-imports. A malformed link shows a short error toast and changes nothing.
+- **Net Worth in `#sync=`:** the five Net Worth fields are saved under `bt_nw_etf` (ETF & Investments), `bt_cash_reserve` (Cash Reserve), `bt_nw_other_asset` (Other Assets), `bt_nw_card_debt` (Credit Cards) and `bt_nw_loans` (Student / Personal Loans), in the USD base. `merge` updates only the fields the payload sends (the rest keep their saved values); `replace` sets all five, so fields not sent become 0. A `netWorth`-only payload leaves the transaction ledger and loans untouched (and a `netWorth`-only `replace` does not hide the demo loans). Example: `{ "netWorth": { "etf": 28758059 }, "currency": "KRW", "mode": "merge" }` stores 28,758,059 ÷ 1,430 = $20,110.530769 and shows ₩28,758,059 in KRW display. A backup JSON file's `netWorth` block imports the same way.
+- On load and on `hashchange`, CashFlow decodes the fragment, saves entries under `bt_tx_*` (loans under `bt_loan_*`, Net Worth under the `bt_nw_*` / `bt_cash_reserve` keys), saves `bt_currency` when `currency` is given, re-renders, shows a Liquid Glass toast (`Synced X new transaction(s) to CashFlow`, `Net worth updated — ETF & Investments`, …), and clears `#sync=...` with `history.replaceState` so a refresh never re-imports. A malformed link shows a short error toast and changes nothing.
 
 Example payload builder (Node.js):
 
@@ -197,6 +199,7 @@ const payload = {
     { date: '2026-12-25', name: 'MAMADJANOV IBROKHIM ALISHER UGLI', cat: 'Qarz', type: 'expense', amount: 200000 }
   ],
   loans: [{ person: 'Friend', direction: 'lent', amount: 50000, date: '2026-12-26', dueDate: '2027-01-26', note: 'Cash' }],
+  netWorth: { etf: 28758059 }, // KRW won, converted at ₩1,430 per USD
   currency: 'KRW',
   mode: 'merge'
 };

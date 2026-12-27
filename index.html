@@ -6438,6 +6438,11 @@
   //   An optional `loans` array may be sent with or without txns; merge dedupes by id or by
   //   person|direction|amount|date, replace swaps the whole loan list (and hides the demo loans).
   //   A loans-only payload leaves the transaction ledger untouched.
+  // • Net Worth: an optional `netWorth` object ({ etf, cash, other, card, loans }) writes the
+  //   Net Worth snapshot to bt_nw_etf, bt_cash_reserve, bt_nw_other_asset, bt_nw_card_debt and
+  //   bt_nw_loans. Its values follow `currency` (KRW is divided by KRW_RATE into the USD base).
+  //   merge updates only the fields sent; replace sets all five (fields not sent become 0).
+  //   A netWorth-only payload leaves the transaction ledger and loans untouched.
   let syncToastTimer = null;
   let toastUndoFn = null;
 
@@ -6629,11 +6634,64 @@
     return [String(l.person || '').trim().toLowerCase(), l.direction, Number(l.amount).toFixed(2), l.date].join('|');
   }
 
+  // --- Net Worth snapshot in #sync= payloads (mirrors NW_KEYS) ---
+  const SYNC_NW_ORDER = ['etf', 'cash', 'other', 'card', 'loans'];
+  const SYNC_NW_LABELS = {
+    etf: 'ETF & Investments',
+    cash: 'Cash Reserve',
+    other: 'Other Assets',
+    card: 'Credit Cards',
+    loans: 'Student / Personal Loans'
+  };
+  const SYNC_NW_ALIASES = {
+    etf: 'etf', etfs: 'etf', etfinvestments: 'etf', investment: 'etf', investments: 'etf',
+    cash: 'cash', cashreserve: 'cash', reserve: 'cash',
+    other: 'other', otherasset: 'other', otherassets: 'other', assets: 'other',
+    card: 'card', cards: 'card', carddebt: 'card', creditcard: 'card', creditcards: 'card',
+    loans: 'loans', loan: 'loans', personalloans: 'loans', studentloans: 'loans', loandebt: 'loans'
+  };
+
+  function syncParseNumber(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : NaN;
+    if (v == null) return NaN;
+    const s = String(v).replace(/[^0-9.\-]/g, '');
+    if (!/[0-9]/.test(s)) return NaN;
+    const n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  // Accepts { etf, cash, other, card, loans } (aliases and "₩28,758,059" strings included).
+  // Returns { values: { kind: usd }, keys: [kinds in canonical order] } or null when nothing valid.
+  function syncNormalizeNetWorth(raw, scale) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const values = {};
+    const keys = [];
+    for (const kind of Object.keys(raw)) {
+      const norm = String(kind).toLowerCase().replace(/[^a-z]+/g, '');
+      const canon = SYNC_NW_ALIASES[norm] || (NW_KEYS[norm] ? norm : null);
+      if (!canon) continue;
+      const n = syncParseNumber(raw[kind]);
+      if (!isFinite(n)) continue;
+      // Stored in the USD base; 6 decimals keeps a KRW round-trip exact to the won.
+      values[canon] = Math.round(Math.max(0, n) * scale * 1e6) / 1e6;
+      if (keys.indexOf(canon) === -1) keys.push(canon);
+    }
+    if (!keys.length) return null;
+    keys.sort(function(a, b) { return SYNC_NW_ORDER.indexOf(a) - SYNC_NW_ORDER.indexOf(b); });
+    return { values: values, keys: keys };
+  }
+
+  function syncNwText(keys) {
+    return (keys || []).map(function(k) { return SYNC_NW_LABELS[k] || k; }).join(', ');
+  }
+
   function applySyncPayload(payload) {
     const isArr = Array.isArray(payload);
     const rawTxns = isArr ? payload : (payload && Array.isArray(payload.txns) ? payload.txns : null);
     const rawLoans = (!isArr && payload && Array.isArray(payload.loans)) ? payload.loans : null;
-    if (!rawTxns && !rawLoans) throw new Error('no-txns');
+    const rawNw = (!isArr && payload && payload.netWorth && typeof payload.netWorth === 'object' && !Array.isArray(payload.netWorth)) ? payload.netWorth
+      : ((!isArr && payload && payload.networth && typeof payload.networth === 'object' && !Array.isArray(payload.networth)) ? payload.networth : null);
+    if (!rawTxns && !rawLoans && !rawNw) throw new Error('no-txns');
     const mode = (!isArr && String(payload.mode || '').trim().toLowerCase() === 'replace') ? 'replace' : 'merge';
 
     let displayCur = null;
@@ -6643,6 +6701,9 @@
       if (cur === 'KRW') { displayCur = 'KRW'; scale = 1 / KRW_RATE; }
       else if (cur === 'USD') { displayCur = 'USD'; scale = 1; }
     }
+
+    const nwIncoming = rawNw ? syncNormalizeNetWorth(rawNw, scale) : null;
+    const nwProvided = !!nwIncoming;
 
     // Transactions whose category is Loan / Qarz are routed to the Loans & Qarz tracker
     // instead of the ledger, so lending never counts as spending in the 50/30/20 budget.
@@ -6666,7 +6727,7 @@
       }
     }
     const loansProvided = rawLoans !== null || incomingLoans.length > 0;
-    if (mode === 'replace' && incoming.length === 0 && incomingLoans.length === 0) throw new Error('no-valid-txns');
+    if (mode === 'replace' && incoming.length === 0 && incomingLoans.length === 0 && !nwProvided) throw new Error('no-valid-txns');
     const replaceTxns = mode === 'replace' && rawTxns !== null;
 
     // --- Transactions: dedupe by id or fingerprint ---
@@ -6708,6 +6769,7 @@
       }
     }
 
+    const nwUpdated = [];
     try {
       if (rawTxns !== null) {
         if (replaceTxns) {
@@ -6756,10 +6818,22 @@
           if (localStorage.getItem('bt_delloan_' + l.id) !== null) localStorage.removeItem('bt_delloan_' + l.id);
           localStorage.setItem('bt_loan_' + l.id, JSON.stringify(l));
         }
-        if (mode === 'replace') {
+        if (mode === 'replace' && rawTxns !== null) {
           // A replace payload without loan data still hides the demo loans so real data stays clean.
           for (const d of DEFAULT_LOANS) {
             if (localStorage.getItem('bt_loan_' + d.id) === null) localStorage.setItem('bt_delloan_' + d.id, '1');
+          }
+        }
+      }
+      // --- Net Worth snapshot: only the fields sent in merge; all five in replace ---
+      if (nwProvided) {
+        for (const kind of SYNC_NW_ORDER) {
+          if (Object.prototype.hasOwnProperty.call(nwIncoming.values, kind)) {
+            localStorage.setItem(NW_KEYS[kind], String(nwIncoming.values[kind]));
+            nwUpdated.push(kind);
+          } else if (mode === 'replace') {
+            // A replace snapshot owns all five fields, so ones not sent are zeroed.
+            localStorage.setItem(NW_KEYS[kind], '0');
           }
         }
       }
@@ -6776,6 +6850,7 @@
     return {
       mode: mode, added: added, skipped: skipped,
       loansAdded: pickedLoans.length, loansSkipped: loanSkipped, loansReplaced: loansReplaced,
+      netWorthUpdated: nwUpdated,
       currency: displayCur
     };
   }
@@ -6789,7 +6864,8 @@
       payload = syncDecodePayload(hash.slice(6));
       const pT = Array.isArray(payload) ? payload : payload.txns;
       const pL = !Array.isArray(payload) && payload && Array.isArray(payload.loans) ? payload.loans : null;
-      if (!Array.isArray(pT) && !pL) throw new Error('no-txns');
+      const pN = !Array.isArray(payload) && payload && payload.netWorth && typeof payload.netWorth === 'object' ? payload.netWorth : null;
+      if (!Array.isArray(pT) && !pL && !pN) throw new Error('no-txns');
     } catch (_) {
       failed = true;
     }
@@ -6807,10 +6883,12 @@
     }
     const txnsArr = Array.isArray(payload) ? payload : payload.txns;
     const loansArr = !Array.isArray(payload) && payload && Array.isArray(payload.loans) ? payload.loans : null;
+    const nwArr = !Array.isArray(payload) && payload && payload.netWorth && typeof payload.netWorth === 'object' ? payload.netWorth : null;
     const hasTxns = Array.isArray(txnsArr) && txnsArr.length > 0;
     const hasLoans = Array.isArray(loansArr) && loansArr.length > 0;
-    if (!hasTxns && !hasLoans) {
-      showSyncToast('That sync link has no transactions — nothing changed', true);
+    const hasNw = !!(nwArr && syncNormalizeNetWorth(nwArr, 1));
+    if (!hasTxns && !hasLoans && !hasNw) {
+      showSyncToast('That sync link has nothing to import — nothing changed', true);
       return true;
     }
 
@@ -6825,12 +6903,14 @@
 
     pendingChartAnim = true;
     render();
+    const nwKeys = Array.isArray(res.netWorthUpdated) ? res.netWorthUpdated : [];
     if (res.mode === 'replace') {
       let msg = '';
       if (res.added > 0) msg = 'Replaced ledger with ' + res.added + ' transaction' + (res.added === 1 ? '' : 's');
       if (res.loansReplaced) msg += (msg ? ' · ' : '') + 'loans set (' + res.loansAdded + ')';
+      if (nwKeys.length) msg += (msg ? ' · ' : '') + 'net worth set (' + syncNwText(nwKeys) + ')';
       showSyncToast(msg || 'Nothing changed');
-    } else if (res.added === 0 && res.loansAdded === 0) {
+    } else if (res.added === 0 && res.loansAdded === 0 && nwKeys.length === 0) {
       const bits = [];
       if (res.skipped > 0) bits.push(res.skipped + ' transaction' + (res.skipped === 1 ? ' was' : 's were') + ' already in CashFlow');
       if (res.loansSkipped > 0) bits.push(res.loansSkipped + ' loan' + (res.loansSkipped === 1 ? ' was' : 's were') + ' already tracked');
@@ -6839,6 +6919,7 @@
       const bits = [];
       if (res.added > 0) bits.push('Synced ' + res.added + ' new transaction' + (res.added === 1 ? '' : 's') + ' to CashFlow');
       if (res.loansAdded > 0) bits.push(res.loansAdded + ' loan' + (res.loansAdded === 1 ? '' : 's') + ' added');
+      if (nwKeys.length) bits.push('Net worth updated — ' + syncNwText(nwKeys));
       if (res.skipped > 0) bits.push(res.skipped + ' duplicate' + (res.skipped === 1 ? '' : 's') + ' skipped');
       if (res.loansSkipped > 0) bits.push(res.loansSkipped + ' loan duplicate' + (res.loansSkipped === 1 ? '' : 's') + ' skipped');
       showSyncToast(bits.join(' · '));
@@ -7384,21 +7465,18 @@
     if (!obj || typeof obj !== 'object') throw new Error('bad-json');
     const hasTxns = Array.isArray(obj.txns);
     const hasLoans = Array.isArray(obj.loans);
-    if (!hasTxns && !hasLoans) throw new Error('no-txns');
+    const hasNwObj = !!(obj.netWorth && typeof obj.netWorth === 'object' && !Array.isArray(obj.netWorth));
+    if (!hasTxns && !hasLoans && !hasNwObj) throw new Error('no-txns');
     const payload = { mode: String(obj.mode || 'merge').trim().toLowerCase() === 'replace' ? 'replace' : 'merge' };
     if (hasTxns) payload.txns = obj.txns;
     if (hasLoans) payload.loans = obj.loans;
+    if (hasNwObj) payload.netWorth = obj.netWorth;
     const cur = String(obj.currency || '').trim().toUpperCase();
     if (cur === 'KRW' || cur === 'USD') payload.currency = cur;
     const res = applySyncPayload(payload);
     if (obj.caps && typeof obj.caps === 'object') {
       Object.keys(CATEGORIES).forEach(function(c) {
         if (obj.caps[c] != null && isFinite(Number(obj.caps[c]))) localStorage.setItem('bt_cap_' + c, String(Math.max(0, Number(obj.caps[c]))));
-      });
-    }
-    if (obj.netWorth && typeof obj.netWorth === 'object') {
-      Object.keys(NW_KEYS).forEach(function(k) {
-        if (obj.netWorth[k] != null && isFinite(Number(obj.netWorth[k]))) localStorage.setItem(NW_KEYS[k], String(Math.max(0, Number(obj.netWorth[k]))));
       });
     }
     if (obj.savingsTarget != null && isFinite(Number(obj.savingsTarget))) {
@@ -7431,6 +7509,7 @@
         const bits = [];
         if (res.added > 0) bits.push('Imported ' + res.added + ' transaction' + (res.added === 1 ? '' : 's'));
         if (res.loansAdded > 0) bits.push(res.loansAdded + ' loan' + (res.loansAdded === 1 ? '' : 's') + ' added');
+        if (res.netWorthUpdated && res.netWorthUpdated.length) bits.push('Net worth updated — ' + syncNwText(res.netWorthUpdated));
         if (res.skipped > 0) bits.push(res.skipped + ' duplicate' + (res.skipped === 1 ? '' : 's') + ' skipped');
         if (res.loansSkipped > 0) bits.push(res.loansSkipped + ' loan duplicate' + (res.loansSkipped === 1 ? '' : 's') + ' skipped');
         if (!bits.length) bits.push(res.mode === 'replace' ? 'Replaced ledger with ' + res.added + ' transactions' : 'Nothing new to import');
