@@ -45,6 +45,7 @@
     --on-key: #FFFFFF;
     --split: rgba(60, 60, 67, 0.14);
     --separator: rgba(60, 60, 67, 0.14);
+    --hairline: rgba(15, 23, 42, 0.08);
     --green: #1E7E34;
     --green-bg: rgba(52, 199, 89, 0.16);
     --amber: #A65200;
@@ -82,6 +83,7 @@
     --on-key: #1C1C1E;
     --split: rgba(84, 84, 88, 0.65);
     --separator: rgba(84, 84, 88, 0.65);
+    --hairline: rgba(255, 255, 255, 0.09);
     --green: #32D74B;
     --green-bg: rgba(48, 209, 88, 0.18);
     --amber: #FF9F0A;
@@ -111,6 +113,7 @@
       --on-key: #1C1C1E;
       --split: rgba(84, 84, 88, 0.65);
       --separator: rgba(84, 84, 88, 0.65);
+      --hairline: rgba(255, 255, 255, 0.09);
       --green: #32D74B;
       --green-bg: rgba(48, 209, 88, 0.18);
       --amber: #FF9F0A;
@@ -216,7 +219,7 @@
     color: var(--quiet);
     margin-left: 2px;
   }
-  @media (min-width: 480px) { .brand-sub { display: inline; } }
+  @media (min-width: 620px) { .brand-sub { display: inline; } }
 
   /* Privacy-first badge + glass popover */
   .privacy-wrap { position: relative; flex-shrink: 0; }
@@ -512,15 +515,17 @@
   .card {
     background: var(--card);
     border-radius: var(--r-outer);
+    border: 1px solid var(--hairline);
     padding: 20px;
     min-width: 0;
-    transition: background 320ms ease;
+    transition: background 320ms ease, border-color 320ms ease;
   }
 
   /* ===== Apple Card adaptive-gradient hero ===== */
   .hero {
     position: relative;
     background: var(--hero-backdrop) center / cover no-repeat;
+    border-color: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
     overflow: hidden;
     display: grid;
@@ -574,18 +579,23 @@
   }
   .hero-main { min-width: 0; }
   .hero-label {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.74);
-    margin: 0 0 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.66);
+    margin: 0 0 6px;
   }
   .hero-num {
-    font-size: 38px;
+    font-size: 40px;
     font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
     margin: 0;
   }
-  @media (min-width: 640px) { .hero-num { font-size: 44px; } }
+  @media (min-width: 640px) { .hero-num { font-size: 48px; } }
   .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .hero-pill {
     padding: 6px 12px;
@@ -613,21 +623,31 @@
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     border-radius: var(--r-inner);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 12px;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
   }
   .hero-kpi .k {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.72);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.66);
     margin-bottom: 4px;
   }
   .hero-kpi .v {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .hero-kpi .spark-box { height: 26px; margin-top: auto; padding-top: 6px; }
+  .hero-kpi .kpi-spark { width: 100%; height: 22px; display: block; overflow: visible; }
   .hero-bar-wrap { display: grid; gap: 6px; }
   .hero-bar-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.78); }
   .track {
@@ -673,11 +693,6 @@
   .bento > .card { height: 100%; }
   @media (min-width: 820px) {
     .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .bento .bento-caps { grid-column: 1 / -1; }
-  }
-  @media (min-width: 1020px) {
-    .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .bento .bento-caps { grid-column: auto; }
   }
   #allocRings { width: 100%; max-width: 176px; height: auto; display: block; margin: 0 auto 14px; }
 
@@ -710,6 +725,7 @@
     padding: 10px 12px;
     border-radius: var(--r-inner);
     background: var(--fill-2);
+    border: 1px solid var(--hairline);
     cursor: pointer;
     transition: transform 120ms ease-out, background 180ms ease;
   }
@@ -845,6 +861,7 @@
   .stat-tile {
     background: var(--fill-2);
     border-radius: var(--r-inner);
+    border: 1px solid var(--hairline);
     padding: 12px 14px;
     min-width: 0;
   }
@@ -937,12 +954,18 @@
   .nw-legend strong { color: var(--text); font-weight: 700; }
   .nw-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
   @media (max-width: 420px) { .nw-groups { grid-template-columns: 1fr; } }
-  .nw-group { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: var(--r-inner); background: var(--fill-2); min-width: 0; }
+  .nw-group { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline); min-width: 0; }
   .nw-group-title { font-size: 12px; font-weight: 700; color: var(--quiet); }
   .nw-group .field { background: var(--card); }
 
   /* Sankey cash-flow map */
   .sankey-svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  .sankey-layout { display: grid; gap: 12px; min-width: 0; }
+  .sankey-layout .sk-info { margin-top: 0; }
+  @media (min-width: 900px) {
+    .sankey-layout { grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr); gap: 20px; align-items: center; }
+    .sankey-layout .sankey-svg { max-width: 600px; margin: 0 auto; }
+  }
   .sk-el { cursor: pointer; transition: opacity 140ms ease-out; }
   .sk-flow { fill: var(--sk, var(--quiet)); fill-opacity: 0.30; transition: fill-opacity 140ms ease-out, opacity 140ms ease-out; }
   .sk-node { fill: var(--sk, var(--key)); }
@@ -986,7 +1009,7 @@
   }
   .ai-badge .glyph { width: 14px; height: 14px; color: var(--purple); }
   .ins-list { display: grid; gap: 8px; }
-  .ins-item { padding: 12px 14px; border-radius: var(--r-inner); background: var(--fill-2); display: grid; gap: 4px; }
+  .ins-item { padding: 12px 14px; border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline); display: grid; gap: 4px; }
   .ins-top { display: flex; align-items: center; gap: 7px; }
   .ins-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
   .ins-body { font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
@@ -1012,6 +1035,7 @@
   }
   .loan-tile {
     border-radius: var(--r-inner);
+    border: 1px solid var(--hairline);
     padding: 13px 14px 12px;
     min-width: 0;
     background: linear-gradient(135deg, var(--fill), transparent 85%), var(--fill-2);
@@ -1028,10 +1052,11 @@
     padding: 12px 12px 12px 14px;
     border-radius: var(--r-inner);
     background: var(--fill-2);
-    transition: background 160ms ease;
+    border: 1px solid var(--hairline);
+    transition: background 160ms ease, border-color 160ms ease;
   }
   .loan-row:hover { background: var(--fill); }
-  .loan-row.settled { background: transparent; box-shadow: inset 0 0 0 1px var(--split); }
+  .loan-row.settled { background: transparent; border-color: var(--split); }
   .loan-row.settled:hover { background: var(--fill-2); }
   .loan-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex: 1 1 230px; min-width: 0; }
   .loan-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
@@ -1190,6 +1215,7 @@
     padding: 4px 12px 4px 14px;
     border-radius: var(--r-inner);
     background: var(--fill-2);
+    border: 1px solid var(--hairline);
     min-width: 0;
   }
   .dl-controls-label { flex: none; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
@@ -1247,6 +1273,7 @@
     padding: 16px 14px 14px;
     border-radius: var(--r-inner);
     background: var(--fill-2);
+    border: 1px solid var(--hairline);
     text-align: center;
     min-width: 0;
   }
@@ -1271,7 +1298,7 @@
   .cmd-btn:active { transform: scale(0.96); }
   .cmd-btn .glyph { width: 16px; height: 16px; }
   .cmd-btn-label { display: none; }
-  @media (min-width: 480px) { .cmd-btn-label { display: inline; } }
+  @media (min-width: 620px) { .cmd-btn-label { display: inline; } }
   .cmd-kbd, kbd {
     font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1;
     padding: 4px 6px; border-radius: 6px;
@@ -1362,7 +1389,7 @@
   }
   .mini-toggle:active { transform: scale(0.96); }
   .mini-toggle[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
-  .cap-tuner { display: grid; gap: 10px; margin-bottom: 12px; padding: 12px; border-radius: var(--r-inner); background: var(--fill-2); }
+  .cap-tuner { display: grid; gap: 10px; margin-bottom: 12px; padding: 12px; border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline); }
   .cap-tuner[hidden] { display: none; }
   .cap-tuner-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .tuner-list { display: grid; gap: 9px; }
@@ -1382,7 +1409,7 @@
   /* Recruiter persona strip */
   .persona-bar {
     display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--r-outer);
-    background: var(--card); min-width: 0; transition: background 320ms ease;
+    background: var(--card); border: 1px solid var(--hairline); min-width: 0; transition: background 320ms ease, border-color 320ms ease;
   }
   .persona-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .persona-title { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--quiet); }
@@ -1420,6 +1447,199 @@
   .drop-sub { font-size: 13px; color: var(--quiet); line-height: 1.5; }
   .search-row .import-btn { flex-shrink: 0; }
 
+
+  /* ===== 2026 Flagship Polish: sparklines · inline edit · row menu · undo toast · shortcuts ===== */
+  .card-title { letter-spacing: -0.028em; }
+  .card-sub { letter-spacing: -0.005em; }
+  .stat-tile .v, .forecast-big, .nw-ratio-val, .loan-tile .v, .tx-amt { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+  select.field {
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 12px 12px;
+  }
+
+  /* Recent Activity preview + explore strip */
+  .recent-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .card-link {
+    min-height: 40px; padding: 0 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; color: var(--blue); white-space: nowrap; cursor: pointer;
+    transition: background 160ms ease, transform 120ms ease-out;
+  }
+  .card-link:hover { background: var(--fill); }
+  .card-link:active { transform: scale(0.96); }
+  .loans-mini {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; margin-bottom: 10px; border-radius: var(--r-inner);
+    background: var(--fill-2); border: 1px solid var(--hairline); cursor: pointer; text-align: left;
+    transition: background 160ms ease, transform 120ms ease-out;
+  }
+  .loans-mini:hover { background: var(--fill); }
+  .loans-mini:active { transform: scale(0.99); }
+  .loans-mini[hidden] { display: none; }
+  .loans-mini-main { display: grid; gap: 2px; min-width: 0; }
+  .loans-mini-k { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
+  .loans-mini-v { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .loans-mini-v .pos { color: var(--green); font-weight: 700; }
+  .loans-mini-v .neg { color: var(--red); font-weight: 700; }
+  .loans-mini-go { font-size: 12.5px; font-weight: 700; color: var(--blue); white-space: nowrap; flex-shrink: 0; }
+
+  .explore-strip { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px; }
+  @media (min-width: 720px) { .explore-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .explore-tile {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px; border-radius: var(--r-inner); min-height: 64px;
+    background: var(--fill-2); border: 1px solid var(--hairline); text-align: left; cursor: pointer;
+    transition: background 160ms ease, transform 120ms ease-out;
+  }
+  .explore-tile:hover { background: var(--fill); }
+  .explore-tile:active { transform: scale(0.985); }
+  .explore-tile-text { display: grid; gap: 2px; min-width: 0; }
+  .explore-tile-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.015em; color: var(--text); }
+  .explore-tile-sub { font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
+
+  /* Transaction rows: click-to-edit + ··· quick-action menu */
+  .tx-row { cursor: pointer; }
+  .tx-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .tx-row.compact { min-height: 50px; }
+  .tx-menu-btn {
+    width: 44px; height: 44px; border-radius: 999px; background: transparent; color: var(--quiet);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    transition: background 160ms ease, color 140ms ease, transform 120ms ease-out;
+  }
+  .tx-menu-btn:hover, .tx-menu-btn[aria-expanded="true"] { background: var(--fill); color: var(--text); }
+  .tx-menu-btn:active { transform: scale(0.94); }
+  .row-menu {
+    position: fixed; z-index: 400; left: 0; top: 0; min-width: 228px; padding: 6px;
+    display: grid; gap: 2px; border-radius: 18px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    opacity: 0; transform: scale(0.94); pointer-events: none; transform-origin: top right;
+    transition: opacity 150ms ease, transform 200ms cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+  .row-menu.open { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .row-menu-item {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px;
+    display: flex; align-items: center; gap: 10px; text-align: left;
+    font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap;
+  }
+  .row-menu-item .glyph { width: 16px; height: 16px; color: var(--quiet); }
+  .row-menu-item:hover, .row-menu-item:focus-visible { background: var(--fill); }
+  .row-menu-item.danger { color: var(--red); }
+  .row-menu-item.danger .glyph { color: var(--red); }
+  .row-menu-item[hidden] { display: none; }
+  .row-menu-sep { height: 1px; margin: 4px 6px; background: var(--hairline); }
+
+  /* Inline transaction editor */
+  .tx-row.editing {
+    display: block; background: var(--fill-2); border: 1px solid var(--hairline);
+    padding: 12px; cursor: default;
+  }
+  .tx-row.editing:hover { background: var(--fill-2); }
+  .tx-edit { display: grid; gap: 10px; }
+  .tx-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tx-edit-field {
+    display: grid; gap: 4px; min-width: 0;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--quiet);
+  }
+  .tx-edit-field.grow { grid-column: 1 / -1; }
+  @media (max-width: 420px) {
+    .tx-edit-row { grid-template-columns: 1fr; }
+    .tx-edit-field.grow { grid-column: auto; }
+  }
+  .tx-edit-field .field {
+    border-radius: 14px; font-size: 14px; font-weight: 600;
+    letter-spacing: 0; text-transform: none;
+  }
+  .tx-edit-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tx-edit-actions .btn { min-height: 40px; padding: 0 18px; }
+  .tx-edit-hint { margin-left: auto; font-size: 11.5px; color: var(--quiet); }
+
+  /* 5-second Undo button inside the Dynamic Island toast */
+  .sync-toast { overflow: hidden; }
+  .sync-toast.show { pointer-events: auto; }
+  .toast-undo {
+    display: none; align-items: center; justify-content: center;
+    min-height: 36px; padding: 0 14px; margin-left: 2px; border-radius: 999px;
+    background: var(--key); color: var(--on-key); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .toast-undo:active { transform: scale(0.96); }
+  .sync-toast.has-undo .toast-undo { display: inline-flex; }
+  .sync-toast.has-undo .sync-dot { background: var(--amber-bg); color: var(--amber); }
+  .sync-toast.has-undo::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--key); opacity: 0.28; transform-origin: left center; transform: scaleX(0);
+  }
+  .sync-toast.has-undo.undo-run::after { animation: toastCountdown 5000ms linear forwards; }
+  @keyframes toastCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+  /* Header ? Shortcuts & Tour button */
+  .help-btn {
+    width: 44px; height: 44px; padding: 0; border-radius: 999px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: var(--quiet);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+    cursor: pointer; transition: transform 120ms ease-out, color 160ms ease;
+  }
+  .help-btn:hover { color: var(--text); }
+  .help-btn:active { transform: scale(0.94); }
+  .privacy-lbl { display: inline; }
+  @media (max-width: 460px) {
+    .privacy-lbl { display: none; }
+    .privacy-btn { padding: 0 12px; }
+  }
+
+  /* ? Shortcuts & Tour modal (Liquid Glass) */
+  .shortcuts-backdrop {
+    position: fixed; inset: 0; z-index: 210;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(0, 0, 0, 0.36);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+    opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+  }
+  .shortcuts-backdrop.open { opacity: 1; pointer-events: auto; }
+  .shortcuts-panel {
+    width: min(600px, 100%); max-height: min(86vh, 700px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 20px; border-radius: 28px; display: grid; gap: 16px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transform: translateY(10px) scale(0.98); transition: transform 240ms cubic-bezier(0.22, 1.2, 0.36, 1);
+  }
+  .shortcuts-backdrop.open .shortcuts-panel { transform: none; }
+  .shortcuts-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .shortcuts-head h3 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+  .shortcuts-sub { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+  .tour-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 560px) { .tour-grid { grid-template-columns: 1fr 1fr; } }
+  .tour-card {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: var(--r-inner); min-height: 64px;
+    background: var(--fill-2); border: 1px solid var(--hairline); text-align: left; cursor: pointer;
+    transition: background 160ms ease, transform 120ms ease-out;
+  }
+  .tour-card:hover { background: var(--fill); }
+  .tour-card:active { transform: scale(0.985); }
+  .tour-ic { width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: var(--fill); color: var(--text); }
+  .tour-ic .glyph { width: 17px; height: 17px; }
+  .tour-text { display: grid; gap: 2px; min-width: 0; }
+  .tour-title { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
+  .tour-desc { font-size: 11.5px; line-height: 1.4; color: var(--quiet); }
+  .shortcut-keys { display: grid; gap: 0; padding-top: 4px; border-top: 1px solid var(--hairline); }
+  .shortcut-keys h4 { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--quiet); }
+  .shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; padding: 9px 0; border-bottom: 1px solid var(--hairline); }
+  .shortcut-row:last-child { border-bottom: 0; }
+  .shortcut-row .keys { display: inline-flex; gap: 4px; flex-shrink: 0; }
+  .shortcut-row kbd { font-size: 10.5px; padding: 5px 7px; }
+
   /* ===== Mobile Floating Liquid Glass Tab Bar ===== */
   .mobile-add-btn { display: none; }
   @media (max-width: 760px) {
@@ -1434,8 +1654,8 @@
       width: auto;
       max-width: 480px;
       justify-content: space-between;
-      gap: 3px;
-      padding: 6px;
+      gap: 2px;
+      padding: 5px;
       border-radius: 28px;
     }
     .glass-nav.is-collapsed {
@@ -1494,6 +1714,7 @@
 <div class="sync-toast" id="syncToast" role="status" aria-live="polite">
   <span class="sync-dot" id="syncToastIcon" aria-hidden="true">✓</span>
   <span id="syncToastText"></span>
+  <button class="toast-undo" id="syncToastUndo" type="button">Undo</button>
 </div>
 <!-- ===== iOS 16–18 Dynamic Island / Live Activity pill ===== -->
 <div class="island-wrap">
@@ -1560,6 +1781,7 @@
       <span class="brand-sub">Budget Tracker</span>
     </div>
     <div class="topbar-actions">
+      <button class="help-btn" id="helpBtn" type="button" aria-label="Keyboard shortcuts and tour" aria-haspopup="dialog" aria-controls="shortcutsModal" title="Shortcuts &amp; Tour (Shift + ?)">?</button>
       <button class="cmd-btn" id="cmdBtn" type="button" aria-label="Open command palette (Ctrl+K)" aria-haspopup="dialog" aria-controls="cmdk">
         <svg class="glyph" data-glyph="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="cmd-btn-label">Search</span>
@@ -1568,7 +1790,7 @@
       <div class="privacy-wrap">
       <button class="privacy-btn" id="privacyBtn" type="button" aria-expanded="false" aria-controls="privacyPop">
         <svg class="glyph" data-glyph="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        On-Device
+        <span class="privacy-lbl">On-Device</span>
       </button>
       <div class="privacy-pop" id="privacyPop" role="dialog" aria-label="Privacy promise">
         <strong>
@@ -1593,7 +1815,7 @@
 
   <main class="grid-main">
     <!-- Demo Scenarios · 1-click recruiter personas -->
-    <section class="persona-bar span-2" aria-label="Demo Scenarios">
+    <section class="persona-bar span-2" aria-label="Demo Scenarios" data-focus="overview">
       <div class="persona-head">
         <span class="persona-title">Demo Scenarios</span>
         <span class="persona-badge" id="personaBadge">Default Demo</span>
@@ -1611,7 +1833,7 @@
     </section>
 
     <!-- Hero Net Cash Flow Card (Apple Card adaptive gradient) -->
-    <section class="card hero span-2" id="heroCard" aria-label="Monthly Cash Flow Summary" data-focus="analytics">
+    <section class="card hero span-2" id="heroCard" aria-label="Monthly Cash Flow Summary" data-focus="overview analytics">
       <div class="hero-aura aura-needs" id="auraNeeds" aria-hidden="true"></div>
       <div class="hero-aura aura-wants" id="auraWants" aria-hidden="true"></div>
       <div class="hero-aura aura-savings" id="auraSavings" aria-hidden="true"></div>
@@ -1634,14 +1856,17 @@
           <div class="hero-kpi">
             <div class="k">Income</div>
             <div class="v" id="kpiIncome">$0</div>
+            <div class="spark-box" id="sparkIncome" aria-hidden="true"></div>
           </div>
           <div class="hero-kpi">
             <div class="k">Expenses</div>
             <div class="v" id="kpiExpense">$0</div>
+            <div class="spark-box" id="sparkExpense" aria-hidden="true"></div>
           </div>
           <div class="hero-kpi">
             <div class="k">Invested</div>
             <div class="v" id="kpiInvest">$0</div>
+            <div class="spark-box" id="sparkInvest" aria-hidden="true"></div>
           </div>
         </div>
 
@@ -1656,7 +1881,7 @@
     </section>
 
     <!-- Safe-to-Spend Today & Net Worth Snapshot -->
-    <section class="card span-2" aria-label="Safe to Spend Today and Net Worth Snapshot" data-focus="forecast">
+    <section class="card span-2" aria-label="Safe to Spend Today and Net Worth Snapshot" data-focus="overview forecast">
       <div class="duo-grid">
         <div class="duo-col">
           <div class="card-head">
@@ -1733,8 +1958,8 @@
       </div>
     </section>
 
-    <!-- Bento: 50/30/20 Activity Rings · 6-Month Cash Flow · Budget Caps -->
-    <section class="bento span-2" aria-label="Allocation rings, cash-flow trend and budget caps" data-focus="analytics">
+    <!-- Overview bento: 50/30/20 Activity Rings + Smart Insights -->
+    <section class="bento span-2" id="overviewBento" aria-label="Activity rings and smart insights" data-focus="overview analytics">
       <article class="card bento-rings" aria-label="50/30/20 activity rings">
         <div class="card-head">
           <h2 class="card-title">50 / 30 / 20 Rings</h2>
@@ -1744,6 +1969,58 @@
         <div class="alloc-list" id="allocList"></div>
       </article>
 
+      <!-- Smart Insights (Apple Intelligence style) -->
+      <article class="card ai" id="insightsCard" aria-label="Smart Insights">
+      <div class="card-head ins-head">
+        <div class="ins-head-left">
+          <h2 class="card-title">Smart Insights</h2>
+          <span class="ai-badge">
+          <svg class="glyph" data-glyph="star" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+          On-device intelligence
+          </span>
+        </div>
+        <div class="ins-phos-box hl-box" id="insightPhosBox">
+          <div class="ins-phos-fig" id="insightPhosphor"></div>
+        </div>
+      </div>
+      <div class="ins-list" id="insightList"></div>
+      </article>
+    </section>
+
+    <!-- Recent Activity — compact Overview ledger preview -->
+    <section class="card span-2" id="recentCard" aria-label="Recent Activity" data-focus="overview">
+      <div class="card-head">
+        <h2 class="card-title">Recent Activity</h2>
+        <div class="recent-head-right">
+          <span class="card-sub" id="recentSub">Latest entries</span>
+          <button class="card-link" id="recentAllBtn" type="button">See full Ledger →</button>
+        </div>
+      </div>
+      <button class="loans-mini" id="recentLoansStrip" type="button" aria-label="Open Loans and Qarz">
+        <span class="loans-mini-main">
+          <span class="loans-mini-k">Loans &amp; Qarz</span>
+          <span class="loans-mini-v">Owed to you $0 · You owe $0</span>
+        </span>
+        <span class="loans-mini-go">Open Ledger →</span>
+      </button>
+      <div class="tx-list" id="recentList"></div>
+    </section>
+
+    <!-- Overview shortcuts to the deep-dive Focus tabs -->
+    <section class="card span-2 explore-strip" aria-label="Explore CashFlow" data-focus="overview">
+      <button class="explore-tile" type="button" data-goto="analytics">
+        <span class="explore-tile-text"><span class="explore-tile-title">See full Analytics →</span><span class="explore-tile-sub">Rings, 6-month chart, budget caps, Sankey &amp; smart insights</span></span>
+      </button>
+      <button class="explore-tile" type="button" data-goto="forecast">
+        <span class="explore-tile-text"><span class="explore-tile-title">Open Forecast →</span><span class="explore-tile-sub">Emergency runway, compound what-if &amp; income-shock stress test</span></span>
+      </button>
+      <button class="explore-tile" type="button" data-goto="lab">
+        <span class="explore-tile-text"><span class="explore-tile-title">Explore Design Lab →</span><span class="explore-tile-sub">Four interactive hairline figures — riffle, terrain, exploded, phosphor</span></span>
+      </button>
+    </section>
+
+    <!-- Analytics bento: 6-Month Cash Flow + Budget Caps -->
+    <section class="bento span-2" id="analyticsBento" aria-label="Cash-flow trend and budget caps" data-focus="analytics">
       <article class="card bento-trend" aria-label="6-Month Cash Flow Chart">
         <div class="card-head">
           <h2 class="card-title">6-Month Cash Flow</h2>
@@ -1785,39 +2062,25 @@
     </section>
 
     <!-- Sankey Cash-Flow Diagram -->
-    <section class="card" aria-label="Cash-Flow Sankey Diagram" data-focus="analytics">
+    <section class="card span-2" aria-label="Cash-Flow Sankey Diagram" data-focus="analytics">
       <div class="card-head">
         <h2 class="card-title">Cash-Flow Map</h2>
         <span class="card-sub">Income → buckets → categories</span>
       </div>
-      <div class="chart-wrap">
-        <svg class="sankey-svg" id="sankeySvg" viewBox="0 0 420 350" role="img" aria-label="Sankey diagram of income flowing to needs, wants, savings and categories"></svg>
-      </div>
-      <div class="sk-info" id="sankeyInfo" aria-live="polite">
-        <span class="dot" id="skDot" style="background:var(--quiet)"></span>
-        <div class="sk-info-text">
-          <div class="sk-info-title" id="skTitle">Tap or hover a flow</div>
-          <div class="sk-info-sub" id="skSub">See the exact amount and share of income.</div>
+      <div class="sankey-layout">
+        <div class="chart-wrap">
+          <svg class="sankey-svg" id="sankeySvg" viewBox="0 0 420 350" role="img" aria-label="Sankey diagram of income flowing to needs, wants, savings and categories"></svg>
+        </div>
+        <div class="sk-info" id="sankeyInfo" aria-live="polite">
+          <span class="dot" id="skDot" style="background:var(--quiet)"></span>
+          <div class="sk-info-text">
+            <div class="sk-info-title" id="skTitle">Tap or hover a flow</div>
+            <div class="sk-info-sub" id="skSub">See the exact amount and share of income.</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Smart Insights (Apple Intelligence style) -->
-    <section class="card ai" aria-label="Smart Insights" data-focus="analytics stress">
-      <div class="card-head ins-head">
-        <div class="ins-head-left">
-          <h2 class="card-title">Smart Insights</h2>
-          <span class="ai-badge">
-          <svg class="glyph" data-glyph="star" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
-          On-device intelligence
-          </span>
-        </div>
-        <div class="ins-phos-box hl-box" id="insightPhosBox">
-          <div class="ins-phos-fig" id="insightPhosphor"></div>
-        </div>
-      </div>
-      <div class="ins-list" id="insightList"></div>
-    </section>
 
     <!-- Forecast & Runway Simulator -->
     <section class="card span-2" aria-label="Forecast and Runway Simulator" data-focus="forecast">
@@ -1880,7 +2143,7 @@
     </section>
 
     <!-- Financial Ratios & Stress Test -->
-    <section class="card span-2" aria-label="Financial Ratios and Stress Test" data-focus="stress">
+    <section class="card span-2" aria-label="Financial Ratios and Stress Test" data-focus="forecast">
       <div class="card-head">
         <h2 class="card-title">Financial Ratios &amp; Stress Test</h2>
         <span class="tag tag-ok" id="stressTag">Resilient</span>
@@ -2007,7 +2270,7 @@
     </section>
 
     <!-- Transaction Ledger -->
-    <section class="card span-2" aria-label="Transaction Ledger" data-focus="ledger">
+    <section class="card span-2" id="ledgerCard" aria-label="Transaction Ledger" data-focus="ledger">
       <div class="card-head">
         <h2 class="card-title">Transaction Ledger</h2>
         <span class="card-sub" id="txCountSub">0 entries</span>
@@ -2034,7 +2297,7 @@
     </section>
 
     <!-- Design Lab · all four interactive hairline figures in one showcase card -->
-    <section class="card span-2 dl-card" id="designLab" aria-label="Design Lab — Interactive Hairline Figures">
+    <section class="card span-2 dl-card" id="designLab" aria-label="Design Lab — Interactive Hairline Figures" data-focus="lab">
       <div class="card-head dl-head">
         <div class="dl-head-text">
           <h2 class="card-title">Design Lab · Interactive Hairline Figures</h2>
@@ -2042,10 +2305,10 @@
         </div>
         <div class="dl-head-actions">
           <button class="dl-toggle" id="dlAutoBtn" type="button" aria-pressed="true"><span class="dl-play-dot" aria-hidden="true"></span>Auto-Play</button>
-          <button class="dl-toggle" id="dlShowBtn" type="button" aria-expanded="true" aria-controls="dlBody">Hide</button>
+          <button class="dl-toggle" id="dlShowBtn" type="button" aria-expanded="false" aria-controls="dlBody">Show</button>
         </div>
       </div>
-      <div class="dl-body" id="dlBody">
+      <div class="dl-body" id="dlBody" hidden>
         <div class="dl-controls">
           <label class="dl-controls-label" for="dlIntensity">Intensity</label>
           <input class="dl-range" id="dlIntensity" type="range" min="0" max="1" step="0.05" value="0.60">
@@ -2097,7 +2360,7 @@
 
 <!-- iOS 15 Focus modes · Liquid Glass floating pill nav -->
 <nav class="glass-nav" id="glassNav" aria-label="Focus modes">
-  <button class="focus-btn active" data-focus-btn="overview" type="button" aria-label="Overview — show everything">
+  <button class="focus-btn active" data-focus-btn="overview" type="button" aria-label="Overview — clean summary">
     <svg class="glyph" data-glyph="grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     <span class="focus-label">Overview</span>
   </button>
@@ -2109,13 +2372,13 @@
     <svg class="glyph" data-glyph="trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
     <span class="focus-label">Forecast</span>
   </button>
-  <button class="focus-btn focus-btn-stress" data-focus-btn="stress" type="button" aria-label="Stress Test">
-    <svg class="glyph" data-glyph="alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-    <span class="focus-label">Stress Test</span>
-  </button>
   <button class="focus-btn" data-focus-btn="ledger" type="button" aria-label="Ledger">
     <svg class="glyph" data-glyph="list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
     <span class="focus-label">Ledger</span>
+  </button>
+  <button class="focus-btn" data-focus-btn="lab" type="button" aria-label="Design Lab">
+    <svg class="glyph" data-glyph="star" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+    <span class="focus-label">Lab</span>
   </button>
   <button class="focus-btn mobile-add-btn" id="mobileAddBtn" type="button" aria-label="New Entry — add transaction">
     <svg class="glyph" data-glyph="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2253,6 +2516,69 @@
     </span>
     <div class="drop-title">Drop JSON or CSV to import into CashFlow</div>
     <div class="drop-sub">CashFlow Backup JSON, <code>#sync=</code> payload, or CSV (Date, Name, Category, Type, Amount) — merged on-device with duplicate detection. Nothing leaves your browser.</div>
+  </div>
+</div>
+
+<!-- Row Quick-Action Menu (··· on transaction rows) -->
+<div class="row-menu" id="txMenu" role="menu" aria-label="Transaction actions" aria-hidden="true">
+  <button class="row-menu-item" type="button" role="menuitem" data-menu-act="edit">
+    <svg class="glyph" data-glyph="pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    Edit
+  </button>
+  <button class="row-menu-item" type="button" role="menuitem" data-menu-act="duplicate">
+    <svg class="glyph" data-glyph="repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    Duplicate
+  </button>
+  <button class="row-menu-item" type="button" role="menuitem" data-menu-act="loan">
+    <svg class="glyph" data-glyph="wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+    Move to Loans / Qarz
+  </button>
+  <div class="row-menu-sep" role="separator"></div>
+  <button class="row-menu-item danger" type="button" role="menuitem" data-menu-act="delete">
+    <svg class="glyph" data-glyph="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+    Delete
+  </button>
+</div>
+
+<!-- ? Shortcuts & Tour Guide -->
+<div class="shortcuts-backdrop" id="shortcutsModal" aria-hidden="true">
+  <div class="shortcuts-panel" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="shortcuts-head">
+      <div>
+        <h3 id="shortcutsTitle">Shortcuts &amp; Tour</h3>
+        <p class="shortcuts-sub">Four ways to move faster in CashFlow — everything stays on this device.</p>
+      </div>
+      <button class="btn btn-icon" id="closeShortcuts" type="button" aria-label="Close shortcuts">
+        <svg class="glyph" data-glyph="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="tour-grid">
+      <button class="tour-card" type="button" data-tour="cmdk">
+        <span class="tour-ic"><svg class="glyph" data-glyph="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <span class="tour-text"><span class="tour-title">⌘K Command Palette</span><span class="tour-desc">Jump to any section, switch theme, or run an action from the keyboard.</span></span>
+      </button>
+      <button class="tour-card" type="button" data-tour="sankey">
+        <span class="tour-ic"><svg class="glyph" data-glyph="filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></span>
+        <span class="tour-text"><span class="tour-title">Click-to-Filter Sankey &amp; 6M Chart</span><span class="tour-desc">Tap any flow or month to filter the ledger to exactly that slice.</span></span>
+      </button>
+      <button class="tour-card" type="button" data-tour="whatif">
+        <span class="tour-ic"><svg class="glyph" data-glyph="settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="tour-text"><span class="tour-title">Live What-If Sliders</span><span class="tour-desc">Drag budget caps and the savings target to morph every chart live.</span></span>
+      </button>
+      <button class="tour-card" type="button" data-tour="import">
+        <span class="tour-ic"><svg class="glyph" data-glyph="upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+        <span class="tour-text"><span class="tour-title">Drag-Drop CSV / JSON</span><span class="tour-desc">Drop a backup or CSV anywhere on the page to merge it on-device.</span></span>
+      </button>
+    </div>
+    <div class="shortcut-keys" aria-label="Keyboard shortcuts">
+      <h4>Keyboard shortcuts</h4>
+      <div class="shortcut-row"><span>Open the command palette</span><span class="keys"><kbd>⌘K</kbd><kbd>Ctrl K</kbd></span></div>
+      <div class="shortcut-row"><span>Move through palette results</span><span class="keys"><kbd>↑</kbd><kbd>↓</kbd></span></div>
+      <div class="shortcut-row"><span>Run a command · save an inline edit</span><span class="keys"><kbd>↵</kbd></span></div>
+      <div class="shortcut-row"><span>Close palette or menu · cancel an edit</span><span class="keys"><kbd>esc</kbd></span></div>
+      <div class="shortcut-row"><span>Open this Shortcuts &amp; Tour guide</span><span class="keys"><kbd>Shift</kbd><kbd>?</kbd></span></div>
+      <div class="shortcut-row"><span>Step through hairline figures in Design Lab</span><span class="keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+    </div>
   </div>
 </div>
 
@@ -2755,11 +3081,11 @@
 
   function initDesignLab() {
     if (!document.getElementById('designLab')) return;
-    let hidden = false, play = true;
+    let hidden = true, play = true;
     try {
-      hidden = sessionStorage.getItem('bt_dl_hidden') === '1';
+      hidden = sessionStorage.getItem('bt_dl_hidden') !== '0';
       play = sessionStorage.getItem('bt_dl_play') !== '0';
-    } catch (_) {}
+    } catch (_) { hidden = true; }
     const range = document.getElementById('dlIntensity');
     const autoBtn = document.getElementById('dlAutoBtn');
     const showBtn = document.getElementById('dlShowBtn');
@@ -2768,7 +3094,8 @@
     if (showBtn) showBtn.addEventListener('click', function() { dlSetVisible(!dlVisible); });
     dlSetIntensity(range ? range.value : 0.6);
     dlSetPlaying(play);
-    dlSetVisible(!hidden);
+    const inLab = document.documentElement.getAttribute('data-focus-mode') === 'lab';
+    dlSetVisible(inLab && !hidden);
   }
 
   function loadTxs() {
@@ -2996,6 +3323,14 @@
           localStorage.setItem('bt_delloan_' + l.id, '1');
         } catch (_) {}
         render();
+        showUndoToast('Deleted loan · ' + shortTitle(l.person), function() {
+          try {
+            localStorage.setItem('bt_loan_' + l.id, JSON.stringify(l));
+            localStorage.removeItem('bt_delloan_' + l.id);
+          } catch (_) {}
+          render();
+          showSyncToast('Restored loan · ' + shortTitle(l.person));
+        });
       });
       listEl.appendChild(row);
     });
@@ -3071,6 +3406,332 @@
     record.raf = requestAnimationFrame(step);
   }
 
+
+  // ===== Flagship polish: inline row edit, ··· quick-action menu, 5s Undo toast =====
+  let editingTxId = null;
+  let editingScope = 'ledger';
+  let menuScope = 'ledger';
+  let menuTxId = null;
+
+  function txTypeName(type) { return type === 'income' ? 'Income' : (type === 'invest' ? 'Savings / ETF' : 'Expense'); }
+  function expenseCats() { return Object.keys(CATEGORIES).filter(function(c) { return c !== 'ETF / Savings'; }); }
+  function txCatOptions(type) {
+    if (type === 'income') return ['Income'];
+    if (type === 'invest') return ['ETF / Savings'];
+    return expenseCats();
+  }
+  function catLabel(c) { return c === 'Income' ? 'Income / Salary' : c; }
+  function shortTitle(str) {
+    const t = String(str == null ? '' : str).trim();
+    return t.length > 24 ? t.slice(0, 23) + '…' : t;
+  }
+  function saveTxRecord(obj) {
+    try {
+      localStorage.setItem('bt_tx_' + obj.id, JSON.stringify(obj));
+      localStorage.removeItem('bt_del_' + obj.id);
+    } catch (_) {}
+  }
+  function deleteTxRecord(t) {
+    try {
+      localStorage.removeItem('bt_tx_' + t.id);
+      localStorage.setItem('bt_del_' + t.id, '1');
+    } catch (_) {}
+  }
+  function restoreTxRecord(t) {
+    try {
+      localStorage.setItem('bt_tx_' + t.id, JSON.stringify(t));
+      localStorage.removeItem('bt_del_' + t.id);
+    } catch (_) {}
+  }
+  function txById(id) {
+    return loadTxs().find(function(t) { return t.id === id; }) || null;
+  }
+
+  function buildTxEditorHtml(t) {
+    const type = t.type === 'income' || t.type === 'invest' ? t.type : 'expense';
+    const cats = txCatOptions(type);
+    const cat = cats.indexOf(t.category) >= 0 ? t.category : cats[0];
+    const catOpts = cats.map(function(c) {
+      return '<option value="' + esc(c) + '"' + (c === cat ? ' selected' : '') + '>' + esc(catLabel(c)) + '</option>';
+    }).join('');
+    return '<form class="tx-edit" novalidate>' +
+      '<div class="tx-edit-row">' +
+        '<label class="tx-edit-field grow">Name<input class="field tx-edit-input" data-edit="title" type="text" maxlength="80" value="' + esc(t.title) + '" required></label>' +
+        '<label class="tx-edit-field">Amount (USD $)<input class="field tx-edit-input" data-edit="amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + (Math.round((Number(t.amount) || 0) * 100) / 100) + '" required></label>' +
+      '</div>' +
+      '<div class="tx-edit-row">' +
+        '<label class="tx-edit-field">Type<select class="field tx-edit-input" data-edit="type">' +
+          '<option value="expense"' + (type === 'expense' ? ' selected' : '') + '>Expense</option>' +
+          '<option value="income"' + (type === 'income' ? ' selected' : '') + '>Income</option>' +
+          '<option value="invest"' + (type === 'invest' ? ' selected' : '') + '>Savings / ETF</option>' +
+        '</select></label>' +
+        '<label class="tx-edit-field">Category<select class="field tx-edit-input" data-edit="category"' + (cats.length <= 1 ? ' disabled' : '') + '>' + catOpts + '</select></label>' +
+      '</div>' +
+      '<div class="tx-edit-actions">' +
+        '<button class="btn btn-key" type="submit">Save</button>' +
+        '<button class="btn" type="button" data-edit-cancel>Cancel</button>' +
+        '<span class="tx-edit-hint">↵ Save · esc Cancel</span>' +
+      '</div>' +
+    '</form>';
+  }
+
+  function wireTxEditor(row, t) {
+    const form = row.querySelector('.tx-edit');
+    if (!form) return;
+    const typeSel = form.querySelector('[data-edit="type"]');
+    const catSel = form.querySelector('[data-edit="category"]');
+    const titleInp = form.querySelector('[data-edit="title"]');
+    const amtInp = form.querySelector('[data-edit="amount"]');
+    const syncCats = function() {
+      const type = typeSel.value;
+      const cats = txCatOptions(type);
+      const prev = catSel.value;
+      catSel.innerHTML = cats.map(function(c) { return '<option value="' + esc(c) + '">' + esc(catLabel(c)) + '</option>'; }).join('');
+      if (cats.indexOf(prev) >= 0) catSel.value = prev;
+      catSel.disabled = cats.length <= 1;
+    };
+    typeSel.addEventListener('change', syncCats);
+    form.querySelector('[data-edit-cancel]').addEventListener('click', function() { cancelEditTx(); });
+    form.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEditTx(); return; }
+      if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+        e.preventDefault();
+        const sub = form.querySelector('button[type="submit"]');
+        if (sub) sub.click();
+      }
+    });
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const title = titleInp.value.trim();
+      const amount = Number(amtInp.value);
+      const type = typeSel.value === 'income' || typeSel.value === 'invest' ? typeSel.value : 'expense';
+      const category = type === 'income' ? 'Income' : (type === 'invest' ? 'ETF / Savings' : catSel.value);
+      if (!title || !isFinite(amount) || amount <= 0) {
+        const bad = !title ? titleInp : amtInp;
+        if (bad) { try { bad.focus(); } catch (_) {} }
+        return;
+      }
+      saveTxRecord({ id: t.id, type: type, category: category, amount: Math.round(amount * 100) / 100, date: t.date, title: title });
+      editingTxId = null;
+      render();
+      showSyncToast('Updated “' + shortTitle(title) + '”');
+    });
+  }
+
+  function buildTxRow(t, compact) {
+    const scope = compact ? 'recent' : 'ledger';
+    const row = document.createElement('div');
+    const editing = editingTxId === t.id && editingScope === scope;
+    row.className = 'tx-row' + (compact ? ' compact' : '') + (editing ? ' editing' : '');
+    row.setAttribute('data-tx-id', t.id);
+    if (editing) {
+      row.innerHTML = buildTxEditorHtml(t);
+      wireTxEditor(row, t);
+      return row;
+    }
+    row.setAttribute('role', 'button');
+    row.setAttribute('tabindex', '0');
+    row.setAttribute('aria-label', t.title + ' — ' + txTypeName(t.type) + ', ' + fmt(t.amount) + '. Activate to edit.');
+    const sign = t.type === 'income' ? '+' : '-';
+    const amtClass = t.type === 'income' ? 'tx-amt amt-pos' : 'tx-amt';
+    const color = t.type === 'income' ? 'var(--green)' : (CATEGORIES[t.category] ? CATEGORIES[t.category].color : 'var(--quiet)');
+    row.innerHTML =
+      '<div class="tx-left">' +
+        '<span class="dot" style="background:' + color + '"></span>' +
+        '<div style="min-width:0">' +
+          '<div class="tx-title"></div>' +
+          '<div class="tx-meta">' + esc(t.date) + ' · ' + esc(t.category) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tx-right">' +
+        '<span class="' + amtClass + '">' + sign + esc(fmt(t.amount)) + '</span>' +
+        '<button class="tx-menu-btn" type="button" aria-label="More actions for ' + esc(t.title) + '" aria-haspopup="menu" aria-expanded="false">' +
+          '<svg class="glyph" data-glyph="ellipsis" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>' +
+        '</button>' +
+      '</div>';
+    row.querySelector('.tx-title').textContent = t.title;
+    const enterEdit = function() { startEditTx(t.id, scope); };
+    row.addEventListener('click', function(e) {
+      if (e.target.closest && e.target.closest('.tx-menu-btn')) return;
+      enterEdit();
+    });
+    row.addEventListener('keydown', function(e) {
+      if (e.target !== row) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterEdit(); }
+    });
+    row.querySelector('.tx-menu-btn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      openTxMenu(this, t, scope);
+    });
+    return row;
+  }
+
+  function startEditTx(id, scope) {
+    closeTxMenu();
+    editingTxId = id;
+    editingScope = scope === 'recent' ? 'recent' : 'ledger';
+    render();
+  }
+  function cancelEditTx() {
+    editingTxId = null;
+    render();
+  }
+
+  function openTxMenu(btn, t, scope) {
+    const menu = document.getElementById('txMenu');
+    if (!menu) return;
+    closeTxMenu();
+    menuTxId = t.id;
+    menuScope = scope === 'recent' ? 'recent' : 'ledger';
+    menu.dataset.tx = t.id;
+    const loanItem = menu.querySelector('[data-menu-act="loan"]');
+    if (loanItem) loanItem.hidden = !(t.type === 'expense' || t.type === 'income');
+    menu.classList.add('open');
+    menu.setAttribute('aria-hidden', 'false');
+    btn.setAttribute('aria-expanded', 'true');
+    const r = btn.getBoundingClientRect();
+    const mw = menu.offsetWidth || 228;
+    const mh = menu.offsetHeight || 200;
+    const left = Math.min(Math.max(10, window.innerWidth - mw - 10), Math.max(10, r.right - mw));
+    let top = r.bottom + 6;
+    let origin = 'top right';
+    if (top + mh > window.innerHeight - 10) {
+      top = Math.max(10, r.top - mh - 6);
+      origin = 'bottom right';
+    }
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+    menu.style.transformOrigin = origin;
+    menu._btn = btn;
+  }
+  function closeTxMenu() {
+    const menu = document.getElementById('txMenu');
+    if (!menu) return;
+    if (menu._btn) { try { menu._btn.setAttribute('aria-expanded', 'false'); } catch (_) {} menu._btn = null; }
+    if (menu.classList.contains('open')) {
+      menu.classList.remove('open');
+      menu.setAttribute('aria-hidden', 'true');
+    }
+    menuTxId = null;
+  }
+
+  function duplicateTx(t) {
+    const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    saveTxRecord({ id: id, type: t.type, category: t.category, amount: t.amount, date: todayYmd(), title: t.title });
+    render();
+    showSyncToast('Duplicated “' + shortTitle(t.title) + '” · today');
+  }
+
+  function moveTxToLoan(t) {
+    if (!(t.type === 'expense' || t.type === 'income')) return;
+    const direction = t.type === 'income' ? 'borrowed' : 'lent';
+    const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const loan = {
+      id: id,
+      person: String(t.title || '').slice(0, 80),
+      direction: direction,
+      amount: t.amount,
+      date: t.date || todayYmd(),
+      dueDate: '',
+      note: 'Moved from ledger · ' + (t.category || ''),
+      status: 'open'
+    };
+    try {
+      localStorage.setItem('bt_loan_' + id, JSON.stringify(loan));
+      localStorage.removeItem('bt_delloan_' + id);
+    } catch (_) {}
+    deleteTxRecord(t);
+    if (editingTxId === t.id) editingTxId = null;
+    render();
+    const loanSec = document.querySelector('section.loans-card');
+    if (loanSec) {
+      if (loanSec.classList.contains('focus-hidden')) setFocus('ledger', false);
+      try { loanSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+    }
+    showUndoToast('Moved “' + shortTitle(t.title) + '” to Loans & Qarz', function() {
+      try { localStorage.removeItem('bt_loan_' + id); } catch (_) {}
+      restoreTxRecord(t);
+      render();
+      showSyncToast('Restored “' + shortTitle(t.title) + '” to the ledger');
+    });
+  }
+
+  function deleteTxWithUndo(t) {
+    deleteTxRecord(t);
+    if (editingTxId === t.id) editingTxId = null;
+    render();
+    showUndoToast('Deleted “' + shortTitle(t.title) + '”', function() {
+      restoreTxRecord(t);
+      render();
+      showSyncToast('Restored “' + shortTitle(t.title) + '”');
+    });
+  }
+
+  function renderRecent(txs) {
+    const listEl = document.getElementById('recentList');
+    if (!listEl) return;
+    const sub = document.getElementById('recentSub');
+    const sorted = txs.slice().sort(function(a, b) {
+      const dc = String(b.date || '').localeCompare(String(a.date || ''));
+      if (dc !== 0) return dc;
+      return String(b.id).localeCompare(String(a.id));
+    });
+    const recent = sorted.slice(0, 5);
+    if (sub) sub.textContent = recent.length ? ('Latest ' + recent.length + ' of ' + txs.length + ' entries') : 'No entries yet';
+    listEl.innerHTML = '';
+    if (!recent.length) {
+      listEl.innerHTML = '<div class="empty">No transactions yet — tap ＋ Add to log your first entry.</div>';
+    } else {
+      for (const t of recent) listEl.appendChild(buildTxRow(t, true));
+    }
+    const strip = document.getElementById('recentLoansStrip');
+    if (strip) {
+      const lt = loanTotals(loadLoans());
+      const v = strip.querySelector('.loans-mini-v');
+      if (v) {
+        v.innerHTML = 'Owed to you <span class="pos">' + esc(fmt(lt.lentOpen)) + '</span> · You owe <span class="neg">' + esc(fmt(lt.borrowedOpen)) + '</span>' + (lt.openCount ? ' · ' + lt.openCount + ' open' : ' · none open');
+      }
+    }
+  }
+
+  function buildSparkline(values, color, gid) {
+    const W = 108, H = 30, P = 4;
+    const n = values.length;
+    const max = Math.max.apply(null, values.concat([1]));
+    const pts = values.map(function(v, i) {
+      const x = P + (n > 1 ? (i * (W - 2 * P)) / (n - 1) : 0);
+      const y = H - P - (Math.max(0, Number(v) || 0) / max) * (H - 2 * P);
+      return [x, y];
+    });
+    let line = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
+    for (let i = 1; i < n; i++) {
+      const x0 = pts[i - 1][0], y0 = pts[i - 1][1], x1 = pts[i][0], y1 = pts[i][1];
+      const cx = (x0 + x1) / 2;
+      line += ' C' + cx.toFixed(2) + ' ' + y0.toFixed(2) + ' ' + cx.toFixed(2) + ' ' + y1.toFixed(2) + ' ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
+    }
+    const area = line + ' L' + pts[n - 1][0].toFixed(2) + ' ' + H + ' L' + pts[0][0].toFixed(2) + ' ' + H + ' Z';
+    const last = pts[n - 1];
+    return '<svg class="kpi-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.42"/>' +
+        '<stop offset="100%" stop-color="' + color + '" stop-opacity="0"/>' +
+      '</linearGradient></defs>' +
+      '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '<circle cx="' + last[0].toFixed(2) + '" cy="' + last[1].toFixed(2) + '" r="2" fill="' + color + '"/>' +
+    '</svg>';
+  }
+
+  function renderHeroSparks(income, expense, invest) {
+    const hist = function(k) { return HIST_MONTHS.map(function(h) { return h[k]; }); };
+    const elI = document.getElementById('sparkIncome');
+    if (elI) elI.innerHTML = buildSparkline(hist('inc').concat([income]), '#30D158', 'sparkGradIncome');
+    const elE = document.getElementById('sparkExpense');
+    if (elE) elE.innerHTML = buildSparkline(hist('exp').concat([expense]), '#64D2FF', 'sparkGradExpense');
+    const elV = document.getElementById('sparkInvest');
+    if (elV) elV.innerHTML = buildSparkline(hist('sav').concat([invest]), '#BF5AF2', 'sparkGradInvest');
+  }
+
   function render() {
     const txs = loadTxs();
     const caps = loadCaps();
@@ -3111,6 +3772,7 @@
     countTo(document.getElementById('kpiIncome'), income, fmt, forceZeroThisRender);
     countTo(document.getElementById('kpiExpense'), expense, fmt, forceZeroThisRender);
     countTo(document.getElementById('kpiInvest'), invest, fmt, forceZeroThisRender);
+    renderHeroSparks(income, expense, invest);
     const savingsRateVal = document.getElementById('savingsRateVal');
     if (savingsRateVal) {
       countTo(savingsRateVal, savingsRate, function(v) { return (Math.round(v * 10) / 10) + '%'; }, forceZeroThisRender);
@@ -3258,33 +3920,13 @@
       });
       txEl.appendChild(ledgerEmpty.wrap);
       mountRiffle('riffleLedger', ledgerEmpty.fig, ledgerEmpty.cap, 'Interactive card tray');
-      return;
+    } else {
+      for (const t of filtered) txEl.appendChild(buildTxRow(t, false));
     }
-    for (const t of filtered) {
-      const row = document.createElement('div');
-      row.className = 'tx-row';
-      const sign = t.type === 'income' ? '+' : '-';
-      const amtClass = t.type === 'income' ? 'tx-amt amt-pos' : 'tx-amt';
-      const color = t.type === 'income' ? 'var(--green)' : (CATEGORIES[t.category] ? CATEGORIES[t.category].color : 'var(--quiet)');
-      row.innerHTML =
-        '<div class="tx-left">' +
-          '<span class="dot" style="background:' + color + '"></span>' +
-          '<div style="min-width:0">' +
-            '<div class="tx-title"></div>' +
-            '<div class="tx-meta">' + t.date + ' · ' + t.category + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="tx-right">' +
-          '<span class="' + amtClass + '">' + sign + fmt(t.amount) + '</span>' +
-          '<button class="del-btn" type="button" aria-label="Delete entry"><svg class="glyph" data-glyph="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' +
-        '</div>';
-      row.querySelector('.tx-title').textContent = t.title;
-      row.querySelector('.del-btn').addEventListener('click', () => {
-        localStorage.removeItem('bt_tx_' + t.id);
-        localStorage.setItem('bt_del_' + t.id, '1');
-        render();
-      });
-      txEl.appendChild(row);
+    renderRecent(txs);
+    if (editingTxId) {
+      const ed = document.querySelector('.tx-row.editing input[data-edit="title"]');
+      if (ed) { try { ed.focus(); ed.select(); } catch (_) {} }
     }
   }
 
@@ -3468,9 +4110,13 @@
     try { localStorage.setItem(GLASS_KEY, String(v)); } catch (_) {}
   }
 
+  const FOCUS_MODES = ['overview', 'analytics', 'forecast', 'ledger', 'lab'];
   function setFocus(mode, scroll) {
-    const m = ['overview', 'analytics', 'forecast', 'stress', 'ledger'].indexOf(mode) >= 0 ? mode : 'overview';
+    let m = String(mode || 'overview');
+    if (m === 'stress') m = 'forecast';
+    if (FOCUS_MODES.indexOf(m) < 0) m = 'overview';
     try { sessionStorage.setItem(FOCUS_KEY, m); } catch (_) {}
+    document.documentElement.setAttribute('data-focus-mode', m);
     document.querySelectorAll('[data-focus-btn]').forEach(function(b) {
       const on = b.getAttribute('data-focus-btn') === m;
       b.classList.toggle('active', on);
@@ -3479,7 +4125,7 @@
     const visibleSections = [];
     document.querySelectorAll('[data-focus]').forEach(function(sec) {
       const tags = (sec.getAttribute('data-focus') || '').split(/\s+/);
-      const show = m === 'overview' || tags.indexOf(m) >= 0;
+      const show = tags.indexOf(m) >= 0;
       sec.classList.toggle('focus-hidden', !show);
       sec.classList.remove('focus-enter');
       if (show) {
@@ -3487,6 +4133,11 @@
         visibleSections.push(sec);
       }
     });
+    if (m === 'lab') {
+      dlSetVisible(true);
+    } else if (dlMounted) {
+      dlUnmountAll();
+    }
     if (visibleSections.length && !prefersReducedMotion()) {
       void document.body.offsetWidth;
       visibleSections.forEach(function(sec) { sec.classList.add('focus-enter'); });
@@ -4589,8 +5240,8 @@
       const f = sankeyFilterFromKey(k);
       if (f) {
         sankeyFilter = f;
-        const ledgerSec = document.querySelector('section[aria-label="Transaction Ledger"]');
-        if (ledgerSec && ledgerSec.classList.contains('focus-hidden')) setFocus('overview', false);
+        const ledgerSec = document.querySelector('#ledgerCard');
+        if (ledgerSec && ledgerSec.classList.contains('focus-hidden')) setFocus('ledger', false);
         render();
         if (ledgerSec) { try { ledgerSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }
       } else {
@@ -4724,19 +5375,59 @@
   //   person|direction|amount|date, replace swaps the whole loan list (and hides the demo loans).
   //   A loans-only payload leaves the transaction ledger untouched.
   let syncToastTimer = null;
+  let toastUndoFn = null;
 
   function showSyncToast(message, isError) {
     const el = document.getElementById('syncToast');
     if (!el) return;
+    toastUndoFn = null;
     const txt = document.getElementById('syncToastText');
     const icon = document.getElementById('syncToastIcon');
     if (txt) txt.textContent = message;
     if (icon) icon.textContent = isError ? '!' : '✓';
+    el.classList.remove('has-undo', 'undo-run');
     el.classList.toggle('is-error', !!isError);
     el.classList.add('show');
     clearTimeout(syncToastTimer);
     syncToastTimer = setTimeout(function() { el.classList.remove('show'); }, isError ? 4600 : 3800);
   }
+
+  function showUndoToast(message, undoFn) {
+    const el = document.getElementById('syncToast');
+    if (!el) return;
+    const txt = document.getElementById('syncToastText');
+    const icon = document.getElementById('syncToastIcon');
+    toastUndoFn = typeof undoFn === 'function' ? undoFn : null;
+    if (txt) txt.textContent = message;
+    if (icon) icon.textContent = '↺';
+    el.classList.remove('is-error', 'undo-run');
+    el.classList.add('show', 'has-undo');
+    void el.offsetWidth;
+    el.classList.add('undo-run');
+    clearTimeout(syncToastTimer);
+    syncToastTimer = setTimeout(function() {
+      el.classList.remove('show', 'has-undo', 'undo-run');
+      toastUndoFn = null;
+    }, 5000);
+  }
+
+  function hideToasts() {
+    const el = document.getElementById('syncToast');
+    if (el) el.classList.remove('show', 'has-undo', 'undo-run');
+    toastUndoFn = null;
+    clearTimeout(syncToastTimer);
+  }
+
+  (function() {
+    const undoBtn = document.getElementById('syncToastUndo');
+    if (!undoBtn) return;
+    undoBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const fn = toastUndoFn;
+      hideToasts();
+      if (fn) { try { fn(); } catch (_) {} }
+    });
+  })();
 
   function syncDecodePayload(token) {
     let t = String(token == null ? '' : token).trim();
@@ -5674,14 +6365,35 @@
       list.push({ group: group, label: label, hint: hint || '', keywords: keywords || '', run: run });
     };
     [
-      ['overview', 'Overview', 'Show every card'],
-      ['analytics', 'Analytics', 'Rings, chart, Sankey, insights'],
-      ['forecast', 'Forecast', 'Runway & compound what-if'],
-      ['stress', 'Stress Test', 'Income-shock ratios'],
-      ['ledger', 'Ledger', 'Statement, loans, transactions']
+      ['overview', 'Overview', 'Clean summary — hero, rings, insights, recent'],
+      ['analytics', 'Analytics', 'Rings, 6M chart, caps, Sankey, insights'],
+      ['forecast', 'Forecast', 'Runway, compound what-if, stress test'],
+      ['ledger', 'Ledger', 'Statement, loans, transactions'],
+      ['lab', 'Design Lab', 'Four interactive hairline figures']
     ].forEach(function(f) {
       add('Switch Focus', 'Focus: ' + f[1], f[2], 'focus mode filter ' + f[0] + ' ' + f[1], function() { setFocus(f[0], true); });
     });
+    [
+      ['#heroCard', 'Hero Summary', 'jump cash flow headline'],
+      ['section[aria-label="Safe to Spend Today and Net Worth Snapshot"]', 'Safe-to-Spend & Net Worth', 'jump safe-to-spend net worth gauge'],
+      ['.bento-rings', 'Activity Rings', 'jump 50/30/20 rings allocation'],
+      ['#recentCard', 'Recent Activity', 'jump recent transactions preview'],
+      ['.bento-trend', '6-Month Cash Flow Chart', 'jump chart 6 month trend'],
+      ['.bento-caps', 'Budget Caps & What-If', 'jump budget caps what-if sliders'],
+      ['section[aria-label="Cash-Flow Sankey Diagram"]', 'Cash-Flow Sankey Map', 'jump sankey flow diagram'],
+      ['#insightsCard', 'Smart Insights', 'jump insights intelligence'],
+      ['section[aria-label="Forecast and Runway Simulator"]', 'Forecast & Emergency Runway', 'jump forecast runway compound'],
+      ['section[aria-label="Financial Ratios and Stress Test"]', 'Financial Ratios & Stress Test', 'jump stress test shock ratios'],
+      ['section[aria-label="Executive Monthly Statement"]', 'Executive Monthly Statement', 'jump statement pdf print'],
+      ['section.loans-card', 'Loans & Qarz', 'jump loans qarz receivables'],
+      ['#ledgerCard', 'Transaction Ledger', 'jump ledger transactions list'],
+      ['#designLab', 'Design Lab', 'jump design lab hairline figures']
+    ].forEach(function(j) {
+      add('Jump To Section', j[1], 'Scroll straight to ' + j[2].replace(/^jump /, '') + '…', 'jump scroll go to section ' + j[1] + ' ' + j[2], function() {
+        jumpToSection(j[0], j[0] === '#designLab' ? 'lab' : '');
+      });
+    });
+    add('Help', 'Shortcuts & Tour', 'Keyboard shortcuts and the four key features', 'shortcuts tour help keys guide ? keyboard', function() { openShortcuts(); });
     add('Appearance', 'Theme: Light', 'Bright Apple light mode', 'theme light appearance', function() { applyTheme('light'); });
     add('Appearance', 'Theme: Dark', 'True black dark mode', 'theme dark appearance', function() { applyTheme('dark'); });
     add('Appearance', 'Theme: Auto', 'Follow system setting', 'theme auto system', function() { applyTheme('auto'); });
@@ -5690,16 +6402,7 @@
     add('Actions', 'New Transaction', 'Open the add-entry sheet', 'add transaction expense income invest new sheet', function() { openTxSheet(); });
     add('Actions', 'Add Loan / Qarz', 'Open the loans sheet', 'loan qarz borrow lend add sheet', function() { openLoanSheet(); });
     add('Actions', 'Privacy / Architecture', 'On-device promise & four-layer figure', 'privacy architecture on-device lock local', function() { setIsland(false); setPrivacy(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    add('Actions', 'What-If Budget Caps', 'Open the live cap sliders', 'what-if caps tuner sliders budget caps', function() {
-      showCapTuner = true;
-      const b = document.getElementById('capTunerBtn');
-      if (b) b.setAttribute('aria-pressed', 'true');
-      const t = document.getElementById('capTuner');
-      if (t) t.hidden = false;
-      syncCapTunerUI();
-      const el = document.querySelector('.bento-caps');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
+    add('Actions', 'What-If Budget Caps', 'Open the live cap sliders', 'what-if caps tuner sliders budget caps', function() { openWhatIfCapTuner(); });
     add('Actions', 'Import File (JSON / CSV)', 'Merge a backup, #sync payload or CSV', 'import upload json csv file drop', function() { const inp = document.getElementById('importFileInput'); if (inp) { inp.value = ''; inp.click(); } });
     if (window.__cashflowInstallPrompt) {
       add('Actions', 'Install App', 'Add CashFlow to your home screen or desktop', 'install app pwa standalone home screen desktop download', function() {
@@ -5714,15 +6417,15 @@
         } catch (_) {}
       });
     }
-    add('Actions', 'Toggle Design Lab', 'Show or hide the hairline figures', 'design lab hairline figures toggle show hide', function() { dlSetVisible(!dlVisible); const lab = document.getElementById('designLab'); if (lab) lab.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    add('Actions', 'Jump to Design Lab', 'Scroll to the four interactive figures', 'design lab hairline jump scroll', function() { dlSetVisible(true); const lab = document.getElementById('designLab'); if (lab) lab.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    add('Actions', 'Toggle Design Lab', 'Show or hide the hairline figures', 'design lab hairline figures toggle show hide', function() { setFocus('lab', false); dlSetVisible(!dlVisible); const lab = document.getElementById('designLab'); if (lab) { try { lab.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} } });
+    add('Actions', 'Jump to Design Lab', 'Open the four interactive figures', 'design lab hairline jump scroll', function() { setFocus('lab', false); dlSetVisible(true); const lab = document.getElementById('designLab'); if (lab) { try { lab.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} } });
     [
       [0, 'Base Case 0%', 'No income shock'],
       [0.15, '-15% Income Shock', 'Mild income drop'],
       [0.20, '-20% Income Shock', 'Moderate income drop'],
       [0.30, '-30% Income Shock', 'Severe income drop']
     ].forEach(function(s) {
-      add('Stress Test', 'Stress: ' + s[1], s[2], 'stress test shock income ' + s[1], function() { setShock(s[0]); const el = document.querySelector('section[aria-label="Financial Ratios and Stress Test"]'); if (el) { if (el.classList.contains('focus-hidden')) setFocus('stress', false); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      add('Stress Test', 'Stress: ' + s[1], s[2], 'stress test shock income ' + s[1], function() { setShock(s[0]); jumpToSection('section[aria-label="Financial Ratios and Stress Test"]', 'forecast'); });
     });
     ['default', 'student', 'intern', 'hustle'].forEach(function(pid) {
       const nm = pid === 'default' ? 'Default Demo' : PERSONAS[pid].name;
@@ -5823,6 +6526,54 @@
     bk.setAttribute('aria-hidden', 'true');
   }
 
+  function shortcutsIsOpen() {
+    const bk = document.getElementById('shortcutsModal');
+    return !!(bk && bk.classList.contains('open'));
+  }
+  function openShortcuts() {
+    const bk = document.getElementById('shortcutsModal');
+    if (!bk) return;
+    setIsland(false);
+    setPrivacy(false);
+    closeTxMenu();
+    bk.classList.add('open');
+    bk.setAttribute('aria-hidden', 'false');
+    setTimeout(function() { const c = document.getElementById('closeShortcuts'); if (c) { try { c.focus(); } catch (_) {} } }, 40);
+  }
+  function closeShortcuts() {
+    const bk = document.getElementById('shortcutsModal');
+    if (!bk || !bk.classList.contains('open')) return;
+    bk.classList.remove('open');
+    bk.setAttribute('aria-hidden', 'true');
+  }
+  function jumpToSection(selector, mode) {
+    const sec = document.querySelector(selector);
+    if (!sec) return;
+    const holder = sec.closest('[data-focus]');
+    const tags = ((holder && holder.getAttribute('data-focus')) || '').split(/\s+/);
+    let m = mode || '';
+    if (tags.indexOf(m) < 0) m = ['overview', 'analytics', 'forecast', 'ledger', 'lab'].find(function(x) { return tags.indexOf(x) >= 0; }) || 'overview';
+    const go = function() { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} };
+    if (holder && holder.classList.contains('focus-hidden')) {
+      setFocus(m, false);
+      setTimeout(go, 40);
+    } else {
+      go();
+    }
+  }
+  function openWhatIfCapTuner() {
+    showCapTuner = true;
+    const b = document.getElementById('capTunerBtn');
+    if (b) b.setAttribute('aria-pressed', 'true');
+    const t = document.getElementById('capTuner');
+    if (t) t.hidden = false;
+    syncCapTunerUI();
+    const bento = document.getElementById('analyticsBento');
+    if (bento && bento.classList.contains('focus-hidden')) setFocus('analytics', false);
+    const el = document.querySelector('.bento-caps');
+    if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
+  }
+
   function initUpgrades() {
     buildCapTuner();
     initPersonaState();
@@ -5860,9 +6611,9 @@
         render();
         const hasTx = loadTxs().some(function(t) { return String(t.date || '').slice(0, 7) === key; });
         if (hasTx) {
-          const ledgerSec = document.querySelector('section[aria-label="Transaction Ledger"]');
+          const ledgerSec = document.querySelector('#ledgerCard');
           if (ledgerSec) {
-            if (ledgerSec.classList.contains('focus-hidden')) setFocus('overview', false);
+            if (ledgerSec.classList.contains('focus-hidden')) setFocus('ledger', false);
             try { ledgerSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
           }
         }
@@ -5872,6 +6623,68 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMonth(pick(e.target)); }
       });
     }
+    const helpBtn = document.getElementById('helpBtn');
+    if (helpBtn) helpBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (shortcutsIsOpen()) closeShortcuts(); else openShortcuts();
+    });
+    const scBk = document.getElementById('shortcutsModal');
+    if (scBk) scBk.addEventListener('click', function(e) { if (e.target === scBk) closeShortcuts(); });
+    const scClose = document.getElementById('closeShortcuts');
+    if (scClose) scClose.addEventListener('click', closeShortcuts);
+    document.querySelectorAll('.tour-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        const act = card.getAttribute('data-tour');
+        closeShortcuts();
+        if (act === 'cmdk') openCmdk();
+        else if (act === 'sankey') jumpToSection('section[aria-label="Cash-Flow Sankey Diagram"]', 'analytics');
+        else if (act === 'whatif') openWhatIfCapTuner();
+        else if (act === 'import') { const inp = document.getElementById('importFileInput'); if (inp) { inp.value = ''; inp.click(); } }
+      });
+    });
+    const txMenuEl = document.getElementById('txMenu');
+    if (txMenuEl) {
+      txMenuEl.addEventListener('click', function(e) {
+        const item = e.target.closest('[data-menu-act]');
+        if (!item) return;
+        e.stopPropagation();
+        const t = txById(txMenuEl.dataset.tx);
+        const act = item.getAttribute('data-menu-act');
+        const scope = menuScope;
+        closeTxMenu();
+        if (!t) return;
+        if (act === 'edit') startEditTx(t.id, scope);
+        else if (act === 'duplicate') duplicateTx(t);
+        else if (act === 'loan') moveTxToLoan(t);
+        else if (act === 'delete') deleteTxWithUndo(t);
+      });
+    }
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('txMenu');
+      if (menu && menu.classList.contains('open') && !menu.contains(e.target)) closeTxMenu();
+    });
+    document.addEventListener('scroll', function() { closeTxMenu(); }, true);
+    window.addEventListener('resize', function() { closeTxMenu(); });
+    const recentAllBtn = document.getElementById('recentAllBtn');
+    if (recentAllBtn) recentAllBtn.addEventListener('click', function() { setFocus('ledger', true); });
+    const recentLoansStrip = document.getElementById('recentLoansStrip');
+    if (recentLoansStrip) recentLoansStrip.addEventListener('click', function() {
+      setFocus('ledger', false);
+      const loanSec = document.querySelector('section.loans-card');
+      if (loanSec) { try { loanSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }
+    });
+    document.querySelectorAll('.explore-tile').forEach(function(tile) {
+      tile.addEventListener('click', function() { setFocus(tile.getAttribute('data-goto'), true); });
+    });
+    document.addEventListener('keydown', function(e) {
+      const tgt = e.target;
+      const typing = !!(tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable));
+      if (e.key === 'Escape') { closeShortcuts(); closeTxMenu(); return; }
+      if (!typing && !cmdkIsOpen() && (e.key === '?' || (e.shiftKey && e.key === '/'))) {
+        e.preventDefault();
+        if (shortcutsIsOpen()) closeShortcuts(); else openShortcuts();
+      }
+    });
     const pChips = document.getElementById('personaChips');
     if (pChips) pChips.addEventListener('click', function(e) {
       const btn = e.target.closest('.chip');
