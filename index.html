@@ -5526,7 +5526,9 @@
     svg.style.display = 'block';
 
     const W = 420, PAD_T = 40, PAD_B = 8, GAP = 32;
-    const X_LEFT = 6, W_LEFT = 9, X_MID = 166, W_MID = 9, X_RIGHT = 306, W_RIGHT = 8;
+    // UZS amounts carry 2-3 more digits: shift the columns left and tighten labels so nothing clips at x=420.
+    const uzsLabels = currency === 'UZS';
+    const X_LEFT = 6, W_LEFT = 9, X_MID = uzsLabels ? 132 : 166, W_MID = 9, X_RIGHT = uzsLabels ? 240 : 306, W_RIGHT = 8;
 
     const rightNodes = [];
     m.buckets.forEach(function(b) {
@@ -5627,14 +5629,14 @@
         s += '<text class="sk-sub" x="' + x + '" y="' + (y - 22).toFixed(1) + '" font-size="11">Total Income</text>';
         s += '<text class="sk-label" x="' + x + '" y="' + (y - 6).toFixed(1) + '" font-size="14">' + esc(fmt(value)) + '</text>';
       } else if (pos === 'mid') {
-        s += '<text class="sk-label" x="' + (x + 2) + '" y="' + (y - 17).toFixed(1) + '" font-size="12">' + esc(label) + '</text>';
-        s += '<text class="sk-sub" x="' + (x + 2) + '" y="' + (y - 4).toFixed(1) + '" font-size="11">' + esc(fmt(value)) + ' · ' + pctStr(value) + '%</text>';
+        s += '<text class="sk-label" x="' + (x + 2) + '" y="' + (y - 17).toFixed(1) + '" font-size="' + (uzsLabels ? 11.5 : 12) + '">' + esc(label) + '</text>';
+        s += '<text class="sk-sub" x="' + (x + 2) + '" y="' + (y - 4).toFixed(1) + '" font-size="' + (uzsLabels ? 9.5 : 11) + '">' + esc(fmt(value)) + ' · ' + pctStr(value) + '%</text>';
       } else {
         const cy = y + h / 2;
-        const tx = x + w + 24;
-        s += '<g class="sk-ic" transform="translate(' + (x + w + 6) + ',' + (cy - 7).toFixed(1) + ') scale(0.583)" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + catIconBody(label) + '</g>';
-        s += '<text class="sk-label" x="' + tx + '" y="' + (cy - 1).toFixed(1) + '" font-size="12">' + esc(label) + '</text>';
-        s += '<text class="sk-sub" x="' + tx + '" y="' + (cy + 11).toFixed(1) + '" font-size="10.5">' + esc(fmt(value)) + ' · ' + pctStr(value) + '%</text>';
+        const tx = x + w + (uzsLabels ? 18 : 24);
+        s += '<g class="sk-ic" transform="translate(' + (x + w + (uzsLabels ? 4 : 6)) + ',' + (cy - 7).toFixed(1) + ') scale(0.583)" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + catIconBody(label) + '</g>';
+        s += '<text class="sk-label" x="' + tx + '" y="' + (cy - 1).toFixed(1) + '" font-size="' + (uzsLabels ? 11 : 12) + '">' + esc(label) + '</text>';
+        s += '<text class="sk-sub" x="' + tx + '" y="' + (cy + 11).toFixed(1) + '" font-size="' + (uzsLabels ? 9.5 : 10.5) + '">' + esc(fmt(value)) + ' · ' + pctStr(value) + '%</text>';
       }
       s += '</g>';
       return s;
