@@ -77,6 +77,24 @@
     --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
     /* Hero base: standalone uses the adaptive dark gradient; mini-app overrides this with the platform backdrop. */
     --hero-backdrop: linear-gradient(160deg, #141824 0%, #05060A 100%);
+    /* 2026 Web Craft: hairline glass stages · card border-spotlight · ambient edge beam */
+    --hl-stage-bg: #FFFFFF;
+    --hl-stage-border: rgba(15, 23, 42, 0.10);
+    --hl-stage-border-hover: rgba(15, 23, 42, 0.20);
+    --hl-stage-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 32px -20px rgba(15, 23, 42, 0.36), 0 24px 46px -28px rgba(10, 132, 255, 0.34);
+    --hl-stage-overlay: radial-gradient(120% 90% at 50% 42%, rgba(255, 255, 255, 0) 54%, rgba(15, 23, 42, 0.07) 100%), radial-gradient(74% 54% at 50% 100%, rgba(10, 132, 255, 0.11), rgba(10, 132, 255, 0) 72%);
+    --hl-stage-sheen: rgba(255, 255, 255, 0.90);
+    --hairline-plate: #FFFFFF;
+    --hairline-hi: #1D1D1F;
+    --hairline-edge: #9A9AA4;
+    --hairline-mid: #BABAC3;
+    --hairline-lo: #DCDCE2;
+    --hairline-stroke: 1;
+    --card-spot: rgba(10, 132, 255, 0.42);
+    --edge-beam-hero: rgba(255, 255, 255, 0.62);
+    --edge-beam-hero-glow: rgba(255, 255, 255, 0.24);
+    --edge-beam-card: rgba(10, 132, 255, 0.55);
+    --edge-beam-card-glow: rgba(10, 132, 255, 0.20);
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
@@ -112,6 +130,21 @@
     --glass-bg: rgba(28, 28, 30, var(--glass-alpha));
     --glass-border: rgba(255, 255, 255, calc(0.10 + 0.14 * var(--glass-t)));
     --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+    --hl-stage-bg: #08090A;
+    --hl-stage-border: rgba(255, 255, 255, 0.11);
+    --hl-stage-border-hover: rgba(255, 255, 255, 0.22);
+    --hl-stage-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 40px -20px rgba(0, 0, 0, 0.92), 0 28px 56px -28px rgba(88, 132, 255, 0.44);
+    --hl-stage-overlay: radial-gradient(120% 90% at 50% 42%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.55) 100%), radial-gradient(74% 56% at 50% 100%, rgba(96, 140, 255, 0.17), rgba(96, 140, 255, 0) 72%);
+    --hl-stage-sheen: rgba(255, 255, 255, 0.16);
+    --hairline-plate: #08090A;
+    --hairline-hi: #E8ECF4;
+    --hairline-edge: #7E818B;
+    --hairline-mid: #575961;
+    --hairline-lo: #313137;
+    --hairline-stroke: 1;
+    --card-spot: rgba(168, 204, 255, 0.70);
+    --edge-beam-card: rgba(255, 255, 255, 0.55);
+    --edge-beam-card-glow: rgba(120, 170, 255, 0.32);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -148,6 +181,21 @@
       --glass-bg: rgba(28, 28, 30, var(--glass-alpha));
       --glass-border: rgba(255, 255, 255, calc(0.10 + 0.14 * var(--glass-t)));
       --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      --hl-stage-bg: #08090A;
+      --hl-stage-border: rgba(255, 255, 255, 0.11);
+      --hl-stage-border-hover: rgba(255, 255, 255, 0.22);
+      --hl-stage-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 40px -20px rgba(0, 0, 0, 0.92), 0 28px 56px -28px rgba(88, 132, 255, 0.44);
+      --hl-stage-overlay: radial-gradient(120% 90% at 50% 42%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.55) 100%), radial-gradient(74% 56% at 50% 100%, rgba(96, 140, 255, 0.17), rgba(96, 140, 255, 0) 72%);
+      --hl-stage-sheen: rgba(255, 255, 255, 0.16);
+      --hairline-plate: #08090A;
+      --hairline-hi: #E8ECF4;
+      --hairline-edge: #7E818B;
+      --hairline-mid: #575961;
+      --hairline-lo: #313137;
+      --hairline-stroke: 1;
+      --card-spot: rgba(168, 204, 255, 0.70);
+      --edge-beam-card: rgba(255, 255, 255, 0.55);
+      --edge-beam-card-glow: rgba(120, 170, 255, 0.32);
     }
   }
 
@@ -279,7 +327,7 @@
     transform: scale(0.94);
     opacity: 0;
     pointer-events: none;
-    transition: transform 260ms cubic-bezier(0.2, 1.2, 0.3, 1), opacity 180ms ease;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .privacy-pop.open { transform: scale(1); opacity: 1; pointer-events: auto; }
   .privacy-pop strong { display: flex; align-items: center; gap: 6px; font-size: 14px; }
@@ -1218,44 +1266,100 @@
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 
-  /* ===== Interactive hairline figures (@lucasmarkes/hairline, loaded from esm.sh) ===== */
-  .hl-box { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+  /* ===== Interactive hairline figures (@lucasmarkes/hairline via esm.sh) — 2026 glass stage presentation ===== */
+  .hl-box { display: grid; justify-items: center; gap: 8px; min-width: 0; }
   .hl-box.hl-fade { animation: hlFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   @keyframes hlFadeIn { from { opacity: 0; transform: translateY(5px) scale(0.985); } to { opacity: 1; transform: none; } }
   .hl-unavailable { display: none !important; }
   .hl-fig { max-width: 100%; }
-  .hl-caption { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); text-align: center; max-width: 300px; min-height: 16px; }
+
+  /* Museum-grade glass stage: rounded 16px pedestal, hairline frame, ambient glow underneath, inner vignette.
+     --hl-stage-bg matches --hairline-plate exactly so the SVG plates melt into the stage with zero box edge. */
+  .hl-stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0;
+    width: 232px;
+    max-width: 100%;
+    margin: 0 auto;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--hl-stage-bg);
+    border: 1px solid var(--hl-stage-border);
+    box-shadow: var(--hl-stage-shadow);
+    isolation: isolate;
+    transition: border-color 240ms ease, box-shadow 320ms ease;
+  }
+  .hl-stage > .hl-fig, .hl-stage > [data-hairline] { width: 100%; }
+  .hl-stage::before {
+    content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; z-index: 4;
+    background: linear-gradient(90deg, transparent, var(--hl-stage-sheen), transparent);
+    pointer-events: none;
+  }
+  .hl-stage::after {
+    content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit;
+    background: var(--hl-stage-overlay);
+    pointer-events: none;
+  }
+  .hl-stage:hover { border-color: var(--hl-stage-border-hover); }
+  .hl-stage:focus-within { border-color: var(--hl-stage-border-hover); box-shadow: var(--hl-stage-shadow), 0 0 0 3px rgba(10, 132, 255, 0.30); }
+  .hl-hint {
+    position: relative; z-index: 5;
+    display: block; width: 100%; padding: 0 12px 9px; margin-top: -2px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3;
+    color: var(--quiet); text-align: center; pointer-events: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  .hl-hint-sm { padding: 0 8px 6px; font-size: 9.5px; }
+
+  /* Crisp onRead status pill */
+  .hl-caption, .hl-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    margin: 0; padding: 5px 11px; min-height: 28px; max-width: 100%;
+    border-radius: 999px;
+    background: var(--fill); border: 1px solid var(--hairline);
+    color: var(--text); font-size: 11.5px; font-weight: 600; line-height: 1.4;
+    letter-spacing: -0.005em; font-variant-numeric: tabular-nums; text-align: center;
+    transition: background 200ms ease, border-color 200ms ease;
+  }
+  .hl-caption::before, .hl-pill::before {
+    content: ""; width: 6px; height: 6px; border-radius: 999px; flex: none;
+    background: var(--quiet); opacity: 0.6;
+  }
 
   /* Riffle empty states (Ledger & Loans) */
-  .hl-empty { display: grid; justify-items: center; gap: 4px; padding: 14px 10px 22px; text-align: center; }
-  .hl-empty-fig { width: 190px; max-width: 100%; margin-bottom: 4px; }
-  .hl-empty-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .hl-empty { display: grid; justify-items: center; gap: 6px; padding: 14px 10px 22px; text-align: center; }
+  .hl-empty-figbox { width: 220px; }
+  .hl-empty-fig { width: 100%; }
+  .hl-empty-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin-top: 4px; }
   .hl-empty-sub { font-size: 12.5px; line-height: 1.5; color: var(--quiet); max-width: 330px; }
   .hl-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 
   /* Terrain figure inside the Financial Ratios & Stress Test card */
-  .stress-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .stress-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .stress-main { min-width: 0; }
-  .stress-figure { display: grid; justify-items: center; gap: 6px; padding: 12px 10px 10px; border-radius: var(--r-inner); background: var(--fill-2); min-width: 0; }
-  .stress-figure .hl-fig { width: 190px; max-width: 100%; }
-  .stress-figure .hl-caption { min-height: 34px; font-size: 11.5px; }
+  .stress-figure { display: grid; justify-items: center; gap: 8px; min-width: 0; }
+  .stress-stage { width: 232px; }
+  .stress-figure .hl-caption { min-height: 28px; font-size: 11.5px; max-width: 244px; }
   @media (min-width: 720px) {
-    .stress-layout { grid-template-columns: minmax(0, 1fr) 212px; gap: 18px; align-items: center; }
+    .stress-layout { grid-template-columns: minmax(0, 1fr) 232px; gap: 22px; align-items: center; }
   }
 
   /* Exploded figure inside the On-Device privacy popover */
-  .privacy-pop .privacy-figure { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--split); }
-  .privacy-figure .hl-fig { width: 210px; max-width: 100%; }
-  .privacy-pop .privacy-figure .hl-caption { margin: 0; font-size: 11px; line-height: 1.45; min-height: 32px; max-width: 232px; }
+  .privacy-pop .privacy-figure { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--split); gap: 8px; }
+  .privacy-stage { width: 220px; }
+  .privacy-pop .privacy-figure .hl-caption { margin: 0; font-size: 11px; line-height: 1.4; min-height: 28px; max-width: 240px; border-radius: 14px; text-align: center; }
   .privacy-pop .privacy-layers { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; margin: 2px 0 0; font-size: 10.5px; line-height: 1.3; color: var(--quiet); }
   .privacy-layers span { padding: 2px 7px; border-radius: 999px; background: var(--fill); white-space: nowrap; }
 
   /* Phosphor figure in the Smart Insights header */
   .card-head.ins-head { align-items: flex-start; gap: 10px; margin-bottom: 8px; }
   .ins-head-left { display: grid; gap: 7px; justify-items: start; min-width: 0; }
-  .ins-phos-box { flex: 0 0 auto; width: 122px; max-width: 38%; margin: -8px -6px -14px 0; padding: 4px; border-radius: 18px; background: radial-gradient(70% 70% at 55% 45%, rgba(175, 82, 222, 0.16), rgba(50, 173, 230, 0.07) 56%, transparent 78%); }
+  .ins-phos-box { flex: 0 0 auto; width: 136px; max-width: 42%; margin: -4px -2px -8px 0; }
+  .ins-phos-stage { width: 136px; }
   .ins-phos-fig { width: 100%; }
-  @media (max-width: 380px) { .ins-phos-box { width: 108px; } }
+  @media (max-width: 380px) { .ins-phos-box { width: 124px; } }
 
   /* ===== Design Lab showcase card — all four hairline figures in one place ===== */
   .dl-card { display: grid; gap: 14px; }
@@ -1348,8 +1452,8 @@
     display: grid;
     justify-items: center;
     align-content: start;
-    gap: 3px;
-    padding: 16px 14px 14px;
+    gap: 4px;
+    padding: 18px 16px 16px;
     border-radius: var(--r-inner);
     background: var(--fill-2);
     border: 1px solid var(--hairline);
@@ -1357,10 +1461,11 @@
     min-width: 0;
   }
   .dl-fig { width: 100%; }
-  .dl-fig-el { width: 190px; max-width: 100%; }
-  .dl-tile-title { margin: 6px 0 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .dl-stage { width: 232px; }
+  .dl-fig-el { width: 100%; }
+  .dl-tile-title { margin: 10px 0 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
   .dl-tile-hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--quiet); }
-  .dl-cap { min-height: 32px; max-width: 280px; display: flex; align-items: center; justify-content: center; margin-top: 3px; }
+  .dl-cap { min-height: 28px; max-width: 100%; margin-top: 6px; }
 
   /* ===== Interactive upgrades: ⌘K palette · click filters · What-If tuner · personas · drop import ===== */
   .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -1543,10 +1648,10 @@
     -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
     border: 1px solid var(--glass-border);
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    z-index: 85; transform-origin: top left; transform: scale(0.94); opacity: 0; visibility: hidden; pointer-events: none;
-    transition: transform 260ms cubic-bezier(0.2, 1.2, 0.3, 1), opacity 180ms ease, visibility 0s linear 180ms;
+    z-index: 85; transform-origin: top right; transform: scale(0.94); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 160ms;
   }
-  .demo-pop.open { transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: transform 260ms cubic-bezier(0.2, 1.2, 0.3, 1), opacity 180ms ease, visibility 0s; }
+  .demo-pop.open { transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
   .demo-pop-head { padding: 6px 10px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--quiet); }
   .demo-pop-item {
     width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 12px;
@@ -1729,7 +1834,7 @@
     border: 1px solid var(--glass-border);
     box-shadow: 0 20px 54px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     opacity: 0; transform: scale(0.94); pointer-events: none; transform-origin: top right;
-    transition: opacity 150ms ease, transform 200ms cubic-bezier(0.22, 1.25, 0.36, 1);
+    transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .row-menu.open { opacity: 1; transform: scale(1); pointer-events: auto; }
   .row-menu-item {
@@ -1961,7 +2066,7 @@
   .persona-bar { box-shadow: var(--elev-card), var(--spec-top); }
   /* Tier 3 — recessed inset wells */
   .stat-tile, .nw-group, .loan-tile, .loan-row, .cap-tuner, .qa-chip, .cat-row, .ins-item, .formula-row,
-  .stress-figure, .dl-tile, .dl-controls, .explore-tile, .check-row, .loans-mini, .sk-info, .chart-detail, .formula-eq { box-shadow: var(--inset-well); }
+  .dl-tile, .dl-controls, .explore-tile, .check-row, .loans-mini, .sk-info, .chart-detail, .formula-eq { box-shadow: var(--inset-well); }
   .field, .reserve-input { box-shadow: var(--inset-well); }
   .hero-kpi { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
   /* Unified monochrome 1.5px category icons (currentColor) */
@@ -1995,6 +2100,74 @@
   @media (prefers-reduced-motion: reduce) {
     html.chart-enter .ring-sweep, html.chart-enter .bar-grow, html.chart-enter .chart-bar,
     html.chart-enter .draw-line, html.chart-enter .fade-in, html.chart-enter .sk-el { animation: none !important; }
+  }
+
+  /* ===== 2026 Web Craft: View Transitions · Border Spotlight · Blur-Fade · Edge Beam · Tactile Press ===== */
+  /* Native View Transitions — 180ms cross-morph on Focus-tab switches & major state swaps */
+  ::view-transition-old(root) { animation: vtOut 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  ::view-transition-new(root) { animation: vtIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes vtOut { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(2px); } }
+  @keyframes vtIn { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: blur(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  }
+
+  /* Blur-fade reveal — Smart Insights refreshes, Dynamic Island status swaps & tab headers */
+  @keyframes blurFadeIn { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: blur(0); } }
+  .ins-list.ins-reveal .ins-item { animation: blurFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--bi, 0) * 28ms); }
+  .island-v.blur-swap, .island-pace.blur-swap { animation: blurFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  section[data-focus].focus-enter .card-head { animation: blurFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--enter-i, 0) * 30ms + 40ms); }
+  @media (prefers-reduced-motion: reduce) {
+    .ins-list.ins-reveal .ins-item, .island-v.blur-swap, .island-pace.blur-swap, section[data-focus].focus-enter .card-head { animation: none !important; }
+  }
+
+  /* Cursor border-spotlight — Bento / Linear style edge light on every .card (fine pointers only) */
+  .card { position: relative; }
+  .card-spot {
+    position: absolute; inset: 0; border-radius: inherit; padding: 1.25px;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--card-spot, transparent), transparent 68%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: var(--spot, 0);
+    transition: opacity 220ms ease;
+    pointer-events: none; z-index: 5;
+  }
+  @media (hover: none), (prefers-reduced-motion: reduce) { .card-spot { display: none !important; } }
+
+  /* Restrained ambient top-edge light sweep — Hero CashFlow card & Design Lab header (8s specular shimmer) */
+  .edge-beam {
+    position: absolute; top: 0; left: 28px; right: 28px; height: 1px;
+    overflow: hidden; pointer-events: none; z-index: 6; border-radius: 999px;
+  }
+  .edge-beam::before {
+    content: ""; position: absolute; top: 0; left: 0; width: 30%; height: 100%;
+    background: linear-gradient(90deg, transparent, var(--edge-beam-card), transparent);
+    transform: translateX(-110%); opacity: 0;
+    animation: edgeSweep 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite;
+    will-change: transform, opacity;
+  }
+  .hero .edge-beam::before { background: linear-gradient(90deg, transparent, var(--edge-beam-hero), transparent); box-shadow: 0 0 10px 1px var(--edge-beam-hero-glow); }
+  .dl-card .edge-beam::before { box-shadow: 0 0 10px 1px var(--edge-beam-card-glow); }
+  @keyframes edgeSweep {
+    0% { transform: translateX(-110%); opacity: 0; }
+    8% { opacity: 1; }
+    36% { transform: translateX(370%); opacity: 0; }
+    100% { transform: translateX(370%); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .edge-beam::before { animation: none !important; opacity: 0; } }
+
+  /* Tactile press — every button, pill & chip answers with scale(0.97) at 90ms ease-out */
+  .btn:active, .chip:active, .cat-row:active, .explore-tile:active, .loans-mini:active, .qa-chip:active,
+  .tour-card:active, .focus-btn:active, .seg-btn:active, .island-btn:active, .island-head:active,
+  .privacy-btn:active, .cmd-btn:active, .help-btn:active, .demo-pill:active, .demo-pop-item:active,
+  .row-menu-item:active, .mini-toggle:active, .dl-toggle:active, .link-btn:active, .card-link:active,
+  .maker-badge:active, .persona-restore:active, .tx-menu-btn:active, .toast-undo:active,
+  .loan-act:active, .af-clear:active, .af-pill:active, .af-pill button:active, .dl-pill:active, .hero-pill:active,
+  button:active {
+    transform: scale(0.97);
+    transition: transform 90ms ease-out;
   }
 </style>
 </head>
@@ -2105,8 +2278,11 @@
         </strong>
         <p>Your financial data stays in your browser. Zero servers, zero tracking.</p>
         <div class="privacy-figure hl-box" id="privacyFigureBox">
-          <div class="hl-fig" id="privacyExploded"></div>
-          <p class="hl-caption" id="privacyExplodedCaption">Four layers, all on this device — hover to open them.</p>
+          <div class="hl-stage privacy-stage">
+            <div class="hl-fig" id="privacyExploded"></div>
+            <span class="hl-hint">Move pointer across &amp; down</span>
+          </div>
+          <p class="hl-caption hl-pill" id="privacyExplodedCaption">Four layers, all on this device</p>
           <div class="privacy-layers" aria-label="Four-layer local-first architecture">
             <span>01 LocalStorage Vault</span>
             <span>02 #sync= Engine</span>
@@ -2125,6 +2301,7 @@
       <div class="hero-aura aura-needs" id="auraNeeds" aria-hidden="true"></div>
       <div class="hero-aura aura-wants" id="auraWants" aria-hidden="true"></div>
       <div class="hero-aura aura-savings" id="auraSavings" aria-hidden="true"></div>
+      <span class="edge-beam" aria-hidden="true"></span>
       <div class="hero-content">
         <div class="hero-top">
           <div class="hero-main">
@@ -2268,7 +2445,10 @@
           </span>
         </div>
         <div class="ins-phos-box hl-box" id="insightPhosBox">
-          <div class="ins-phos-fig" id="insightPhosphor"></div>
+          <div class="hl-stage ins-phos-stage">
+            <div class="hl-fig ins-phos-fig" id="insightPhosphor"></div>
+            <span class="hl-hint hl-hint-sm">Hover to paint</span>
+          </div>
         </div>
       </div>
       <div class="ins-list" id="insightList"></div>
@@ -2468,8 +2648,11 @@
         </div>
 
         <div class="stress-figure hl-box" id="stressFigureBox">
-          <div class="hl-fig" id="stressTerrain"></div>
-          <p class="hl-caption" id="stressTerrainCaption">Base Case (0%) · intensity 0.25</p>
+          <div class="hl-stage stress-stage">
+            <div class="hl-fig" id="stressTerrain"></div>
+            <span class="hl-hint">Hover to raise dune</span>
+          </div>
+          <p class="hl-caption hl-pill" id="stressTerrainCaption">Base Case (0%) · intensity 0.25</p>
         </div>
       </div>
     </section>
@@ -2592,6 +2775,7 @@
 
     <!-- Design Lab · all four interactive hairline figures in one showcase card -->
     <section class="card span-2 dl-card" id="designLab" aria-label="Design Lab — Interactive Hairline Figures" data-focus="lab">
+      <span class="edge-beam" aria-hidden="true"></span>
       <div class="card-head dl-head">
         <div class="dl-head-text">
           <h2 class="card-title">Design Lab · Interactive Hairline Figures</h2>
@@ -2610,36 +2794,36 @@
         </div>
         <div class="dl-grid">
           <article class="dl-tile" aria-label="Riffle figure">
-            <div class="dl-fig hl-box" id="dlRiffleBox">
+            <div class="hl-box hl-stage dl-stage" id="dlRiffleBox">
               <div class="hl-fig dl-fig-el" id="dlRiffle"></div>
+              <span class="hl-hint">Move pointer · ← →</span>
             </div>
             <h3 class="dl-tile-title">Riffle</h3>
-            <p class="dl-tile-hint">Card tray · hover or ← →</p>
-            <p class="hl-caption dl-cap" id="dlRiffleCap">Card tray at rest — hover or use ← →</p>
+            <p class="hl-caption hl-pill dl-cap" id="dlRiffleCap">Card tray at rest</p>
           </article>
           <article class="dl-tile" aria-label="Terrain figure">
-            <div class="dl-fig hl-box" id="dlTerrainBox">
+            <div class="hl-box hl-stage dl-stage" id="dlTerrainBox">
               <div class="hl-fig dl-fig-el" id="dlTerrain"></div>
+              <span class="hl-hint">Hover to raise dune</span>
             </div>
             <h3 class="dl-tile-title">Terrain</h3>
-            <p class="dl-tile-hint">81 pillars · hover to raise dune</p>
-            <p class="hl-caption dl-cap" id="dlTerrainCap">81 pillars at rest — hover to raise the dune</p>
+            <p class="hl-caption hl-pill dl-cap" id="dlTerrainCap">81 pillars at rest</p>
           </article>
           <article class="dl-tile" aria-label="Exploded figure">
-            <div class="dl-fig hl-box" id="dlExplodedBox">
+            <div class="hl-box hl-stage dl-stage" id="dlExplodedBox">
               <div class="hl-fig dl-fig-el" id="dlExploded"></div>
+              <span class="hl-hint">Move pointer across &amp; down</span>
             </div>
             <h3 class="dl-tile-title">Exploded</h3>
-            <p class="dl-tile-hint">4-layer stack · move across &amp; down</p>
-            <p class="hl-caption dl-cap" id="dlExplodedCap">Four-layer stack closed — move across &amp; down</p>
+            <p class="hl-caption hl-pill dl-cap" id="dlExplodedCap">Four-layer stack closed</p>
           </article>
           <article class="dl-tile" aria-label="Phosphor figure">
-            <div class="dl-fig hl-box" id="dlPhosphorBox">
+            <div class="hl-box hl-stage dl-stage" id="dlPhosphorBox">
               <div class="hl-fig dl-fig-el" id="dlPhosphor"></div>
+              <span class="hl-hint">Hover to paint trails</span>
             </div>
             <h3 class="dl-tile-title">Phosphor</h3>
-            <p class="dl-tile-hint">7×7 matrix · paint glowing trails</p>
-            <p class="hl-caption dl-cap" id="dlPhosphorCap">Looping · hover to paint glowing trails</p>
+            <p class="hl-caption hl-pill dl-cap" id="dlPhosphorCap">Looping · 7×7 matrix</p>
           </article>
         </div>
       </div>
@@ -3165,14 +3349,18 @@
     const wrap = document.createElement('div');
     wrap.className = 'hl-empty';
     const figBox = document.createElement('div');
-    figBox.className = 'hl-box hl-empty-figbox';
+    figBox.className = 'hl-box hl-stage hl-empty-figbox';
     const fig = document.createElement('div');
     fig.className = 'hl-empty-fig hl-fig';
     figBox.appendChild(fig);
-    const cap = document.createElement('p');
-    cap.className = 'hl-caption';
-    figBox.appendChild(cap);
+    const hint = document.createElement('span');
+    hint.className = 'hl-hint';
+    hint.textContent = 'Move pointer · ← →';
+    figBox.appendChild(hint);
     wrap.appendChild(figBox);
+    const cap = document.createElement('p');
+    cap.className = 'hl-caption hl-pill';
+    wrap.appendChild(cap);
     const title = document.createElement('div');
     title.className = 'hl-empty-title';
     title.textContent = cfg.title;
@@ -3206,7 +3394,7 @@
       label: lbl,
       onRead: function(text) {
         if (!cap) return;
-        cap.textContent = (!text || text === 'rest') ? lbl + ' — hover to riffle' : 'Card ' + text + ' of 08';
+        cap.textContent = (!text || text === 'rest') ? 'Card tray at rest' : 'Card ' + text + ' of 08';
       }
     });
   }
@@ -3243,13 +3431,13 @@
 
   // --- Exploded: On-Device privacy popover ---
   const EXPLODED_LAYERS = [
-    ['surface', '01 · LocalStorage Vault — every entry stays in this browser'],
-    ['sidebar', '02 · #sync= Engine — 1-tap links decode in the URL fragment, never sent'],
-    ['card', '03 · Stress & Runway Math — 50/30/20, income shocks, runway'],
+    ['surface', '01 · LocalStorage Vault — entries stay in this browser'],
+    ['sidebar', '02 · #sync= Engine — links decode in the URL fragment'],
+    ['card', '03 · Stress & Runway Math — 50/30/20 & shocks'],
     ['popover', '04 · Liquid Glass UI — the view, drawn on-device']
   ];
   function explodedCaption(text) {
-    if (!text || text.indexOf('gap') === 0) return 'Four layers, all on this device — hover to open them.';
+    if (!text || text.indexOf('gap') === 0) return 'Four layers, all on this device';
     for (let i = 0; i < EXPLODED_LAYERS.length; i++) {
       if (text.indexOf(EXPLODED_LAYERS[i][0]) >= 0) return EXPLODED_LAYERS[i][1];
     }
@@ -3294,8 +3482,8 @@
       key: 'dlRiffle', kind: 'riffle', el: 'dlRiffle', cap: 'dlRiffleCap', rest: 'rest',
       label: 'Riffle — a tray of eight cards. Hover or use the arrow keys',
       caption: function(text) {
-        if (!text || text === 'rest') return 'Card tray at rest — hover or use ← →';
-        if (/^\d+$/.test(text)) return 'Card ' + text + ' of 08 · hover or use ← →';
+        if (!text || text === 'rest') return 'Card tray at rest';
+        if (/^\d+$/.test(text)) return 'Card ' + text + ' of 08';
         return text;
       }
     },
@@ -3303,16 +3491,16 @@
       key: 'dlTerrain', kind: 'terrain', el: 'dlTerrain', cap: 'dlTerrainCap', rest: 'rest',
       label: 'Terrain — eighty-one pillars. Hover to raise the dune',
       caption: function(text) {
-        if (!text || text === 'rest') return '81 pillars at rest — hover to raise the dune';
-        return text.replace(/^cell\s*/, 'Pillar ') + ' raised · 81 pillars';
+        if (!text || text === 'rest') return '81 pillars at rest';
+        return text.replace(/^cell\s*/, 'Pillar ') + ' raised';
       }
     },
     {
       key: 'dlExploded', kind: 'exploded', el: 'dlExploded', cap: 'dlExplodedCap', rest: '',
       label: 'Exploded — a window taken apart into four layers',
       caption: function(text) {
-        if (!text) return 'Four-layer stack closed — move across & down';
-        if (text.indexOf('gap') === 0) return text.replace(/^gap\s*/, 'Gap ') + ' · move down to pick a layer';
+        if (!text) return 'Four-layer stack closed';
+        if (text.indexOf('gap') === 0) return text.replace(/^gap\s*/, 'Gap ') + ' · move down';
         for (let i = 0; i < DL_LAYERS.length; i++) {
           if (text.indexOf(DL_LAYERS[i][0]) >= 0) {
             const z = text.match(/z\s+([\d.]+)/);
@@ -3326,10 +3514,10 @@
       key: 'dlPhosphor', kind: 'phosphor', el: 'dlPhosphor', cap: 'dlPhosphorCap', rest: 'loop',
       label: 'Phosphor — a seven by seven dot matrix. Hover to paint glowing trails',
       caption: function(text, playing) {
-        if (!text || text === 'loop' || text === 'rest') return (playing ? 'Looping' : 'Paused') + ' · hover to paint glowing trails';
-        if (text.indexOf('loop') === 0) return 'Loop ' + text.replace(/^loop\s*·\s*/, '') + ' · hover to paint';
-        if (text === 'paint') return 'Painting phosphor trails · 7×7 matrix';
-        if (text === 'afterglow') return 'Afterglow fading · 7×7 matrix';
+        if (!text || text === 'loop' || text === 'rest') return (playing ? 'Looping' : 'Paused') + ' · 7×7 matrix';
+        if (text.indexOf('loop') === 0) return 'Loop ' + text.replace(/^loop\s*·\s*/, '');
+        if (text === 'paint') return 'Painting phosphor trails';
+        if (text === 'afterglow') return 'Afterglow fading';
         return text;
       }
     }
@@ -3752,6 +3940,41 @@
 
   function prefersReducedMotion() {
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; }
+  }
+  function perfNow() { return (window.performance && performance.now ? performance.now() : Date.now()); }
+  function canReveal() {
+    return hasRenderedOnce && !prefersReducedMotion() && perfNow() >= rapidInputUntil;
+  }
+  function bumpBlurReveal(el) {
+    if (!el || !canReveal()) return;
+    el.classList.remove('blur-swap');
+    void el.offsetWidth;
+    el.classList.add('blur-swap');
+  }
+
+  // ===== Native View Transitions — 180ms cross-morph; silent fallback, never queues =====
+  let vtRunning = false;
+  function runViewSwap(update) {
+    if (typeof document.startViewTransition !== 'function' || prefersReducedMotion() || document.hidden || vtRunning) {
+      update();
+      return;
+    }
+    try {
+      vtRunning = true;
+      const vt = document.startViewTransition(function() { update(); });
+      if (vt && vt.ready && typeof vt.ready.catch === 'function') vt.ready.catch(function() {});
+      const settle = function(err) {
+        vtRunning = false;
+        if (err && err.name !== 'AbortError' && err.name !== 'TimeoutError' && !/skip/i.test(String(err.message || ''))) {
+          setTimeout(function() { throw err; }, 0);
+        }
+      };
+      if (vt && vt.finished && typeof vt.finished.then === 'function') vt.finished.then(function() { settle(); }, settle);
+      else vtRunning = false;
+    } catch (_) {
+      vtRunning = false;
+      update();
+    }
   }
 
   function noteRapidInput() {
@@ -4465,13 +4688,17 @@
   function renderIsland(c) {
     const safeEl = document.getElementById('islSafe');
     if (!safeEl) return;
-    safeEl.textContent = c.noData ? '—' : fmt(c.safeDaily);
+    const safeTxt = c.noData ? '—' : fmt(c.safeDaily);
+    const safeChanged = safeEl.textContent !== safeTxt;
+    safeEl.textContent = safeTxt;
     let cls = '', txt = 'Steady';
     if (c.noData) { txt = 'Nothing yet'; }
     else if (c.remainingBudget < 0) { cls = 'over'; txt = 'Running over'; }
     else if (c.spentPct > c.pace + 0.02) { cls = 'warn'; txt = 'A bit fast'; }
     const paceEl = document.getElementById('islPace');
+    const paceChanged = paceEl.textContent !== txt || paceEl.getAttribute('data-cls') !== cls;
     paceEl.className = 'island-pace' + (cls ? ' ' + cls : '');
+    paceEl.setAttribute('data-cls', cls);
     paceEl.textContent = txt;
     document.getElementById('islandLive').className = 'island-live' + (cls ? ' ' + cls : '');
     const fill = document.getElementById('islPaceFill');
@@ -4480,6 +4707,100 @@
     document.getElementById('islPaceTick').style.left = (clampNum(c.pace, 0, 1) * 100).toFixed(1) + '%';
     document.getElementById('islPaceLabel').textContent = 'Day ' + c.dayOfMonth + ' of ' + c.daysInMonth + ' · ' + Math.round(c.pace * 100) + '% in';
     document.getElementById('islSpentLabel').textContent = 'Spent ' + Math.round(c.spentPct * 100) + '% of ' + fmt(c.ceiling);
+    if (safeChanged || paceChanged) {
+      bumpBlurReveal(safeEl);
+      bumpBlurReveal(paceEl);
+    }
+  }
+
+  // ===== 2026 Web Craft: cursor border-spotlight on .card elements (rAF-throttled, fine pointers only) =====
+  function initCardSpotlight() {
+    const fine = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+    const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let enabled = !(fine && !fine.matches) && !(reduced && reduced.matches);
+    let raf = 0, px = 0, py = 0, hasPointer = false;
+    const last = new WeakMap();
+    const RADIUS = 150;
+    function ensureSpots() {
+      document.querySelectorAll('.card').forEach(function(card) {
+        if (!card.querySelector(':scope > .card-spot')) {
+          const spot = document.createElement('span');
+          spot.className = 'card-spot';
+          spot.setAttribute('aria-hidden', 'true');
+          card.appendChild(spot);
+        }
+      });
+    }
+    function clearSpots() {
+      document.querySelectorAll('.card').forEach(function(card) { card.style.setProperty('--spot', '0'); });
+      document.querySelectorAll('.card').forEach(function(card) { last.set(card, { s: 0, x: -1, y: -1 }); });
+    }
+    function apply() {
+      raf = 0;
+      if (!enabled || !hasPointer) return;
+      const vh = window.innerHeight || 0;
+      const vw = window.innerWidth || 0;
+      const cards = document.querySelectorAll('.card');
+      const rects = [];
+      for (let i = 0; i < cards.length; i++) {
+        const el = cards[i];
+        if (el.closest('.focus-hidden') || el.offsetParent === null) { rects.push(null); continue; }
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom < -RADIUS || r.top > vh + RADIUS || r.right < -RADIUS || r.left > vw + RADIUS) { rects.push(null); continue; }
+        rects.push(r);
+      }
+      for (let i = 0; i < cards.length; i++) {
+        const el = cards[i];
+        const r = rects[i];
+        const prev = last.get(el) || { s: -1, x: -1, y: -1 };
+        if (!r) {
+          if (prev.s !== 0) { el.style.setProperty('--spot', '0'); last.set(el, { s: 0, x: prev.x, y: prev.y }); }
+          continue;
+        }
+        const dx = px < r.left ? r.left - px : (px > r.right ? px - r.right : 0);
+        const dy = py < r.top ? r.top - py : (py > r.bottom ? py - r.bottom : 0);
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        let st = dist <= 0 ? 1 : 1 - dist / RADIUS;
+        if (st < 0) st = 0;
+        st = Math.round(st * 100) / 100;
+        const mx = Math.round(Math.max(0, Math.min(r.width, px - r.left)));
+        const my = Math.round(Math.max(0, Math.min(r.height, py - r.top)));
+        if (st !== prev.s) el.style.setProperty('--spot', String(st));
+        if (st > 0 && (mx !== prev.x || my !== prev.y)) {
+          el.style.setProperty('--mx', mx + 'px');
+          el.style.setProperty('--my', my + 'px');
+        }
+        if (st !== prev.s || (st > 0 && (mx !== prev.x || my !== prev.y))) last.set(el, { s: st, x: mx, y: my });
+      }
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(apply); }
+    function onMove(e) {
+      if (!enabled || (e.pointerType && e.pointerType === 'touch')) return;
+      px = e.clientX; py = e.clientY; hasPointer = true;
+      schedule();
+    }
+    function onLeave() {
+      hasPointer = false;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      clearSpots();
+    }
+    function refreshAbility() {
+      const nowOn = !(fine && !fine.matches) && !(reduced && reduced.matches);
+      if (nowOn === enabled) return;
+      enabled = nowOn;
+      if (!enabled) onLeave();
+    }
+    if (enabled) ensureSpots();
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onMove, { passive: true });
+    window.addEventListener('scroll', function() { if (enabled && hasPointer) schedule(); }, { passive: true });
+    window.addEventListener('resize', function() { if (enabled && hasPointer) schedule(); }, { passive: true });
+    document.addEventListener('pointerleave', onLeave);
+    window.addEventListener('blur', onLeave);
+    try {
+      if (fine && fine.addEventListener) fine.addEventListener('change', refreshAbility);
+      if (reduced && reduced.addEventListener) reduced.addEventListener('change', refreshAbility);
+    } catch (_) {}
   }
 
   // ===== Apple Card 3D pointer tilt + specular glass sheen =====
@@ -4567,14 +4888,17 @@
 
   function applyTheme(mode) {
     const m = (mode === 'light' || mode === 'dark') ? mode : 'auto';
-    if (m === 'auto') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', m);
-    document.documentElement.style.colorScheme = m === 'auto' ? 'light dark' : m;
-    document.querySelectorAll('[data-theme-set]').forEach(function(b) {
-      b.classList.toggle('active', b.getAttribute('data-theme-set') === m);
-    });
-    try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
-    syncHairlineTheme();
+    const apply = function() {
+      if (m === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', m);
+      document.documentElement.style.colorScheme = m === 'auto' ? 'light dark' : m;
+      document.querySelectorAll('[data-theme-set]').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-theme-set') === m);
+      });
+      try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
+      syncHairlineTheme();
+    };
+    if (hasRenderedOnce) runViewSwap(apply); else apply();
   }
 
   function applyGlass(val) {
@@ -4618,36 +4942,40 @@
     if (m === 'stress') m = 'forecast';
     if (FOCUS_MODES.indexOf(m) < 0) m = 'overview';
     const prevFocus = document.documentElement.getAttribute('data-focus-mode');
-    try { sessionStorage.setItem(FOCUS_KEY, m); } catch (_) {}
-    document.documentElement.setAttribute('data-focus-mode', m);
-    document.querySelectorAll('[data-focus-btn]').forEach(function(b) {
-      const on = b.getAttribute('data-focus-btn') === m;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    const visibleSections = [];
-    document.querySelectorAll('[data-focus]').forEach(function(sec) {
-      const tags = (sec.getAttribute('data-focus') || '').split(/\s+/);
-      const show = tags.indexOf(m) >= 0;
-      sec.classList.toggle('focus-hidden', !show);
-      sec.classList.remove('focus-enter');
-      if (show) {
-        sec.style.setProperty('--enter-i', String(Math.min(visibleSections.length, 12)));
-        visibleSections.push(sec);
+    const apply = function() {
+      try { sessionStorage.setItem(FOCUS_KEY, m); } catch (_) {}
+      document.documentElement.setAttribute('data-focus-mode', m);
+      document.querySelectorAll('[data-focus-btn]').forEach(function(b) {
+        const on = b.getAttribute('data-focus-btn') === m;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const visibleSections = [];
+      document.querySelectorAll('[data-focus]').forEach(function(sec) {
+        const tags = (sec.getAttribute('data-focus') || '').split(/\s+/);
+        const show = tags.indexOf(m) >= 0;
+        sec.classList.toggle('focus-hidden', !show);
+        sec.classList.remove('focus-enter');
+        if (show) {
+          sec.style.setProperty('--enter-i', String(Math.min(visibleSections.length, 12)));
+          visibleSections.push(sec);
+        }
+      });
+      if (m === 'lab') {
+        dlSetVisible(true);
+      } else if (dlMounted) {
+        dlUnmountAll();
       }
-    });
-    if (m === 'lab') {
-      dlSetVisible(true);
-    } else if (dlMounted) {
-      dlUnmountAll();
-    }
-    if (visibleSections.length && !prefersReducedMotion()) {
-      void document.body.offsetWidth;
-      visibleSections.forEach(function(sec) { sec.classList.add('focus-enter'); });
-    }
-    if (hasRenderedOnce && prevFocus && prevFocus !== m) playChartEntrance();
-    positionNavPill(true);
-    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (visibleSections.length && !prefersReducedMotion()) {
+        void document.body.offsetWidth;
+        visibleSections.forEach(function(sec) { sec.classList.add('focus-enter'); });
+      }
+      if (hasRenderedOnce && prevFocus && prevFocus !== m) playChartEntrance();
+      positionNavPill(true);
+      if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    if (hasRenderedOnce && prevFocus && prevFocus !== m) runViewSwap(apply);
+    else apply();
   }
 
   function setPrivacy(open) {
@@ -5407,17 +5735,24 @@
     return out.slice(0, 4);
   }
 
+  let lastInsightsSig = '';
   function renderInsights(ins) {
     const el = document.getElementById('insightList');
     el.innerHTML = '';
-    if (!ins || !ins.length) {
+    const list = ins || [];
+    const sig = JSON.stringify(list.map(function(it) { return [it.sev, it.title, it.body, it.action]; }));
+    const changed = sig !== lastInsightsSig;
+    lastInsightsSig = sig;
+    if (!list.length) {
+      el.classList.remove('ins-reveal');
       el.innerHTML = '<div class="empty">Add income and expenses to generate insights.</div>';
       return;
     }
     const sevColor = { alert: 'var(--red)', warn: 'var(--amber)', good: 'var(--green)', info: 'var(--blue)' };
-    ins.forEach(function(it) {
+    list.forEach(function(it, idx) {
       const row = document.createElement('div');
       row.className = 'ins-item';
+      row.style.setProperty('--bi', String(idx));
       row.innerHTML =
         '<div class="ins-top"><span class="dot" style="background:' + (sevColor[it.sev] || 'var(--quiet)') + '"></span><span class="ins-title"></span></div>' +
         '<div class="ins-body"></div>' +
@@ -5427,6 +5762,13 @@
       row.querySelector('.ins-act').textContent = it.action;
       el.appendChild(row);
     });
+    if (changed) {
+      el.classList.remove('ins-reveal');
+      if (canReveal()) {
+        void el.offsetWidth;
+        el.classList.add('ins-reveal');
+      }
+    }
   }
 
   function renderStatementPreview(c) {
@@ -5592,14 +5934,16 @@
 
   function setCurrency(cur) {
     const c = cur === 'KRW' ? 'KRW' : 'USD';
-    currency = c;
-    try { localStorage.setItem('bt_currency', c); } catch (_) {}
-    const cb = document.getElementById('currencyBtn');
-    if (cb) cb.textContent = c === 'USD' ? 'USD $' : 'KRW ₩';
-    syncQuickAddLabels();
-    syncTxAmtField();
-    countForceFromZero = true;
-    render();
+    runViewSwap(function() {
+      currency = c;
+      try { localStorage.setItem('bt_currency', c); } catch (_) {}
+      const cb = document.getElementById('currencyBtn');
+      if (cb) cb.textContent = c === 'USD' ? 'USD $' : 'KRW ₩';
+      syncQuickAddLabels();
+      syncTxAmtField();
+      countForceFromZero = true;
+      render();
+    });
   }
   document.getElementById('currencyBtn').addEventListener('click', () => {
     setCurrency(currency === 'USD' ? 'KRW' : 'USD');
@@ -5870,9 +6214,11 @@
   document.getElementById('stressChips').addEventListener('click', (e) => {
     const btn = e.target.closest('.chip');
     if (!btn) return;
-    shockPct = Number(btn.dataset.shock) || 0;
-    document.querySelectorAll('#stressChips .chip').forEach(c => c.classList.toggle('active', c === btn));
-    render();
+    runViewSwap(function() {
+      shockPct = Number(btn.dataset.shock) || 0;
+      document.querySelectorAll('#stressChips .chip').forEach(c => c.classList.toggle('active', c === btn));
+      render();
+    });
   });
 
   function exportCSV() {
@@ -6813,40 +7159,47 @@
     if (activePersona === id) { showSyncToast(p.name + ' is already active'); return; }
     if (id === 'default' && activePersona === 'custom' && !hasCustomData()) { showSyncToast('Default Demo is already active'); return; }
     const inPersona = activePersona !== 'custom';
-    if (!inPersona) {
-      try { localStorage.setItem(PERSONA_BACKUP_KEY, JSON.stringify(snapshotLiveData())); } catch (_) {}
-    }
-    const txns = p.txns ? p.txns.map(function(t) { return Object.assign({}, t); }) : DEFAULT_TXS.map(function(t) { return Object.assign({}, t); });
-    const loans = p.loans === null ? DEFAULT_LOANS.map(function(l) { return Object.assign({}, l); }) : p.loans.map(function(l) { return Object.assign({}, l); });
-    writeLiveData(txns, loans, p.caps || null, p.netWorth || null, p.savingsTarget, p.currency || 'USD');
-    try { localStorage.setItem(PERSONA_KEY, id); } catch (_) {}
-    activePersona = id;
-    clearLedgerFilters(true);
-    loanFilter = 'all';
-    document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
-    setShock(0);
-    syncCapTunerUI();
-    pendingChartAnim = true;
-    render();
-    showSyncToast('Loaded ' + p.name + ' · ' + txns.length + ' transactions · ' + loans.length + ' loan' + (loans.length === 1 ? '' : 's') + (inPersona ? '' : ' · your data is backed up'));
+    const apply = function() {
+      if (!inPersona) {
+        try { localStorage.setItem(PERSONA_BACKUP_KEY, JSON.stringify(snapshotLiveData())); } catch (_) {}
+      }
+      const txns = p.txns ? p.txns.map(function(t) { return Object.assign({}, t); }) : DEFAULT_TXS.map(function(t) { return Object.assign({}, t); });
+      const loans = p.loans === null ? DEFAULT_LOANS.map(function(l) { return Object.assign({}, l); }) : p.loans.map(function(l) { return Object.assign({}, l); });
+      writeLiveData(txns, loans, p.caps || null, p.netWorth || null, p.savingsTarget, p.currency || 'USD');
+      try { localStorage.setItem(PERSONA_KEY, id); } catch (_) {}
+      activePersona = id;
+      clearLedgerFilters(true);
+      loanFilter = 'all';
+      document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
+      shockPct = 0;
+      document.querySelectorAll('#stressChips .chip').forEach(function(c) { c.classList.toggle('active', Number(c.getAttribute('data-shock')) === 0); });
+      syncCapTunerUI();
+      pendingChartAnim = true;
+      render();
+      showSyncToast('Loaded ' + p.name + ' · ' + txns.length + ' transactions · ' + loans.length + ' loan' + (loans.length === 1 ? '' : 's') + (inPersona ? '' : ' · your data is backed up'));
+    };
+    runViewSwap(apply);
   }
 
   function restorePersonaBackup() {
     let b = null;
     try { b = JSON.parse(localStorage.getItem(PERSONA_BACKUP_KEY) || 'null'); } catch (_) {}
     if (!b) { showSyncToast('No backup to restore', true); return; }
-    writeLiveData(b.txns || [], b.loans || [], b.caps || null, b.netWorth || null, b.savingsTarget != null ? Number(b.savingsTarget) : 20, b.currency || 'USD');
-    try { localStorage.removeItem(PERSONA_BACKUP_KEY); localStorage.removeItem(PERSONA_KEY); } catch (_) {}
-    activePersona = 'custom';
-    clearLedgerFilters(true);
-    loanFilter = 'all';
-    document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
-    setShock(0);
-    syncCapTunerUI();
-    syncPersonaUI();
-    pendingChartAnim = true;
-    render();
-    showSyncToast('Restored your data — ' + (b.txns || []).length + ' transactions, ' + (b.loans || []).length + ' loan' + ((b.loans || []).length === 1 ? '' : 's'));
+    runViewSwap(function() {
+      writeLiveData(b.txns || [], b.loans || [], b.caps || null, b.netWorth || null, b.savingsTarget != null ? Number(b.savingsTarget) : 20, b.currency || 'USD');
+      try { localStorage.removeItem(PERSONA_BACKUP_KEY); localStorage.removeItem(PERSONA_KEY); } catch (_) {}
+      activePersona = 'custom';
+      clearLedgerFilters(true);
+      loanFilter = 'all';
+      document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
+      shockPct = 0;
+      document.querySelectorAll('#stressChips .chip').forEach(function(c) { c.classList.toggle('active', Number(c.getAttribute('data-shock')) === 0); });
+      syncCapTunerUI();
+      syncPersonaUI();
+      pendingChartAnim = true;
+      render();
+      showSyncToast('Restored your data — ' + (b.txns || []).length + ' transactions, ' + (b.loans || []).length + ' loan' + ((b.loans || []).length === 1 ? '' : 's'));
+    });
   }
 
   function syncPersonaUI() {
@@ -7082,12 +7435,14 @@
 
   // ----- ⌘K Command Palette -----
   function setShock(pct) {
-    const p = Number(pct);
-    shockPct = [0, 0.15, 0.20, 0.30].indexOf(p) >= 0 ? p : 0;
-    document.querySelectorAll('#stressChips .chip').forEach(function(c) {
-      c.classList.toggle('active', Number(c.getAttribute('data-shock')) === shockPct);
+    runViewSwap(function() {
+      const p = Number(pct);
+      shockPct = [0, 0.15, 0.20, 0.30].indexOf(p) >= 0 ? p : 0;
+      document.querySelectorAll('#stressChips .chip').forEach(function(c) {
+        c.classList.toggle('active', Number(c.getAttribute('data-shock')) === shockPct);
+      });
+      render();
     });
-    render();
   }
 
   function buildCommands() {
@@ -7480,6 +7835,7 @@
     if (t !== lastTightScreen) { lastTightScreen = t; render(); }
   });
   initHeroTilt();
+  initCardSpotlight();
   initDesignLab();
   ensureInsightPhosphor();
   initUpgrades();
