@@ -34,6 +34,19 @@ The interface is an Apple-grade design system built from the company's best UI/U
 - **Interactive Ledger & CSV Export:** Add/delete transactions, adjust category monthly caps, search/filter, export ledger data to `.csv`, and import transactions from a 1-tap `#sync=` link (on-device URL-fragment payload).
 - **Loans & Qarz (Receivables & Payables):** A Wallet-style module that keeps money you lend and borrow out of the ledger so it never distorts the 50/30/20 split or Savings Rate. It shows **Total Lent (Owed to you)**, **Total Borrowed (You owe)** and **Net Receivables** for open loans, plus the count of open and settled loans. Add an entry with person/counterparty, type (`Lent` / `Borrowed`), amount (entered in the active currency and stored in the USD base), date, optional due date and note; open loans carry a due/overdue tag and a 1-tap **Mark Repaid / Reopen** toggle plus delete. Loans are listed under the Ledger Focus mode, appear in the Executive Statement, are appended to the CSV export and are included in a **Backup JSON** export (also a valid `#sync=` payload). Saved under `bt_loan_*` keys, with `bt_delloan_*` markers hiding the demo loans once real data replaces them.
 
+## Interactive Hairline Figures
+
+Four pointer-reactive SVG wireframe figures from [`@lucasmarkes/hairline`](https://hairline.lucasmarkes.com) (loaded lazily as an ESM module from `https://esm.sh/@lucasmarkes/hairline`) are woven into the dashboard. If the CDN is unreachable (offline, restricted webview), the import fails silently, the figure boxes hide, and everything else keeps working.
+
+| Figure | Where | Behaviour |
+| --- | --- | --- |
+| **Riffle** | Transaction Ledger & Loans & Qarz empty states | 190px card tray (intensity 0.6, looping) above "No matching transactions" / "No loans here yet", with **Clear filters** / **Add entry** / **Add Loan** actions; destroyed and rebuilt on every re-render so no duplicate SVGs leak. |
+| **Terrain** | Financial Ratios & Stress Test card | 190px pillar dune (looping). Its intensity follows the shock chip — Base Case `0.25`, −15% `0.50`, −20% `0.70`, −30% `0.95` — and the live `onRead` caption shows the active shock, intensity and probed pillar. |
+| **Exploded** | On-Device privacy popover | 210px four-layer exploded window (intensity 0.65) whose `onRead` caption maps the figure's four layers to **LocalStorage Vault · #sync= Engine · Stress & Runway Math · Liquid Glass UI**. |
+| **Phosphor** | Smart Insights header | 122px looping dot-matrix (intensity 0.6) that glows and leaves phosphor trails on pointer hover. |
+
+All four follow CashFlow's Light / Dark / Auto theme (`data-theme` on `<html>`, falling back to `prefers-color-scheme`), updating live when the theme toggle changes.
+
 ## 1-Tap Sync Import (`#sync=`)
 
 CashFlow can import transactions from a link whose URL fragment is a URL-safe base64 JSON payload. Nothing is uploaded: the `#sync=...` fragment never leaves the browser (URL fragments are never sent to servers).
@@ -83,5 +96,5 @@ console.log('https://hasanboii.github.io/cashflowbudget-tracker/#sync=' + token)
 ## Tech Stack
 
 - Vanilla HTML5, CSS3 (custom properties for semantic theming, `backdrop-filter` Liquid Glass, CSS `@property` animation, responsive Bento grid + light/dark/auto modes), and ES6 JavaScript — a single self-contained `index.html`
-- Custom inline SVG data visualizations (Sankey cash-flow diagram, safe-to-spend gauge, 50/30/20 activity rings, budget utilization ring, 6-month grouped bar chart, compound growth area curve) — zero external libraries, fonts, or network calls
+- Custom inline SVG data visualizations (Sankey cash-flow diagram, safe-to-spend gauge, 50/30/20 activity rings, budget utilization ring, 6-month grouped bar chart, compound growth area curve) — zero external libraries, fonts, or network calls; plus four optional `@lucasmarkes/hairline` interactive wireframe figures lazily imported from esm.sh with a silent offline fallback
 - `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_del_*`, `bt_loan_*`, `bt_delloan_*`, `bt_cap_*`, `bt_nw_*`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV (ledger + Loans & Qarz block), Backup JSON and self-contained HTML statement export (`@media print` for PDF)

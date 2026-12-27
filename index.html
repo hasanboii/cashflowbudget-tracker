@@ -1075,6 +1075,43 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
+
+  /* ===== Interactive hairline figures (@lucasmarkes/hairline, loaded from esm.sh) ===== */
+  .hl-box { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+  .hl-unavailable { display: none !important; }
+  .hl-fig { max-width: 100%; }
+  .hl-caption { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); text-align: center; max-width: 300px; min-height: 16px; }
+
+  /* Riffle empty states (Ledger & Loans) */
+  .hl-empty { display: grid; justify-items: center; gap: 4px; padding: 14px 10px 22px; text-align: center; }
+  .hl-empty-fig { width: 190px; max-width: 100%; margin-bottom: 4px; }
+  .hl-empty-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .hl-empty-sub { font-size: 12.5px; line-height: 1.5; color: var(--quiet); max-width: 330px; }
+  .hl-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+
+  /* Terrain figure inside the Financial Ratios & Stress Test card */
+  .stress-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .stress-main { min-width: 0; }
+  .stress-figure { display: grid; justify-items: center; gap: 6px; padding: 12px 10px 10px; border-radius: var(--r-inner); background: var(--fill-2); min-width: 0; }
+  .stress-figure .hl-fig { width: 190px; max-width: 100%; }
+  .stress-figure .hl-caption { min-height: 34px; font-size: 11.5px; }
+  @media (min-width: 720px) {
+    .stress-layout { grid-template-columns: minmax(0, 1fr) 212px; gap: 18px; align-items: center; }
+  }
+
+  /* Exploded figure inside the On-Device privacy popover */
+  .privacy-pop .privacy-figure { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--split); }
+  .privacy-figure .hl-fig { width: 210px; max-width: 100%; }
+  .privacy-pop .privacy-figure .hl-caption { margin: 0; font-size: 11px; line-height: 1.45; min-height: 32px; max-width: 232px; }
+  .privacy-pop .privacy-layers { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; margin: 2px 0 0; font-size: 10.5px; line-height: 1.3; color: var(--quiet); }
+  .privacy-layers span { padding: 2px 7px; border-radius: 999px; background: var(--fill); white-space: nowrap; }
+
+  /* Phosphor figure in the Smart Insights header */
+  .card-head.ins-head { align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .ins-head-left { display: grid; gap: 7px; justify-items: start; min-width: 0; }
+  .ins-phos-box { flex: 0 0 auto; width: 122px; max-width: 38%; margin: -8px -6px -14px 0; padding: 4px; border-radius: 18px; background: radial-gradient(70% 70% at 55% 45%, rgba(175, 82, 222, 0.16), rgba(50, 173, 230, 0.07) 56%, transparent 78%); }
+  .ins-phos-fig { width: 100%; }
+  @media (max-width: 380px) { .ins-phos-box { width: 108px; } }
 </style>
 </head>
 <body>
@@ -1158,6 +1195,16 @@
           On-Device Only
         </strong>
         <p>Your financial data stays in your browser. Zero servers, zero tracking.</p>
+        <div class="privacy-figure hl-box" id="privacyFigureBox">
+          <div class="hl-fig" id="privacyExploded"></div>
+          <p class="hl-caption" id="privacyExplodedCaption">Four layers, all on this device — hover to open them.</p>
+          <div class="privacy-layers" aria-label="Four-layer local-first architecture">
+            <span>01 LocalStorage Vault</span>
+            <span>02 #sync= Engine</span>
+            <span>03 Stress &amp; Runway Math</span>
+            <span>04 Liquid Glass UI</span>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -1341,12 +1388,17 @@
 
     <!-- Smart Insights (Apple Intelligence style) -->
     <section class="card ai" aria-label="Smart Insights" data-focus="analytics stress">
-      <div class="card-head">
-        <h2 class="card-title">Smart Insights</h2>
-        <span class="ai-badge">
+      <div class="card-head ins-head">
+        <div class="ins-head-left">
+          <h2 class="card-title">Smart Insights</h2>
+          <span class="ai-badge">
           <svg class="glyph" data-glyph="star" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
           On-device intelligence
-        </span>
+          </span>
+        </div>
+        <div class="ins-phos-box hl-box" id="insightPhosBox">
+          <div class="ins-phos-fig" id="insightPhosphor"></div>
+        </div>
       </div>
       <div class="ins-list" id="insightList"></div>
     </section>
@@ -1418,32 +1470,41 @@
         <span class="tag tag-ok" id="stressTag">Resilient</span>
       </div>
 
-      <div class="chips" id="stressChips">
-        <button class="chip active" data-shock="0" type="button">Base Case (0%)</button>
-        <button class="chip" data-shock="0.15" type="button">-15% Income</button>
-        <button class="chip" data-shock="0.20" type="button">-20% Income</button>
-        <button class="chip" data-shock="0.30" type="button">-30% Income</button>
-      </div>
+      <div class="stress-layout">
+        <div class="stress-main">
+          <div class="chips" id="stressChips">
+            <button class="chip active" data-shock="0" type="button">Base Case (0%)</button>
+            <button class="chip" data-shock="0.15" type="button">-15% Income</button>
+            <button class="chip" data-shock="0.20" type="button">-20% Income</button>
+            <button class="chip" data-shock="0.30" type="button">-30% Income</button>
+          </div>
 
-      <div class="ratio-grid">
-        <div class="stat-tile">
-          <div class="k">Stressed Net Flow</div>
-          <div class="v" id="stNet">$0</div>
+          <div class="ratio-grid">
+            <div class="stat-tile">
+              <div class="k">Stressed Net Flow</div>
+              <div class="v" id="stNet">$0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Savings Rate</div>
+              <div class="v" id="stSavRate">0%</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Expense / Income</div>
+              <div class="v" id="stExpRatio">0%</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Fixed vs Variable</div>
+              <div class="v" id="stFixVar">0 / 0</div>
+            </div>
+          </div>
+          <p class="stress-note" id="stressNote">Simulates an income drop against current fixed and variable expenses.</p>
         </div>
-        <div class="stat-tile">
-          <div class="k">Savings Rate</div>
-          <div class="v" id="stSavRate">0%</div>
-        </div>
-        <div class="stat-tile">
-          <div class="k">Expense / Income</div>
-          <div class="v" id="stExpRatio">0%</div>
-        </div>
-        <div class="stat-tile">
-          <div class="k">Fixed vs Variable</div>
-          <div class="v" id="stFixVar">0 / 0</div>
+
+        <div class="stress-figure hl-box" id="stressFigureBox">
+          <div class="hl-fig" id="stressTerrain"></div>
+          <p class="hl-caption" id="stressTerrainCaption">Base Case (0%) · intensity 0.25</p>
         </div>
       </div>
-      <p class="stress-note" id="stressNote">Simulates an income drop against current fixed and variable expenses.</p>
     </section>
 
     <!-- Executive Monthly Statement -->
@@ -1803,6 +1864,216 @@
   let skNames = {};
   let lastCtx = null;
 
+  // ===== Interactive hairline figures (@lucasmarkes/hairline via esm.sh) =====
+  // Loaded lazily as an ESM module. If esm.sh is blocked (offline webview, CSP, CDN down)
+  // the import fails silently, the figure boxes hide, and the rest of CashFlow keeps working.
+  // Each figure is destroyed before its host is re-rendered so no duplicate SVGs or listeners leak.
+  const HAIRLINE_CDN = 'https://esm.sh/@lucasmarkes/hairline';
+  let hairlineLib = null;
+  let hairlinePromise = null;
+  let hairlineFailed = false;
+  const hlFigs = {};
+  const hlWanted = {};
+  let terrainLastRead = 'rest';
+
+  function loadHairline() {
+    if (hairlineLib) return Promise.resolve(hairlineLib);
+    if (hairlineFailed) return Promise.resolve(null);
+    if (!hairlinePromise) {
+      hairlinePromise = import(HAIRLINE_CDN).then(function(mod) {
+        hairlineLib = mod || null;
+        if (!mod) hairlineFailed = true;
+        return mod || null;
+      }).catch(function() {
+        hairlineFailed = true;
+        return null;
+      });
+    }
+    return hairlinePromise;
+  }
+
+  function hairlineTheme() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    try {
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    } catch (_) { return 'light'; }
+  }
+
+  function hairlineMarkUnavailable(el) {
+    if (!el) return;
+    const box = el.closest ? el.closest('.hl-box') : null;
+    if (box) box.classList.add('hl-unavailable');
+    else el.classList.add('hl-unavailable');
+  }
+
+  function destroyHairline(key) {
+    hlWanted[key] = null;
+    const fig = hlFigs[key];
+    if (fig && typeof fig.destroy === 'function') {
+      try { fig.destroy(); } catch (_) {}
+    }
+    delete hlFigs[key];
+  }
+
+  function mountHairline(key, kind, el, opts) {
+    destroyHairline(key);
+    if (!el) return;
+    hlWanted[key] = { kind: kind, el: el, opts: Object.assign({}, opts || {}) };
+    loadHairline().then(function(lib) {
+      const want = hlWanted[key];
+      if (!want || want.el !== el) return;
+      if (!document.body.contains(el)) return;
+      if (!lib || typeof lib[kind] !== 'function') { hairlineMarkUnavailable(el); return; }
+      try {
+        const o = Object.assign({}, want.opts);
+        if (o.theme !== 'light' && o.theme !== 'dark') o.theme = hairlineTheme();
+        hlFigs[key] = lib[kind](el, o);
+      } catch (_) {
+        hairlineMarkUnavailable(el);
+      }
+    });
+  }
+
+  function updateHairline(key, opts) {
+    const want = hlWanted[key];
+    if (want) Object.assign(want.opts, opts || {});
+    const fig = hlFigs[key];
+    if (fig && typeof fig.update === 'function') {
+      try { fig.update(opts || {}); } catch (_) {}
+    }
+  }
+
+  function syncHairlineTheme() {
+    const t = hairlineTheme();
+    Object.keys(hlWanted).forEach(function(key) {
+      if (hlWanted[key]) updateHairline(key, { theme: t });
+    });
+  }
+
+  function hairlineActive(key) {
+    return !!(hlWanted[key] || hlFigs[key]);
+  }
+
+  // --- Riffle: empty states for the Transaction Ledger and Loans & Qarz ---
+  function buildHairlineEmpty(cfg) {
+    const wrap = document.createElement('div');
+    wrap.className = 'hl-empty';
+    const fig = document.createElement('div');
+    fig.className = 'hl-empty-fig hl-fig';
+    wrap.appendChild(fig);
+    const cap = document.createElement('p');
+    cap.className = 'hl-caption';
+    wrap.appendChild(cap);
+    const title = document.createElement('div');
+    title.className = 'hl-empty-title';
+    title.textContent = cfg.title;
+    wrap.appendChild(title);
+    if (cfg.sub) {
+      const sub = document.createElement('div');
+      sub.className = 'hl-empty-sub';
+      sub.textContent = cfg.sub;
+      wrap.appendChild(sub);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'hl-empty-actions';
+    (cfg.actions || []).forEach(function(a) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn' + (a.primary ? ' btn-key' : '');
+      b.textContent = a.label;
+      b.addEventListener('click', a.onClick);
+      actions.appendChild(b);
+    });
+    wrap.appendChild(actions);
+    return { wrap: wrap, fig: fig, cap: cap };
+  }
+
+  function mountRiffle(key, fig, cap, label) {
+    const lbl = label || 'Interactive card tray';
+    mountHairline(key, 'riffle', fig, {
+      intensity: 0.6,
+      play: true,
+      theme: hairlineTheme(),
+      label: lbl,
+      onRead: function(text) {
+        if (!cap) return;
+        cap.textContent = (!text || text === 'rest') ? lbl + ' — hover to riffle' : 'Card ' + text + ' of 08';
+      }
+    });
+  }
+
+  // --- Terrain: Financial Ratios & Stress Test ---
+  const SHOCK_INTENSITY = { 0: 0.25, 0.15: 0.5, 0.2: 0.7, 0.3: 0.95 };
+  function shockIntensity(pct) {
+    const k = Math.round((Number(pct) || 0) * 100) / 100;
+    return SHOCK_INTENSITY[k] !== undefined ? SHOCK_INTENSITY[k] : 0.25;
+  }
+  function updateTerrainCaption() {
+    const cap = document.getElementById('stressTerrainCaption');
+    if (!cap) return;
+    const pct = Math.round((Number(shockPct) || 0) * 100);
+    const label = pct > 0 ? '−' + pct + '% income shock' : 'Base Case (0%)';
+    const probe = (terrainLastRead && terrainLastRead !== 'rest') ? ' · pillar ' + terrainLastRead.replace(/^cell\s*/, '') : '';
+    cap.textContent = label + ' · intensity ' + shockIntensity(shockPct).toFixed(2) + probe;
+  }
+  function syncStressTerrain() {
+    const el = document.getElementById('stressTerrain');
+    if (!el) return;
+    const opts = { intensity: shockIntensity(shockPct), theme: hairlineTheme() };
+    if (!hairlineActive('stressTerrain')) {
+      mountHairline('stressTerrain', 'terrain', el, Object.assign({
+        play: true,
+        label: 'Income-shock terrain',
+        onRead: function(text) { terrainLastRead = text || 'rest'; updateTerrainCaption(); }
+      }, opts));
+    } else {
+      updateHairline('stressTerrain', opts);
+    }
+    updateTerrainCaption();
+  }
+
+  // --- Exploded: On-Device privacy popover ---
+  const EXPLODED_LAYERS = [
+    ['surface', '01 · LocalStorage Vault — every entry stays in this browser'],
+    ['sidebar', '02 · #sync= Engine — 1-tap links decode in the URL fragment, never sent'],
+    ['card', '03 · Stress & Runway Math — 50/30/20, income shocks, runway'],
+    ['popover', '04 · Liquid Glass UI — the view, drawn on-device']
+  ];
+  function explodedCaption(text) {
+    if (!text || text.indexOf('gap') === 0) return 'Four layers, all on this device — hover to open them.';
+    for (let i = 0; i < EXPLODED_LAYERS.length; i++) {
+      if (text.indexOf(EXPLODED_LAYERS[i][0]) >= 0) return EXPLODED_LAYERS[i][1];
+    }
+    return text;
+  }
+  function ensurePrivacyFigure() {
+    const el = document.getElementById('privacyExploded');
+    if (!el || hairlineActive('privacyExploded')) return;
+    mountHairline('privacyExploded', 'exploded', el, {
+      intensity: 0.65,
+      play: true,
+      theme: hairlineTheme(),
+      label: 'Four-layer local-first architecture',
+      onRead: function(text) {
+        const cap = document.getElementById('privacyExplodedCaption');
+        if (cap) cap.textContent = explodedCaption(text);
+      }
+    });
+  }
+
+  // --- Phosphor: Smart Insights header ---
+  function ensureInsightPhosphor() {
+    const el = document.getElementById('insightPhosphor');
+    if (!el || hairlineActive('insightPhosphor')) return;
+    mountHairline('insightPhosphor', 'phosphor', el, {
+      intensity: 0.6,
+      play: true,
+      theme: hairlineTheme(),
+      label: 'AI signal matrix'
+    });
+  }
+
   function loadTxs() {
     const items = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -1941,9 +2212,25 @@
       return true;
     });
     const listEl = document.getElementById('loanList');
+    destroyHairline('riffleLoans');
     listEl.innerHTML = '';
     if (!shown.length) {
-      listEl.innerHTML = '<div class="empty">No loans here yet. Tap Add Loan to record a loan or qarz.</div>';
+      const loanEmptyTitle = loanFilter === 'open' ? 'No open loans' : (loanFilter === 'settled' ? 'No settled loans yet' : 'No loans here yet');
+      const loanEmptySub = loanFilter === 'settled'
+        ? 'Loans marked Repaid will collect here.'
+        : 'Record money you lent (receivable) or borrowed (qarz). It stays out of your 50/30/20 budget.';
+      const loanEmptyActions = [];
+      if (loanFilter !== 'all') {
+        loanEmptyActions.push({ label: 'Show all loans', primary: true, onClick: function() {
+          loanFilter = 'all';
+          document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
+          render();
+        } });
+      }
+      loanEmptyActions.push({ label: 'Add Loan', primary: loanFilter === 'all', onClick: openLoanSheet });
+      const loanEmpty = buildHairlineEmpty({ title: loanEmptyTitle, sub: loanEmptySub, actions: loanEmptyActions });
+      listEl.appendChild(loanEmpty.wrap);
+      mountRiffle('riffleLoans', loanEmpty.fig, loanEmpty.cap, 'Interactive card tray');
       return;
     }
     const trashSvg = '<svg class="glyph" data-glyph="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
@@ -2152,9 +2439,23 @@
     });
     document.getElementById('txCountSub').textContent = filtered.length + ' entries';
     const txEl = document.getElementById('txList');
+    destroyHairline('riffleLedger');
     txEl.innerHTML = '';
     if (!filtered.length) {
-      txEl.innerHTML = '<div class="empty">No matching transactions. Tap Add to log an entry.</div>';
+      const hasQuery = !!q || activeFilter !== 'all';
+      const rawQuery = document.getElementById('searchInput').value.trim();
+      const ledgerEmptyActions = [];
+      if (hasQuery) ledgerEmptyActions.push({ label: 'Clear filters', primary: true, onClick: clearLedgerFilters });
+      ledgerEmptyActions.push({ label: 'Add entry', primary: !hasQuery, onClick: openTxSheet });
+      const ledgerEmpty = buildHairlineEmpty({
+        title: hasQuery ? 'No matching transactions' : 'No transactions yet',
+        sub: hasQuery
+          ? (rawQuery ? 'Nothing matches “' + rawQuery + '”' : 'No entries in this filter yet') + '. Clear the filters or log a new entry.'
+          : 'Tap Add entry to log your first income, expense or ETF purchase.',
+        actions: ledgerEmptyActions
+      });
+      txEl.appendChild(ledgerEmpty.wrap);
+      mountRiffle('riffleLedger', ledgerEmpty.fig, ledgerEmpty.cap, 'Interactive card tray');
       return;
     }
     for (const t of filtered) {
@@ -2275,6 +2576,7 @@
       b.classList.toggle('active', b.getAttribute('data-theme-set') === m);
     });
     try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
+    syncHairlineTheme();
   }
 
   function applyGlass(val) {
@@ -2307,6 +2609,7 @@
     if (!pop) return;
     pop.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) ensurePrivacyFigure();
   }
 
   function setIsland(open) {
@@ -2433,6 +2736,7 @@
       tag.className = 'tag tag-ok'; tag.textContent = 'Resilient';
       note.textContent = 'Cash flow remains positive with a ' + savRate + '% savings buffer even under ' + (shockPct ? '-' + Math.round(shockPct * 100) + '% income.' : 'base case.');
     }
+    syncStressTerrain();
   }
 
   function esc(s) {
@@ -3127,10 +3431,21 @@
     render();
   });
 
-  document.getElementById('addBtn').addEventListener('click', () => {
+  function openTxSheet() {
     document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('txSheet').classList.add('open');
-  });
+  }
+  function clearLedgerFilters() {
+    activeFilter = 'all';
+    const search = document.getElementById('searchInput');
+    if (search) search.value = '';
+    document.querySelectorAll('#filterChips .chip').forEach(function(c) {
+      c.classList.toggle('active', c.getAttribute('data-filter') === 'all');
+    });
+    render();
+  }
+
+  document.getElementById('addBtn').addEventListener('click', openTxSheet);
   document.getElementById('closeTxSheet').addEventListener('click', () => {
     document.getElementById('txSheet').classList.remove('open');
   });
@@ -3165,12 +3480,13 @@
 
 
   // ===== Loans & Qarz events =====
-  document.getElementById('openLoanBtn').addEventListener('click', function() {
+  function openLoanSheet() {
     const form = document.getElementById('loanForm');
     if (form) form.reset();
     document.getElementById('fLoanDate').value = todayYmd();
     document.getElementById('loanSheet').classList.add('open');
-  });
+  }
+  document.getElementById('openLoanBtn').addEventListener('click', openLoanSheet);
   document.getElementById('closeLoanSheet').addEventListener('click', function() {
     document.getElementById('loanSheet').classList.remove('open');
   });
@@ -3399,6 +3715,12 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') { setIsland(false); setPrivacy(false); }
     });
+    try {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq && mq.addEventListener) mq.addEventListener('change', function() {
+        if (!document.documentElement.getAttribute('data-theme')) syncHairlineTheme();
+      });
+    } catch (_) {}
     document.getElementById('islandPdfBtn').addEventListener('click', function() {
       const p = document.getElementById('printBtn');
       if (p) p.click();
@@ -3803,6 +4125,7 @@
   }
 
   document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
+  ensureInsightPhosphor();
   render();
   applySyncFromHash();
   window.addEventListener('hashchange', applySyncFromHash);
