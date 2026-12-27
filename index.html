@@ -416,6 +416,7 @@
     bottom: calc(14px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     z-index: 50;
+    isolation: isolate;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -435,6 +436,8 @@
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
   .focus-btn {
+    position: relative;
+    z-index: 1;
     min-height: 44px;
     padding: 0 10px;
     border-radius: 999px;
@@ -452,7 +455,7 @@
   }
   .focus-btn:active { transform: scale(0.95); }
   .focus-btn .glyph { width: 18px; height: 18px; }
-  .focus-btn.active { background: var(--key); color: var(--on-key); }
+  .focus-btn.active { color: var(--on-key); }
   .focus-label { display: inline-block; max-width: 84px; overflow: hidden; transition: max-width 280ms ease, opacity 200ms ease; }
   @media (min-width: 640px) {
     .focus-btn { font-size: 12.5px; padding: 0 14px; gap: 6px; }
@@ -463,6 +466,32 @@
   .glass-nav.is-collapsed .focus-btn { padding: 0 10px; gap: 0; }
   .glass-nav.is-collapsed .focus-label { max-width: 0; opacity: 0; }
   .glass-nav.is-collapsed .focus-btn .glyph { display: inline-block; }
+  .nav-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 0;
+    height: 0;
+    border-radius: 999px;
+    background: var(--key);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.10);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, width;
+    transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 460ms cubic-bezier(0.22, 1, 0.36, 1), height 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, background 280ms ease;
+  }
+  .nav-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%);
+    pointer-events: none;
+  }
+  .nav-pill.is-instant { transition: none !important; }
 
   button, select, input { font-family: inherit; font-variant-numeric: tabular-nums; appearance: none; -webkit-appearance: none; border: 0; outline: none; }
   button { background: none; color: inherit; }
@@ -606,10 +635,12 @@
     color: #FFFFFF;
     font-size: 12px;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: center;
     gap: 5px;
   }
+  #savingsRateVal { display: inline-block; min-width: 4ch; text-align: right; }
   .hero-pill-sub { background: rgba(255, 255, 255, 0.10); color: rgba(255, 255, 255, 0.86); font-weight: 500; }
   .hero-ring { width: 108px; flex-shrink: 0; }
   .hero-ring svg { width: 100%; height: auto; display: block; }
@@ -766,7 +797,7 @@
     color: var(--text);
     font-size: 14px;
   }
-  .field:focus { box-shadow: 0 0 0 2px var(--key); }
+  .field:focus { box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32); }
   .field::placeholder { color: var(--faint); }
 
   .tx-list { display: grid; gap: 4px; }
@@ -807,14 +838,24 @@
     background: rgba(0, 0, 0, 0.42);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    display: none;
+    display: flex;
     align-items: flex-end;
     justify-content: center;
     z-index: 100;
     padding: 12px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 280ms ease, visibility 0s linear 520ms;
   }
-  .sheet-backdrop.open { display: flex; }
+  .sheet-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 260ms ease;
+  }
   .sheet {
+    position: relative;
     width: 100%;
     max-width: 480px;
     max-height: calc(100dvh - 24px);
@@ -828,11 +869,22 @@
     display: grid;
     gap: 14px;
     margin-bottom: env(safe-area-inset-bottom);
-    animation: sheetIn 320ms cubic-bezier(0.22, 1.2, 0.36, 1);
+    transform: translateY(34px) scale(0.985);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: transform 440ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 260ms ease;
   }
-  @keyframes sheetIn {
-    from { opacity: 0; transform: translateY(26px) scale(0.98); }
-    to { opacity: 1; transform: none; }
+  .sheet-backdrop.open .sheet { transform: none; opacity: 1; }
+  .sheet-grab {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(118, 118, 128, 0.38);
+    transform: translateX(-50%);
+    pointer-events: none;
   }
   .sheet-head { display: flex; justify-content: space-between; align-items: center; }
   .sheet-head h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
@@ -875,7 +927,7 @@
   .slider-row { display: grid; gap: 6px; }
   .slider-top { display: flex; justify-content: space-between; font-size: 13px; }
   .slider-top span { color: var(--quiet); }
-  .slider-top strong { color: var(--text); }
+  .slider-top strong { color: var(--text); font-variant-numeric: tabular-nums; min-width: 6ch; text-align: right; }
   input[type="range"].range {
     width: 100%;
     height: 6px;
@@ -919,7 +971,7 @@
     font-weight: 700;
     text-align: right;
   }
-  .reserve-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .reserve-input:focus { box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32); }
   .forecast-summary {
     display: flex;
     justify-content: space-between;
@@ -1123,7 +1175,8 @@
     font-weight: 600;
     letter-spacing: -0.01em;
     line-height: 1.35;
-    transition: opacity 0.26s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+    transition: opacity 0.26s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), padding 0.26s ease;
   }
   .sync-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
   .sync-toast .sync-dot {
@@ -1253,7 +1306,7 @@
   .dl-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--fill); }
   .dl-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--blue); }
   .dl-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
-  .dl-range:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 999px; }
+  .dl-range:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32); border-radius: 999px; }
   .dl-pill {
     flex: none;
     min-width: 52px;
@@ -1378,7 +1431,8 @@
   .chart-bar-group.selected .chart-bg { fill: var(--fill); }
   .chart-bar-group.selected .chart-bar { stroke: var(--text); stroke-width: 1.5; }
   .chart-bar-group text { pointer-events: none; }
-  .chart-bar-group:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .chart-bar-group:focus-visible { outline: none; }
+  .chart-bar-group:focus-visible .chart-bg { fill: rgba(10, 132, 255, 0.14); stroke: rgba(10, 132, 255, 0.5); stroke-width: 2; }
   .chart-detail {
     display: none; margin-top: 8px; padding: 10px 12px; border-radius: var(--r-inner); background: var(--fill-2);
     font-size: 12.5px; line-height: 1.5; color: var(--quiet);
@@ -1395,14 +1449,23 @@
   }
   .mini-toggle:active { transform: scale(0.96); }
   .mini-toggle[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
-  .cap-tuner { display: grid; gap: 10px; margin-bottom: 12px; padding: 12px; border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline); }
-  .cap-tuner[hidden] { display: none; }
+  .cap-tuner {
+    display: grid; gap: 10px; border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline);
+    max-height: 0; margin-bottom: 0; padding: 0 12px; opacity: 0; overflow: hidden;
+    visibility: hidden; pointer-events: none;
+    transition: max-height 440ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, padding 320ms ease, margin-bottom 320ms ease, visibility 0s linear 460ms;
+  }
+  .cap-tuner.is-open {
+    max-height: 760px; margin-bottom: 12px; padding: 12px; opacity: 1;
+    visibility: visible; pointer-events: auto;
+    transition: max-height 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease, padding 320ms ease, margin-bottom 320ms ease;
+  }
   .cap-tuner-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .tuner-list { display: grid; gap: 9px; }
   .tuner-row { display: grid; gap: 4px; }
   .tuner-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; }
   .tuner-top span { color: var(--quiet); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-  .tuner-top strong { color: var(--text); font-weight: 700; }
+  .tuner-top strong { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 5.5ch; text-align: right; }
   .tuner-range { background: var(--fill); }
   .tuner-sep { height: 1px; background: var(--split); margin: 1px 0; }
   .cap-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
@@ -1577,6 +1640,8 @@
   .card-title { letter-spacing: -0.028em; }
   .card-sub { letter-spacing: -0.005em; }
   .stat-tile .v, .forecast-big, .nw-ratio-val, .loan-tile .v, .tx-amt { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  [data-count-raw] { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+  .forecast-gain { font-variant-numeric: tabular-nums; }
 
   select.field {
     padding-right: 34px;
@@ -1627,7 +1692,7 @@
 
   /* Transaction rows: click-to-edit + ··· quick-action menu */
   .tx-row { cursor: pointer; }
-  .tx-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .tx-row:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32); }
   .tx-row.compact { min-height: 50px; }
   .tx-menu-btn {
     width: 44px; height: 44px; border-radius: 999px; background: transparent; color: var(--quiet);
@@ -1688,13 +1753,18 @@
   .sync-toast { overflow: hidden; }
   .sync-toast.show { pointer-events: auto; }
   .toast-undo {
-    display: none; align-items: center; justify-content: center;
-    min-height: 36px; padding: 0 14px; margin-left: 2px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: 0; margin-left: 0; border-radius: 999px;
+    max-width: 0; opacity: 0; visibility: hidden; overflow: hidden; white-space: nowrap;
     background: var(--key); color: var(--on-key); font-size: 12.5px; font-weight: 700;
     cursor: pointer; flex-shrink: 0;
+    transition: max-width 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, padding 320ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 320ms ease, visibility 0s linear 360ms;
   }
   .toast-undo:active { transform: scale(0.96); }
-  .sync-toast.has-undo .toast-undo { display: inline-flex; }
+  .sync-toast.has-undo .toast-undo {
+    max-width: 96px; opacity: 1; padding: 0 14px; margin-left: 2px; visibility: visible;
+    transition: max-width 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, padding 320ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 320ms ease;
+  }
   .sync-toast.has-undo .sync-dot { background: var(--amber-bg); color: var(--amber); }
   .sync-toast.has-undo::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
@@ -1727,19 +1797,34 @@
     display: flex; align-items: center; justify-content: center;
     padding: 16px; background: rgba(0, 0, 0, 0.36);
     -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
-    opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 220ms ease, visibility 0s linear 520ms;
   }
-  .shortcuts-backdrop.open { opacity: 1; pointer-events: auto; }
+  .shortcuts-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 220ms ease; }
   .shortcuts-panel {
+    position: relative;
     width: min(600px, 100%); max-height: min(86vh, 700px); overflow-y: auto; overscroll-behavior: contain;
     padding: 20px; border-radius: 28px; display: grid; gap: 16px;
     background: var(--glass-bg);
     -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
     border: 1px solid var(--glass-border);
     box-shadow: 0 28px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    transform: translateY(10px) scale(0.98); transition: transform 240ms cubic-bezier(0.22, 1.2, 0.36, 1);
+    transform: translateY(14px) scale(0.975); opacity: 0;
+    transition: transform 360ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 240ms ease;
   }
-  .shortcuts-backdrop.open .shortcuts-panel { transform: none; }
+  .shortcuts-backdrop.open .shortcuts-panel { transform: none; opacity: 1; }
+  .shortcuts-grab { display: none; }
+  @media (max-width: 640px) {
+    .shortcuts-backdrop { align-items: flex-end; padding: 12px; }
+    .shortcuts-panel {
+      width: 100%; max-height: calc(100dvh - 24px); border-radius: 30px; padding-top: 26px;
+      margin-bottom: env(safe-area-inset-bottom);
+      transform: translateY(104%); opacity: 1;
+      transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .shortcuts-backdrop.open .shortcuts-panel { transform: none; }
+    .shortcuts-grab { display: block; }
+  }
   .shortcuts-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .shortcuts-head h3 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
   .shortcuts-sub { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
@@ -1769,6 +1854,8 @@
   .mobile-add-btn { display: none; }
   @media (max-width: 760px) {
     body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+    .sheet { transform: translateY(104%); opacity: 1; transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .sheet-backdrop.open .sheet { transform: none; }
     .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
     .glass-nav {
       left: 12px;
@@ -1812,6 +1899,7 @@
     .glass-nav .focus-btn.focus-btn-stress { display: none; }
     .glass-nav .focus-btn[data-focus-btn="lab"] { display: none; }
     .glass-nav .focus-btn { padding: 6px 4px; font-size: 11px; }
+    .glass-nav .nav-pill { border-radius: 20px; }
     .glass-nav .mobile-add-btn { display: inline-flex; }
     .mobile-add-btn .glyph {
       width: 32px !important;
@@ -1833,6 +1921,19 @@
   @media (prefers-reduced-motion: reduce) {
     section[data-focus].focus-enter { animation: none !important; }
   }
+  /* ===== Soft Apple focus halos (replace default browser outlines) ===== */
+  :focus { outline: none; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+  [tabindex]:focus-visible, [role="button"]:focus-visible, [role="option"]:focus-visible,
+  [role="menuitem"]:focus-visible, [role="menuitemradio"]:focus-visible, .card:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32);
+  }
+  .help-btn:focus-visible, .cmd-btn:focus-visible, .privacy-btn:focus-visible, .demo-pill:focus-visible {
+    box-shadow: var(--glass-shadow), 0 0 0 3px rgba(10, 132, 255, 0.32);
+  }
+  .island-head:focus-visible { box-shadow: inset 0 0 0 3px rgba(10, 132, 255, 0.55); border-radius: 22px; }
+  .toast-undo:focus-visible { box-shadow: inset 0 0 0 3px rgba(10, 132, 255, 0.55), 0 0 0 3px rgba(10, 132, 255, 0.32); }
   @media print { .cmdk-backdrop, .drop-overlay, .persona-bar, .persona-wrap, .demo-pop, .maker-badge, .glass-nav { display: none !important; } }
 </style>
 </head>
@@ -1851,7 +1952,7 @@
       <span class="island-k">Safe to Spend</span>
       <span class="island-v" id="islSafe">$0</span>
       <span class="island-sub">/day</span>
-      <span class="island-pace" id="islPace">On track</span>
+      <span class="island-pace" id="islPace">Steady</span>
       <svg class="glyph island-chev" data-glyph="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
     <div class="island-panel" id="islandPanel">
@@ -2012,7 +2113,7 @@
         <div class="duo-col">
           <div class="card-head">
             <h2 class="card-title">Safe-to-Spend Today</h2>
-            <span class="tag tag-ok" id="safeTag">On track</span>
+            <span class="tag tag-ok" id="safeTag">In a good spot</span>
           </div>
           <div class="gauge-wrap">
             <svg id="safeGauge" viewBox="0 0 240 140" role="img" aria-label="Safe-to-spend daily gauge"></svg>
@@ -2037,7 +2138,7 @@
         <div class="duo-col">
           <div class="card-head">
             <h2 class="card-title">Net Worth Snapshot</h2>
-            <span class="tag tag-ok" id="nwTag">Positive</span>
+            <span class="tag tag-ok" id="nwTag">Debt-free</span>
           </div>
           <div class="nw-head">
             <div>
@@ -2170,7 +2271,7 @@
             <button class="mini-toggle" id="capTunerBtn" type="button" aria-pressed="false" aria-controls="capTuner">What-If</button>
           </div>
         </div>
-        <div class="cap-tuner" id="capTuner" hidden>
+        <div class="cap-tuner" id="capTuner" aria-hidden="true">
           <div class="cap-tuner-head"><span>Live What-If · drag to morph every chart</span></div>
           <div class="tuner-list" id="capTunerList"></div>
           <div class="tuner-sep"></div>
@@ -2272,7 +2373,7 @@
     <section class="card span-2" aria-label="Financial Ratios and Stress Test" data-focus="forecast">
       <div class="card-head">
         <h2 class="card-title">Financial Ratios &amp; Stress Test</h2>
-        <span class="tag tag-ok" id="stressTag">Resilient</span>
+        <span class="tag tag-ok" id="stressTag">Holding steady</span>
       </div>
 
       <div class="stress-layout">
@@ -2493,6 +2594,7 @@
 
 <!-- iOS 15 Focus modes · Liquid Glass floating pill nav -->
 <nav class="glass-nav" id="glassNav" aria-label="Focus modes">
+  <span class="nav-pill" id="navPill" aria-hidden="true"></span>
   <button class="focus-btn active" data-focus-btn="overview" type="button" aria-label="Overview — clean summary">
     <svg class="glyph" data-glyph="grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     <span class="focus-label">Overview</span>
@@ -2522,6 +2624,7 @@
 <!-- Add Transaction Sheet -->
 <div class="sheet-backdrop" id="txSheet" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="txSheetTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
     <div class="sheet-head">
       <h3 id="txSheetTitle">New Entry</h3>
       <button class="btn btn-icon" id="closeTxSheet" type="button" aria-label="Close">
@@ -2581,6 +2684,7 @@
 <!-- Edit Cap Sheet -->
 <div class="sheet-backdrop" id="capSheet" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="capSheetTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
     <div class="sheet-head">
       <h3 id="capSheetTitle">Adjust Monthly Cap</h3>
       <button class="btn btn-icon" id="closeCapSheet" type="button" aria-label="Close">
@@ -2599,6 +2703,7 @@
 <!-- Add Loan / Qarz Sheet -->
 <div class="sheet-backdrop" id="loanSheet" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="loanSheetTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
     <div class="sheet-head">
       <h3 id="loanSheetTitle">New Loan / Qarz</h3>
       <button class="btn btn-icon" id="closeLoanSheet" type="button" aria-label="Close">
@@ -2689,6 +2794,7 @@
 <!-- ? Shortcuts & Tour Guide -->
 <div class="shortcuts-backdrop" id="shortcutsModal" aria-hidden="true">
   <div class="shortcuts-panel" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <span class="sheet-grab shortcuts-grab" aria-hidden="true"></span>
     <div class="shortcuts-head">
       <div>
         <h3 id="shortcutsTitle">Shortcuts &amp; Tour</h3>
@@ -4220,10 +4326,10 @@
     const safeEl = document.getElementById('islSafe');
     if (!safeEl) return;
     safeEl.textContent = c.noData ? '—' : fmt(c.safeDaily);
-    let cls = '', txt = 'On track';
-    if (c.noData) { txt = 'No data'; }
-    else if (c.remainingBudget < 0) { cls = 'over'; txt = 'Over budget'; }
-    else if (c.spentPct > c.pace + 0.02) { cls = 'warn'; txt = 'Ahead of pace'; }
+    let cls = '', txt = 'Steady';
+    if (c.noData) { txt = 'Nothing yet'; }
+    else if (c.remainingBudget < 0) { cls = 'over'; txt = 'Running over'; }
+    else if (c.spentPct > c.pace + 0.02) { cls = 'warn'; txt = 'A bit fast'; }
     const paceEl = document.getElementById('islPace');
     paceEl.className = 'island-pace' + (cls ? ' ' + cls : '');
     paceEl.textContent = txt;
@@ -4232,8 +4338,8 @@
     fill.style.width = (clampNum(c.spentPct, 0, 1) * 100).toFixed(1) + '%';
     fill.className = 'ip-fill' + (cls ? ' ' + cls : '');
     document.getElementById('islPaceTick').style.left = (clampNum(c.pace, 0, 1) * 100).toFixed(1) + '%';
-    document.getElementById('islPaceLabel').textContent = 'Day ' + c.dayOfMonth + ' of ' + c.daysInMonth + ' · pace ' + Math.round(c.pace * 100) + '%';
-    document.getElementById('islSpentLabel').textContent = 'Spent ' + Math.round(c.spentPct * 100) + '% of ' + fmt(c.ceiling) + ' budget';
+    document.getElementById('islPaceLabel').textContent = 'Day ' + c.dayOfMonth + ' of ' + c.daysInMonth + ' · ' + Math.round(c.pace * 100) + '% in';
+    document.getElementById('islSpentLabel').textContent = 'Spent ' + Math.round(c.spentPct * 100) + '% of ' + fmt(c.ceiling);
   }
 
   // ===== Apple Card 3D pointer tilt + specular glass sheen =====
@@ -4340,6 +4446,33 @@
   }
 
   const FOCUS_MODES = ['overview', 'analytics', 'forecast', 'ledger', 'lab'];
+  let navPillReady = false;
+  let navPillTrackRaf = 0;
+  function positionNavPill(animate) {
+    const nav = document.getElementById('glassNav');
+    const pill = document.getElementById('navPill');
+    if (!nav || !pill) return;
+    const btn = nav.querySelector('.focus-btn.active:not(.mobile-add-btn)');
+    if (!btn || !btn.offsetWidth || !btn.offsetHeight) { pill.style.opacity = '0'; return; }
+    const instant = animate === false || !navPillReady;
+    if (instant) pill.classList.add('is-instant');
+    pill.style.width = btn.offsetWidth + 'px';
+    pill.style.height = btn.offsetHeight + 'px';
+    pill.style.transform = 'translate3d(' + btn.offsetLeft + 'px,' + btn.offsetTop + 'px,0)';
+    pill.style.opacity = '1';
+    if (instant) { void pill.offsetWidth; pill.classList.remove('is-instant'); }
+    navPillReady = true;
+  }
+  function trackNavPill(ms) {
+    if (navPillTrackRaf) cancelAnimationFrame(navPillTrackRaf);
+    const until = (window.performance && performance.now ? performance.now() : Date.now()) + (ms || 420);
+    (function step() {
+      navPillTrackRaf = 0;
+      positionNavPill(false);
+      const now = (window.performance && performance.now ? performance.now() : Date.now());
+      if (now < until) navPillTrackRaf = requestAnimationFrame(step);
+    })();
+  }
   function setFocus(mode, scroll) {
     let m = String(mode || 'overview');
     if (m === 'stress') m = 'forecast';
@@ -4371,6 +4504,7 @@
       void document.body.offsetWidth;
       visibleSections.forEach(function(sec) { sec.classList.add('focus-enter'); });
     }
+    positionNavPill(true);
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -4551,7 +4685,7 @@
       document.getElementById('stSavRate').textContent = '—';
       document.getElementById('stExpRatio').textContent = '—';
       document.getElementById('stFixVar').textContent = '—';
-      tag.className = 'tag tag-neutral'; tag.textContent = 'No data';
+      tag.className = 'tag tag-neutral'; tag.textContent = 'Nothing yet';
       note.textContent = 'Add income and expenses to run the income-shock test.';
       syncStressTerrain();
       return;
@@ -4565,13 +4699,13 @@
     document.getElementById('stFixVar').textContent = fixPct + '% / ' + varPct + '%';
 
     if (stressedNet < 0) {
-      tag.className = 'tag tag-over'; tag.textContent = 'Cash Deficit';
+      tag.className = 'tag tag-over'; tag.textContent = 'Cash crunch';
       note.textContent = (shockPct ? 'At -' + Math.round(shockPct * 100) + '% income' : 'With no income logged this month') + ', monthly burn exceeds inflows by ' + fmt(Math.abs(stressedNet)) + '. Discretionary Wants (' + fmt(wants) + ') would need trimming.';
     } else if (savRate < 15) {
-      tag.className = 'tag tag-warn'; tag.textContent = 'Tight Buffer';
+      tag.className = 'tag tag-warn'; tag.textContent = 'A bit tight';
       note.textContent = 'Positive cash flow (' + fmt(stressedNet) + '), but savings rate drops below 15%.';
     } else {
-      tag.className = 'tag tag-ok'; tag.textContent = 'Resilient';
+      tag.className = 'tag tag-ok'; tag.textContent = 'Holding steady';
       note.textContent = 'Cash flow remains positive with a ' + savRate + '% savings buffer even under ' + (shockPct ? '-' + Math.round(shockPct * 100) + '% income.' : 'base case.');
     }
     syncStressTerrain();
@@ -4619,15 +4753,15 @@
 
   function renderSafe(c) {
     const tag = document.getElementById('safeTag');
-    let tagClass = 'tag-ok', tagText = 'On track';
+    let tagClass = 'tag-ok', tagText = 'In a good spot';
     if (c.noData) {
-      tagClass = 'tag-neutral'; tagText = 'No data';
+      tagClass = 'tag-neutral'; tagText = 'Nothing yet';
     } else if (c.remainingBudget < 0) {
-      tagClass = 'tag-over'; tagText = 'Over budget';
+      tagClass = 'tag-over'; tagText = 'Running over';
     } else if (c.spentPct <= c.pace + 0.02) {
-      tagClass = 'tag-ok'; tagText = 'On track';
+      tagClass = 'tag-ok'; tagText = 'In a good spot';
     } else {
-      tagClass = 'tag-warn'; tagText = 'Ahead of pace';
+      tagClass = 'tag-warn'; tagText = 'A bit fast';
     }
     tag.className = 'tag ' + tagClass;
     tag.textContent = tagText;
@@ -4707,13 +4841,13 @@
 
     const tag = document.getElementById('nwTag');
     if (t.net < 0) {
-      tag.className = 'tag tag-over'; tag.textContent = 'Negative';
+      tag.className = 'tag tag-over'; tag.textContent = 'In the red';
     } else if (t.debt <= 0) {
       tag.className = 'tag tag-ok'; tag.textContent = 'Debt-free';
     } else if (ratio !== null && ratio <= 30) {
-      tag.className = 'tag tag-ok'; tag.textContent = 'Healthy';
+      tag.className = 'tag tag-ok'; tag.textContent = 'Looking healthy';
     } else {
-      tag.className = 'tag tag-warn'; tag.textContent = 'Leveraged';
+      tag.className = 'tag tag-warn'; tag.textContent = 'Carrying debt';
     }
   }
 
@@ -4998,23 +5132,23 @@
       out.push({
         sev: 'alert', score: 100,
         title: t.cat + ' is ' + fmt(t.over) + ' over its ' + fmt(t.cap) + ' cap',
-        body: 'You have spent ' + fmt(t.spent) + ' (' + Math.round(t.r * 100) + '% of cap) with ' + c.daysLeft + ' days left' + (over.length > 1 ? ' — ' + over.length + ' categories are over cap, ' + fmt(totalOver) + ' in total.' : '.'),
-        action: 'Action: trim ' + fmt(totalOver) + ' to bring every category back to its cap.'
+        body: 'You\'ve spent ' + fmt(t.spent) + ' (' + Math.round(t.r * 100) + '% of cap) with ' + c.daysLeft + ' days left' + (over.length > 1 ? ' — ' + over.length + ' categories are over cap, ' + fmt(totalOver) + ' in total.' : '.'),
+        action: 'Trim ' + fmt(totalOver) + ' to bring every category back under its cap.'
       });
     } else if (near.length) {
       const t = near[0];
       out.push({
         sev: 'warn', score: 70,
         title: t.cat + ' is at ' + Math.round(t.r * 100) + '% of its cap',
-        body: 'You have spent ' + fmt(t.spent) + ' of ' + fmt(t.cap) + ' — ' + fmt(t.left) + ' left' + (near.length > 1 ? ', and ' + (near.length - 1) + ' other categor' + (near.length > 2 ? 'ies are' : 'y is') + ' also at 85%+.' : ' with ' + c.daysLeft + ' days to go.'),
-        action: 'Action: keep ' + t.cat + ' under ' + fmt(t.left / Math.max(1, c.daysLeft)) + ' a day for the rest of the month.'
+        body: 'You\'ve spent ' + fmt(t.spent) + ' of ' + fmt(t.cap) + ' — ' + fmt(t.left) + ' left' + (near.length > 1 ? ', and ' + (near.length - 1) + ' other categor' + (near.length > 2 ? 'ies are' : 'y is') + ' also at 85%+.' : ' with ' + c.daysLeft + ' days to go.'),
+        action: 'Keep ' + t.cat + ' under ' + fmt(t.left / Math.max(1, c.daysLeft)) + ' a day for the rest of the month.'
       });
     } else if (c.expense > 0 && c.totalCap > 0) {
       out.push({
         sev: 'good', score: 50,
-        title: 'Every category is inside its cap',
-        body: 'Spending is at ' + c.utilPct + '% of your ' + fmt(c.totalCap) + ' cap budget, leaving ' + fmt(Math.max(0, c.totalCap - c.expense)) + ' of headroom.',
-        action: 'You can safely spend up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' days left.'
+        title: 'All categories are sitting inside their caps',
+        body: 'You\'ve used ' + c.utilPct + '% of your ' + fmt(c.totalCap) + ' cap budget, so ' + fmt(Math.max(0, c.totalCap - c.expense)) + ' is still free.',
+        action: 'You\'ve got room to spend up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' days left.'
       });
     }
 
@@ -5041,9 +5175,9 @@
     if (anomaly) {
       out.push({
         sev: 'warn', score: 80,
-        title: 'Anomaly: ' + anomaly.cat + ' charge is ' + (Math.round(anomaly.ratio * 10) / 10) + '× your usual',
-        body: anomaly.t.title + ' on ' + anomaly.t.date + ' was ' + fmt(anomaly.t.amount) + ' against a ' + fmt(anomaly.avg) + ' average ' + anomaly.cat + ' entry (' + pct(anomaly.t.amount) + '% of income).',
-        action: 'Action: confirm it is one-off before trusting this month forecast.'
+        title: 'Heads up: ' + anomaly.cat + ' charge is ' + (Math.round(anomaly.ratio * 10) / 10) + '× your usual',
+        body: anomaly.t.title + ' on ' + anomaly.t.date + ' was ' + fmt(anomaly.t.amount) + ' against your ' + fmt(anomaly.avg) + ' average ' + anomaly.cat + ' entry (' + pct(anomaly.t.amount) + '% of income).',
+        action: 'Double-check it\'s a one-off before trusting this month\'s forecast.'
       });
     }
 
@@ -5059,9 +5193,9 @@
       const cap = c.caps[topCat];
       out.push({
         sev: 'info', score: 45,
-        title: topCat + ' drives ' + share + '% of your spending',
+        title: topCat + ' is your biggest line — ' + share + '% of spending',
         body: fmt(topVal) + ' of ' + fmt(c.expense) + ' total expenses (' + pct(topVal) + '% of income), using ' + (cap > 0 ? Math.round((topVal / cap) * 100) + '% of its cap' : 'no cap set') + '.',
-        action: 'Action: a 10% trim here frees ' + fmt(topVal * 0.1) + ' a month.'
+        action: 'A 10% trim here frees ' + fmt(topVal * 0.1) + ' a month.'
       });
     }
 
@@ -5073,16 +5207,16 @@
       if (c.savingsRate >= tgt) {
         out.push({
           sev: 'good', score: 60,
-          title: 'Savings rate ' + c.savingsRate + '% beats the ' + tgt + '% target',
-          body: 'Net cash flow of ' + fmt(c.netCashFlow) + ' is ' + fmt(diff) + ' ahead of the ' + tgt + '% benchmark (' + fmt(bench) + '). You have invested ' + fmt(c.invest) + ' this month.',
-          action: c.invest < bench ? 'Action: route ' + fmt(bench - c.invest) + ' more into ETF / savings to hit the target in deed, not only on paper.' : 'On track — consider directing the surplus to your ETF or cash reserve.'
+          title: 'Savings rate ' + c.savingsRate + '% is ahead of your ' + tgt + '% target',
+          body: 'Net cash flow of ' + fmt(c.netCashFlow) + ' is ' + fmt(diff) + ' ahead of the ' + tgt + '% benchmark (' + fmt(bench) + '). You\'ve invested ' + fmt(c.invest) + ' this month.',
+          action: c.invest < bench ? 'Move ' + fmt(bench - c.invest) + ' more into ETF / savings to fund the target for real.' : 'Nice — consider sending the surplus to your ETF or cash reserve.'
         });
       } else {
         out.push({
           sev: c.savingsRate < 0 ? 'alert' : 'warn', score: 90,
-          title: 'Savings rate ' + c.savingsRate + '% is ' + (Math.round((tgt - c.savingsRate) * 10) / 10) + ' pts below the ' + tgt + '% target',
+          title: 'Savings rate ' + c.savingsRate + '% is ' + (Math.round((tgt - c.savingsRate) * 10) / 10) + ' pts shy of your ' + tgt + '% target',
           body: 'Net cash flow is ' + fmt(c.netCashFlow) + ' against a ' + tgt + '% benchmark of ' + fmt(bench) + '.',
-          action: 'Action: free up ' + fmt(bench - c.netCashFlow) + ' this month — Wants of ' + fmt(c.wants) + ' is your most flexible line.'
+          action: 'Free up ' + fmt(bench - c.netCashFlow) + ' this month — Wants of ' + fmt(c.wants) + ' is your easiest lever.'
         });
       }
     }
@@ -5093,9 +5227,9 @@
       const fixPct = totalExp > 0 ? Math.round((c.needs / totalExp) * 100) : 0;
       out.push({
         sev: 'info', score: 40,
-        title: 'Fixed costs are ' + fixPct + '% of your spending',
-        body: 'Needs ' + fmt(c.needs) + ' (' + pct(c.needs) + '% of income) vs. Wants ' + fmt(c.wants) + ' (' + pct(c.wants) + '%). Discretionary Wants are your quick lever.',
-        action: 'Action: cutting Wants by 25% frees ' + fmt(c.wants * 0.25) + ' a month (' + fmt(c.wants * 0.25 * 12) + ' a year).'
+        title: 'Fixed costs make up ' + fixPct + '% of your spending',
+        body: 'Needs ' + fmt(c.needs) + ' (' + pct(c.needs) + '% of income) vs. Wants ' + fmt(c.wants) + ' (' + pct(c.wants) + '%). Wants are where you have the most wiggle room.',
+        action: 'Trimming Wants by 25% frees ' + fmt(c.wants * 0.25) + ' a month (' + fmt(c.wants * 0.25 * 12) + ' a year).'
       });
     }
 
@@ -5273,11 +5407,17 @@
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>CashFlow Executive Statement — ' + esc(periodLabel()) + '</title>\n<style>\n' + ST_DOC_CSS + '\n</style>\n</head>\n<body>\n' + buildStatementBody(c) + '\n</body>\n</html>';
   }
 
+  function setSheetOpen(id, open) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('open', !!open);
+    el.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
   function openCapSheet(cat, currentCap) {
     editingCat = cat;
     document.getElementById('capSheetTitle').textContent = cat + ' Monthly Cap';
     document.getElementById('fCapAmt').value = currentCap;
-    document.getElementById('capSheet').classList.add('open');
+    setSheetOpen('capSheet', true);
   }
 
   function setCurrency(cur) {
@@ -5351,7 +5491,7 @@
     const all = loadTxs();
     const templates = all.filter(function(t) { return t.recurring === true; });
     if (!templates.length) {
-      showSyncToast('No recurring bills yet — tick “Recurring monthly” when adding a fixed bill', true);
+      showSyncToast('No recurring bills yet — tick “Recurring monthly” on your next fixed bill', true);
       return;
     }
     const ym = todayYmd().slice(0, 7);
@@ -5367,7 +5507,7 @@
       created.push(copy);
     });
     if (!created.length) {
-      showSyncToast('Fixed bills are already logged for ' + new Date().toLocaleDateString('en-US', { month: 'long' }));
+      showSyncToast('Fixed bills are already in for ' + new Date().toLocaleDateString('en-US', { month: 'long' }));
       return;
     }
     render();
@@ -5381,7 +5521,7 @@
     if (ty && cat && ty.value === 'expense') cat.value = lastUsedCat();
     syncQuickAddLabels();
     syncTxAmtField();
-    document.getElementById('txSheet').classList.add('open');
+    setSheetOpen('txSheet', true);
   }
   function clearLedgerFilters(noRender) {
     activeFilter = 'all';
@@ -5399,10 +5539,10 @@
 
   document.getElementById('addBtn').addEventListener('click', openTxSheet);
   document.getElementById('closeTxSheet').addEventListener('click', () => {
-    document.getElementById('txSheet').classList.remove('open');
+    setSheetOpen('txSheet', false);
   });
   document.getElementById('closeCapSheet').addEventListener('click', () => {
-    document.getElementById('capSheet').classList.remove('open');
+    setSheetOpen('capSheet', false);
   });
 
   document.getElementById('txForm').addEventListener('submit', (e) => {
@@ -5423,7 +5563,7 @@
     saveTxRecord(obj);
     if (type === 'expense') rememberCat(category);
     document.getElementById('txForm').reset();
-    document.getElementById('txSheet').classList.remove('open');
+    setSheetOpen('txSheet', false);
     syncTxAmtField();
     render();
     showSyncToast((recurring ? 'Saved recurring bill “' : 'Added “') + shortTitle(title) + '”');
@@ -5437,7 +5577,7 @@
       const key = btn.getAttribute('data-qa');
       const p = QUICK_ADDS.find(function(x) { return x.key === key; });
       if (!p) return;
-      document.getElementById('txSheet').classList.remove('open');
+      setSheetOpen('txSheet', false);
       quickAddPreset(p);
     });
     const ty = document.getElementById('fType');
@@ -5454,7 +5594,7 @@
     const val = Number(document.getElementById('fCapAmt').value);
     if (editingCat && val > 0) {
       localStorage.setItem('bt_cap_' + editingCat, String(val));
-      document.getElementById('capSheet').classList.remove('open');
+      setSheetOpen('capSheet', false);
       render();
     }
   });
@@ -5465,11 +5605,11 @@
     const form = document.getElementById('loanForm');
     if (form) form.reset();
     document.getElementById('fLoanDate').value = todayYmd();
-    document.getElementById('loanSheet').classList.add('open');
+    setSheetOpen('loanSheet', true);
   }
   document.getElementById('openLoanBtn').addEventListener('click', openLoanSheet);
   document.getElementById('closeLoanSheet').addEventListener('click', function() {
-    document.getElementById('loanSheet').classList.remove('open');
+    setSheetOpen('loanSheet', false);
   });
 
   document.getElementById('loanForm').addEventListener('submit', function(e) {
@@ -5489,7 +5629,7 @@
     const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const loan = { id: id, person: person.slice(0, 80), direction: direction, amount: amount, date: date, dueDate: dueDate, note: note, status: 'open' };
     try { localStorage.setItem('bt_loan_' + id, JSON.stringify(loan)); } catch (_) {}
-    document.getElementById('loanSheet').classList.remove('open');
+    setSheetOpen('loanSheet', false);
     render();
   });
 
@@ -5743,8 +5883,10 @@
       ticking = true;
       window.requestAnimationFrame(function() {
         const y = window.scrollY || 0;
+        const wasCollapsed = nav.classList.contains('is-collapsed');
         if (y > lastY + 6 && y > 70) nav.classList.add('is-collapsed');
         else if (y < lastY - 6 || y <= 70) nav.classList.remove('is-collapsed');
+        if (wasCollapsed !== nav.classList.contains('is-collapsed')) trackNavPill(440);
         lastY = y;
         ticking = false;
       });
@@ -6378,7 +6520,7 @@
       showCapTuner = !showCapTuner;
       tBtn.setAttribute('aria-pressed', showCapTuner ? 'true' : 'false');
       const panel = document.getElementById('capTuner');
-      if (panel) panel.hidden = !showCapTuner;
+      if (panel) { panel.classList.toggle('is-open', showCapTuner); panel.setAttribute('aria-hidden', showCapTuner ? 'false' : 'true'); }
       if (showCapTuner) syncCapTunerUI();
     });
     const rBtn = document.getElementById('resetCapsBtn');
@@ -6387,7 +6529,7 @@
       try { localStorage.removeItem(SAV_TARGET_KEY); } catch (_) {}
       syncCapTunerUI();
       render();
-      showSyncToast('Caps & ' + getSavTargetPct() + '% savings target reset to defaults');
+      showSyncToast('Caps and ' + getSavTargetPct() + '% savings target are back to defaults');
     });
   }
 
@@ -6987,7 +7129,7 @@
     const b = document.getElementById('capTunerBtn');
     if (b) b.setAttribute('aria-pressed', 'true');
     const t = document.getElementById('capTuner');
-    if (t) t.hidden = false;
+    if (t) { t.classList.add('is-open'); t.setAttribute('aria-hidden', 'false'); }
     syncCapTunerUI();
     const bento = document.getElementById('analyticsBento');
     if (bento && bento.classList.contains('focus-hidden')) setFocus('analytics', false);
@@ -7051,6 +7193,9 @@
     });
     const scBk = document.getElementById('shortcutsModal');
     if (scBk) scBk.addEventListener('click', function(e) { if (e.target === scBk) closeShortcuts(); });
+    document.querySelectorAll('.sheet-backdrop').forEach(function(bk) {
+      bk.addEventListener('click', function(e) { if (e.target === bk) setSheetOpen(bk.id, false); });
+    });
     const scClose = document.getElementById('closeShortcuts');
     if (scClose) scClose.addEventListener('click', closeShortcuts);
     document.querySelectorAll('.tour-card').forEach(function(card) {
@@ -7087,7 +7232,7 @@
       if (pop && pop.classList.contains('open') && !(e.target.closest && e.target.closest('.persona-wrap'))) closePersonaPop();
     });
     document.addEventListener('scroll', function() { closeTxMenu(); }, true);
-    window.addEventListener('resize', function() { closeTxMenu(); });
+    window.addEventListener('resize', function() { closeTxMenu(); trackNavPill(260); });
     const recentAllBtn = document.getElementById('recentAllBtn');
     if (recentAllBtn) recentAllBtn.addEventListener('click', function() { setFocus('ledger', true); });
     const recentLoansStrip = document.getElementById('recentLoansStrip');
@@ -7102,7 +7247,11 @@
     document.addEventListener('keydown', function(e) {
       const tgt = e.target;
       const typing = !!(tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable));
-      if (e.key === 'Escape') { closeShortcuts(); closeTxMenu(); closePersonaPop(); return; }
+      if (e.key === 'Escape') {
+        closeShortcuts(); closeTxMenu(); closePersonaPop();
+        document.querySelectorAll('.sheet-backdrop.open').forEach(function(bk) { setSheetOpen(bk.id, false); });
+        return;
+      }
       if (!typing && !cmdkIsOpen() && (e.key === '?' || (e.shiftKey && e.key === '/'))) {
         e.preventDefault();
         if (shortcutsIsOpen()) closeShortcuts(); else openShortcuts();
@@ -7161,6 +7310,10 @@
   ensureInsightPhosphor();
   initUpgrades();
   render();
+  positionNavPill(false);
+  window.requestAnimationFrame(function() { positionNavPill(false); });
+  window.addEventListener('load', function() { positionNavPill(false); });
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { positionNavPill(false); }); } catch (_) {}
   applySyncFromHash();
   window.addEventListener('hashchange', applySyncFromHash);
 })();
