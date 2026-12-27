@@ -2990,8 +2990,8 @@
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const dayOfMonth = now.getDate();
     const daysLeft = daysInMonth - dayOfMonth + 1;
-    const savingsTarget = income * savFrac;
-    const incomeCeiling = income > 0 ? income * (1 - savFrac) : totalCap;
+    const savingsTarget = Math.round(income * savFrac * 100) / 100;
+    const incomeCeiling = income > 0 ? Math.round(income * (1 - savFrac) * 100) / 100 : totalCap;
     const ceiling = income > 0 ? Math.min(totalCap > 0 ? totalCap : incomeCeiling, incomeCeiling) : totalCap;
     const remainingBudget = ceiling - expense;
     const safeDaily = remainingBudget > 0 ? remainingBudget / daysLeft : 0;
@@ -3858,7 +3858,7 @@
     // 4) Savings rate versus the live savings-rate target
     if (c.income > 0) {
       const tgt = c.savTargetPct || 20;
-      const bench = c.income * (tgt / 100);
+      const bench = Math.round(c.income * (tgt / 100) * 100) / 100;
       const diff = c.netCashFlow - bench;
       if (c.savingsRate >= tgt) {
         out.push({
@@ -3967,9 +3967,9 @@
     h += '<section class="st-section"><h2>02 · 50 / 30 / 20 Allocation</h2>';
     h += '<table class="st-tbl"><tr><th>Bucket</th><th class="num">Target</th><th class="num">Target Amount</th><th class="num">Actual</th><th class="num">% of Income</th><th>Status</th></tr>';
     [
-      { name: 'Needs', val: c.needs, target: 50, sav: false },
-      { name: 'Wants', val: c.wants, target: 30, sav: false },
-      { name: 'Savings & ETF', val: c.savings, target: 20, sav: true }
+      { name: 'Needs', val: c.needs, target: Math.round((100 - (c.savTargetPct || 20)) * 0.625 * 10) / 10, sav: false },
+      { name: 'Wants', val: c.wants, target: Math.round(((100 - (c.savTargetPct || 20)) - Math.round((100 - (c.savTargetPct || 20)) * 0.625 * 10) / 10) * 10) / 10, sav: false },
+      { name: 'Savings & ETF', val: c.savings, target: c.savTargetPct || 20, sav: true }
     ].forEach(function(a) {
       const targetAmt = c.income * a.target / 100;
       const actualPct = pctI(a.val);
@@ -4090,7 +4090,8 @@
     document.querySelectorAll('#filterChips .chip').forEach(function(c) {
       c.classList.toggle('active', c.getAttribute('data-filter') === 'all');
     });
-    if (!noRender) render();
+    // Called as a direct click handler (event object arrives as first arg) or with true to batch.
+    if (noRender !== true) render();
   }
 
   document.getElementById('addBtn').addEventListener('click', openTxSheet);

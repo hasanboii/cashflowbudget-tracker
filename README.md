@@ -1,6 +1,6 @@
 # CashFlow — Personal Finance & Cash-Flow Analytics Dashboard
 
-A zero-dependency, local-first personal finance and cash-flow analytics web app built for a Finance portfolio. It goes beyond basic expense logging by modeling **50/30/20 allocation benchmarks**, **emergency fund runway**, **compound investment forecasting**, **income-shock stress testing**, an **interactive Sankey cash-flow map**, a **rule-based analyst insights engine**, a **safe-to-spend daily gauge with a net worth snapshot**, and an **executive monthly statement** export.
+A zero-dependency, local-first personal finance and cash-flow analytics web app built for a Finance portfolio. It goes beyond basic expense logging by modeling **50/30/20 allocation benchmarks**, **emergency fund runway**, **compound investment forecasting**, **income-shock stress testing**, an **interactive Sankey cash-flow map**, a **rule-based analyst insights engine**, a **safe-to-spend daily gauge with a net worth snapshot**, and an **executive monthly statement** export — wrapped in an interactive layer: a **⌘K command palette**, **click-to-filter Sankey and 6-month chart**, **live What-If budget-cap sliders**, **1-click recruiter personas**, and **drag-and-drop JSON / CSV import**.
 
 The interface is an Apple-grade design system built from the company's best UI/UX and product innovations of 2019–2026 — Liquid Glass, Dynamic Island, Focus modes, Activity Rings and Apple Intelligence — with zero external libraries, fonts, trackers, or network calls.
 
@@ -33,6 +33,39 @@ The interface is an Apple-grade design system built from the company's best UI/U
 - **Income-Shock Stress Test:** Simulates `-15%`, `-20%`, and `-30%` income shocks to evaluate **Stressed Net Flow**, **Savings Rate**, **Expense-to-Income Ratio**, and **Fixed vs. Variable Cost Split**.
 - **Interactive Ledger & CSV Export:** Add/delete transactions, adjust category monthly caps, search/filter, export ledger data to `.csv`, and import transactions from a 1-tap `#sync=` link (on-device URL-fragment payload).
 - **Loans & Qarz (Receivables & Payables):** A Wallet-style module that keeps money you lend and borrow out of the ledger so it never distorts the 50/30/20 split or Savings Rate. It shows **Total Lent (Owed to you)**, **Total Borrowed (You owe)** and **Net Receivables** for open loans, plus the count of open and settled loans. Add an entry with person/counterparty, type (`Lent` / `Borrowed`), amount (entered in the active currency and stored in the USD base), date, optional due date and note; open loans carry a due/overdue tag and a 1-tap **Mark Repaid / Reopen** toggle plus delete. Loans are listed under the Ledger Focus mode, appear in the Executive Statement, are appended to the CSV export and are included in a **Backup JSON** export (also a valid `#sync=` payload). Saved under `bt_loan_*` keys, with `bt_delloan_*` markers hiding the demo loans once real data replaces them.
+
+## Interactive Upgrades
+
+### ⌘K Command Palette (Spotlight / Raycast style)
+
+A Liquid Glass **⌘K** pill sits in the top bar. Click it or press **`⌘K` / `Ctrl+K`** anywhere to open the palette; type to filter, move with **`↑` / `↓`**, run with **`↵`**, close with **`Esc`** or a backdrop click. Every action is searchable by label and keywords, grouped into:
+
+- **Switch Focus** — Overview, Analytics, Forecast, Stress Test, Ledger
+- **Appearance** — Theme Light / Dark / Auto, Currency USD $ / KRW ₩
+- **Actions** — New Transaction sheet, Add Loan / Qarz sheet, Privacy / Architecture popover, What-If Budget Caps, Import File (JSON / CSV), Jump to / Toggle Design Lab
+- **Stress Test** — Base Case 0%, −15%, −20%, −30% income shocks
+- **Recruiter Personas** — Default Demo (Reset Demo), 🎓 Student Part-Time, 💼 Tech Intern, 🚀 Side-Hustle, Restore My Data
+- **Export** — CSV, Backup JSON, Executive Statement (PDF)
+
+### Click-to-Filter Sankey & 6-Month Cash-Flow Chart
+
+- **Sankey** — every node and ribbon (Total Income, Needs, Wants, Savings & ETF, and each category such as Housing, Food, Transit, Study, Lifestyle, ETF / Savings) is clickable with hover highlight and `cursor: pointer`. Clicking filters the **Transaction Ledger** to that bucket or category, pins the node/ribbon highlight, switches to Overview if the Ledger was hidden by a Focus mode and scrolls smoothly to the Ledger, and shows a clear **`Filtered by Sankey: Wants ×`** pill. Click the node/ribbon again, the pill's `×`, or empty diagram space to clear. Shortfall/Surplus nodes explain that they have no ledger entries of their own.
+- **6-Month Chart** — every month bar is a keyboard-focusable button group. Clicking (or `Enter`/`Space`) highlights that month, reveals a **quick breakdown** under the chart (*Income · Expenses · Savings/ETF · Net · savings rate*), filters the Ledger to that month's entries and shows a **`Chart month: Oct 2026 ×`** pill. Historical summary months (Jul–Nov) show a clear note that no ledger entries are stored for them; the current month filters the live ledger. Clicking the bar again or `×` resets it. Type chips, Sankey filter, chart-month filter and search stack together, and **Clear all** / **Clear filters** resets them in one tap.
+
+### Live What-If Budget Cap Sliders
+
+The **Budget Caps** card has a **What-If** toggle that opens an inline tuner: a smooth range slider for every category cap (Housing, Food, Transit, Study, Lifestyle, ETF / Savings) plus a **Savings Rate Target %** slider (5–50%, default 20%). Dragging updates in real time:
+
+- Category utilization bars, over/near-cap badges and the hero **Budget Utilization ring**
+- **Activity Rings** and the **50/30/20 allocation** targets — the Savings target moves the rings' notches and the allocation target ticks; Needs/Wants targets rebalance to keep the 50:30 ratio of the remainder (20% savings → 50/30/20)
+- **Smart Insights**, the **Safe-to-Spend daily gauge**, Dynamic Island pacing, and the statement preview
+
+Cap changes persist to the existing per-category `bt_cap_<Category>` keys and the savings target to `bt_savings_target`; **Reset Caps** restores the defaults in one tap.
+
+### Recruiter Personas & Drag-and-Drop JSON / CSV Import
+
+- **Demo Scenarios strip** (under the header) — 1-click personas: **Default Demo**, **🎓 Student Part-Time** (modest part-time income, tight rent/food caps, one open Qarz loan), **💼 Tech Intern** (higher salary, aggressive ETF savings rate, healthy runway), **🚀 Side-Hustle** (multi-source freelance + salary, variable cash flow). The current persona is badged (`live`), and switching reloads the ledger, loans, caps, savings target, net worth and currency. **Your own data is never destroyed:** before the first persona switch the live dataset is snapshotted into `localStorage` (`bt_persona_backup`) and a **Restore My Data** (or *Restore Previous* if the snapshot was the untouched demo) button stays in the strip and in ⌘K for one-tap restoration. The active persona is remembered in `bt_persona`.
+- **Drag-and-drop import** — drag any `.json` (CashFlow Backup JSON, `#sync=` payload, or a raw transaction array) or `.csv` (**Date, Name, Category, Type, Amount**; the app's own CSV export header is also recognised, and KRW/₩ amounts convert at ₩1,430) anywhere onto the window to reveal the Liquid Glass drop overlay **“Drop JSON or CSV to import into CashFlow”**. Dropping parses and merges with duplicate detection (id or `date|name|type|amount`), routes `Loan`/`Qarz` CSV rows to the Loans tracker, applies backup extras (`caps`, `netWorth`, `savingsTarget`, `displayCurrency`), re-renders, and reports the result in a Dynamic Island toast. Mobile and click users get an **Import** button beside the Ledger search field (hidden `<input type="file">`) and the same import is in ⌘K.
 
 ## Interactive Hairline Figures
 
@@ -107,4 +140,5 @@ console.log('https://hasanboii.github.io/cashflowbudget-tracker/#sync=' + token)
 
 - Vanilla HTML5, CSS3 (custom properties for semantic theming, `backdrop-filter` Liquid Glass, CSS `@property` animation, responsive Bento grid + light/dark/auto modes), and ES6 JavaScript — a single self-contained `index.html`
 - Custom inline SVG data visualizations (Sankey cash-flow diagram, safe-to-spend gauge, 50/30/20 activity rings, budget utilization ring, 6-month grouped bar chart, compound growth area curve) — zero external libraries, fonts, or network calls; plus four optional `@lucasmarkes/hairline` interactive wireframe figures lazily imported from esm.sh with a silent offline fallback
-- `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_del_*`, `bt_loan_*`, `bt_delloan_*`, `bt_cap_*`, `bt_nw_*`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV (ledger + Loans & Qarz block), Backup JSON and self-contained HTML statement export (`@media print` for PDF)
+- `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_del_*`, `bt_loan_*`, `bt_delloan_*`, `bt_cap_*`, `bt_nw_*`, `bt_savings_target`, `bt_persona`, `bt_persona_backup`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV (ledger + Loans & Qarz block), Backup JSON (now including `savingsTarget`) and self-contained HTML statement export (`@media print` for PDF)
+- Interactive layer: ⌘K command palette, click-to-filter Sankey and 6-month chart, live What-If cap + savings-target range sliders, 1-click recruiter personas with a 1-tap Restore backup, and drag-and-drop / file-picker JSON + CSV import (reusing the on-device `#sync=` normaliser and dedupe engine)
