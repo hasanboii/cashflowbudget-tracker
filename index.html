@@ -1959,12 +1959,15 @@
   function buildHairlineEmpty(cfg) {
     const wrap = document.createElement('div');
     wrap.className = 'hl-empty';
+    const figBox = document.createElement('div');
+    figBox.className = 'hl-box hl-empty-figbox';
     const fig = document.createElement('div');
     fig.className = 'hl-empty-fig hl-fig';
-    wrap.appendChild(fig);
+    figBox.appendChild(fig);
     const cap = document.createElement('p');
     cap.className = 'hl-caption';
-    wrap.appendChild(cap);
+    figBox.appendChild(cap);
+    wrap.appendChild(figBox);
     const title = document.createElement('div');
     title.className = 'hl-empty-title';
     title.textContent = cfg.title;
