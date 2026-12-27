@@ -6,6 +6,22 @@ It also ships as an installable **Progressive Web App** with a **mobile floating
 
 The interface is an Apple-grade design system built from the company's best UI/UX and product innovations of 2019–2026 — Liquid Glass, Dynamic Island, Focus modes, Activity Rings and Apple Intelligence — with zero external libraries, fonts, trackers, or network calls.
 
+## Screenshots
+
+**Live demo:** https://hasanboii.github.io/cashflowbudget-tracker/
+
+| Overview — Dark | Interactive Sankey |
+| --- | --- |
+| ![CashFlow overview in dark mode](assets/cashflow-overview-dark.png) | ![Interactive Sankey cash-flow map](assets/cashflow-interactive-sankey.png) |
+
+| Quick-Add presets & Recurring bills | Formulas & Methodology (`?` guide) |
+| --- | --- |
+| ![New Entry sheet with 1-tap Quick-Add presets](assets/cashflow-quick-add.png) | ![Formulas and Methodology in the Shortcuts & Tour guide](assets/cashflow-formulas.png) |
+
+| Mobile — 4 tabs + Add | Big-KRW mobile auto-fit |
+| --- | --- |
+| ![CashFlow mobile floating tab bar](assets/cashflow-mobile-tabbar.png) | ![Big-KRW compact amounts at 390px](assets/cashflow-big-krw-mobile.png) |
+
 ## Apple Design System (2019–2026)
 
 | Apple innovation | How CashFlow uses it |
@@ -41,7 +57,7 @@ The interface is an Apple-grade design system built from the company's best UI/U
 - **Rolling numbers** — hero Net Cash Flow, Income, Expenses, Savings Rate, Emergency Runway and the Stress Test readouts tween smoothly (ease-out cubic, 560 ms) when switching personas, toggling USD/KRW, syncing, or changing stress shocks. Range-slider drags stay instant and `prefers-reduced-motion: reduce` disables the tween.
 - **3D Apple Card tilt + specular sheen** — the Hero card tilts up to ±3.5° toward the pointer with a radial glass highlight in Light and Dark mode, easing back on `pointerleave`; disabled on touch-only pointers and reduced motion.
 - **Staggered Bento entrance** — switching Focus modes fades and springs each visible section in sequence (42 ms stagger).
-- **Mobile floating Liquid Glass tab bar** (`≤760px`) — fixed bottom pill with **Overview · Analytics · Forecast · Ledger · Lab · ＋ Add**, synced with the Focus state and `⌘K` switcher; body and footer padding clear the bar and `env(safe-area-inset-bottom)`.
+- **Mobile floating Liquid Glass tab bar** (`≤760px`) — fixed bottom pill with the **4 core tabs + ＋ Add**: **Overview · Analytics · Forecast · Ledger · ＋ Add** (Lab stays on the desktop Focus nav, in `⌘K` and on the Overview Explore strip), synced with the Focus state and `⌘K` switcher; body and footer padding clear the bar and `env(safe-area-inset-bottom)`.
 - **Installable PWA + offline shell** — `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` and a network-first `sw.js` (HTML network-first, cached shell fallback offline) registered only on HTTPS/localhost. When Chrome fires `beforeinstallprompt`, an **Install App** action appears in `⌘K`; iOS Safari supports **Add to Home Screen** with standalone chrome.
 
 ## Flagship UI Polish Pass
@@ -53,6 +69,43 @@ The interface is an Apple-grade design system built from the company's best UI/U
 - **5-second Undo toast** — Deleting a transaction or loan, or moving an expense to Loans & Qarz, shows an **Undo** button inside the Dynamic Island toast with a 5-second countdown bar (`Deleted “Coffee” · Undo`). Tapping Undo restores the exact item immediately.
 - **`?` Shortcuts & Tour guide** — A subtle **?** button in the header (or `Shift + ?`, or `⌘K → Shortcuts & Tour`) opens a Liquid Glass modal with the four key interactive features (`⌘K` Command Palette, Click-to-Filter Sankey & Chart, Live What-If Sliders, Drag-Drop CSV / JSON — each with a *Try it* jump) and the keyboard shortcuts.
 - **`···` quick-action menus** — Every transaction row has a 44px `···` button opening a floating Liquid Glass popover: **Edit**, **Duplicate** (today's date), **Move to Loans / Qarz** (expense → Lent, income → Borrowed, removed from spending) and **Delete** (5s Undo). Click outside or press `Esc` to close.
+
+## First Impression, Daily Friction & Zero-Data Safety (Audit Fixes #1–#4)
+
+### #1 First impression & mobile polish
+
+- **Header Preview / Demo pill** — the Demo Scenarios strip no longer sits above the hero, so the **Hero Cash Flow card owns the first five seconds**. A compact glass **Demo** pill in the header opens a Liquid Glass popover with **Default Demo · 🎓 Student · 💼 Tech Intern · 🚀 Side-Hustle · Restore My Data**; when a non-default persona is active, the pill shows its name beside a green live dot.
+- **Maker badge** — the footer carries **Built by Hasanboi · GitHub ↗**, linking to https://github.com/hasanboii.
+- **4-tab mobile bar** — at ≤760px the floating bar is **Overview · Analytics · Forecast · Ledger · ＋ Add** with comfortable 56px thumb targets at 375–390px. **Lab** stays on the desktop Focus nav, in `⌘K` and on the Overview Explore strip.
+- **Faster hairline figures** — `<link rel="preconnect" href="https://esm.sh">` in the standalone head (stripped from the offline mini-app) and a 420 ms fade-up whenever a `.hl-box` hairline figure mounts.
+
+### #2 Daily phone friction
+
+- **1-Tap Quick-Add presets** — inside **New Entry**: **☕ Coffee** (₩4,500 / $4.50 · Food), **🚇 Transit** (₩1,550 / $2.50 · Transit), **🍱 Lunch** (₩10,000 / $12 · Food) and **🛒 Groceries** (₩28,000 / $35 · Food). Presets adapt to the active USD/KRW currency, log today's expense in one tap and offer a 5-second **Undo** toast; they are also in `⌘K → Quick Add`. The amount field is currency-aware too (KRW entries convert at ₩1,430/USD).
+- **Last-used category** — the New Entry category select remembers the last expense category in `localStorage` (`bt_last_cat`).
+- **Recurring monthly bills** — tick **Recurring monthly** on a fixed bill (stored as `recurring: true` and shown with a **↻ monthly** badge in the ledger). The 1-tap **Log Fixed Bills** button in the Transaction Ledger (also `⌘K → Log Fixed Bills`) clones every recurring template into the current month when it is not already logged, skips templates already logged that month, and confirms with a Dynamic Island toast (`Logged 1 fixed bill for December`).
+
+### #3 Big-KRW auto-fit, 0-data safety & Formulas
+
+- **Big-KRW mobile auto-fit** — on tight screens (≤480px) 7–8 digit Won figures compact on tiles (e.g. **₩15.5M**) while the full **₩15,480,000** stays in the `title` tooltip and is always shown on wider screens; `clamp()` responsive sizing on hero, KPI, stat, net-worth, forecast and loan tiles.
+- **Zero-data safety** — with 0 income, 0 expenses or 0 transactions nothing shows `NaN`, `Infinity` or a broken SVG: Savings Rate and 50/30/20 read **0%**, Safe-to-Spend and the Stress Test read **—** with a *No data* tag, Emergency Runway reads **∞ (no burn)**, the Sankey shows a *No income entries yet* note, and sparklines stay valid. Stored records with non-numeric amounts are skipped on load.
+- **Formulas & Methodology** — the **?** Shortcuts & Tour modal now carries a **Formulas & Methodology** section (mirrored below) explaining Savings Rate, the 50/30/20 rebalance, Emergency Runway and the Income-Shock Stress Test.
+
+## Methodology & Formulas
+
+Every figure is calculated locally from the ledger in the active currency (USD base, KRW shown at ₩1,430/USD):
+
+| Metric | Formula | Notes |
+| --- | --- | --- |
+| **Net Cash Flow** | `Income − Expenses` | ETF / savings investments count as saving, not spending. |
+| **Savings Rate %** | `(Income − Expenses) ÷ Income × 100` | Rounded to 0.1%. Shown as `0%` when income is 0. |
+| **Budget Utilization** | `Expenses ÷ Σ category caps × 100` | Default caps: Housing $450, Food $280, Transit $90, Study $100, Lifestyle $220, ETF / Savings $400 (all editable). |
+| **50 / 30 / 20 allocation** | Needs 50% · Wants 30% · Savings 20% of income | Housing, Food, Transit, Study → Needs; Lifestyle → Wants; ETF / Savings → Savings. With a custom savings target S, Needs = `(100 − S) × 0.625` and Wants = `(100 − S) × 0.375` (S = 20 → 50 / 30 / 20). |
+| **Safe-to-Spend Today** | `max(0, ceiling − Expenses) ÷ days left in month` | `ceiling = min(Σ caps, Income × (1 − S))` when income > 0, else `Σ caps`. |
+| **Emergency Runway** | `Cash Reserve ÷ Monthly Expenses` (months) · Daily burn = `Expenses ÷ 30` | Tiers: Fragile < 3 mo, Solid 3–6 mo, Strong 6+ mo. No expenses → **∞ (no burn)**. |
+| **Income-Shock Stress Test** | `Stressed Net = Income × (1 − shock) − Expenses`; `Stressed Savings Rate = Stressed Net ÷ Stressed Income`; `Expense / Income = Expenses ÷ Stressed Income`; `Fixed % = Needs ÷ (Needs + Wants)` | Shocks −15% / −20% / −30%. Zero denominators show 0% or —, never NaN. |
+| **Compound What-If** | `FV = PMT × ((1 + r)ⁿ − 1) ÷ r`, `r = annualRate ÷ 12`, `n = years × 12` | Principal = `PMT × n`. |
+| **Net Worth** | `Assets − Liabilities`; Debt-to-Asset = `Debt ÷ Assets × 100` | Assets: cash reserve, ETFs, other. Liabilities: cards, personal loans. |
 
 ## Interactive Upgrades
 
@@ -86,7 +139,7 @@ Cap changes persist to the existing per-category `bt_cap_<Category>` keys and th
 
 ### Recruiter Personas & Drag-and-Drop JSON / CSV Import
 
-- **Demo Scenarios strip** (under the header) — 1-click personas: **Default Demo**, **🎓 Student Part-Time** (modest part-time income, tight rent/food caps, one open Qarz loan), **💼 Tech Intern** (higher salary, aggressive ETF savings rate, healthy runway), **🚀 Side-Hustle** (multi-source freelance + salary, variable cash flow). The current persona is badged (`live`), and switching reloads the ledger, loans, caps, savings target, net worth and currency. **Your own data is never destroyed:** before the first persona switch the live dataset is snapshotted into `localStorage` (`bt_persona_backup`) and a **Restore My Data** (or *Restore Previous* if the snapshot was the untouched demo) button stays in the strip and in ⌘K for one-tap restoration. The active persona is remembered in `bt_persona`.
+- **Preview / Demo pill** (in the header) — 1-click personas: **Default Demo**, **🎓 Student Part-Time** (modest part-time income, tight rent/food caps, one open Qarz loan), **💼 Tech Intern** (higher salary, aggressive ETF savings rate, healthy runway), **🚀 Side-Hustle** (multi-source freelance + salary, variable cash flow). A non-default persona shows its name beside a green live dot on the pill, and switching reloads the ledger, loans, caps, savings target, net worth and currency. **Your own data is never destroyed:** before the first persona switch the live dataset is snapshotted into `localStorage` (`bt_persona_backup`) and a **Restore My Data** (or *Restore Previous* if the snapshot was the untouched demo) action stays in the popover and in ⌘K for one-tap restoration. The active persona is remembered in `bt_persona`.
 - **Drag-and-drop import** — drag any `.json` (CashFlow Backup JSON, `#sync=` payload, or a raw transaction array) or `.csv` (**Date, Name, Category, Type, Amount**; the app's own CSV export header is also recognised, and KRW/₩ amounts convert at ₩1,430) anywhere onto the window to reveal the Liquid Glass drop overlay **“Drop JSON or CSV to import into CashFlow”**. Dropping parses and merges with duplicate detection (id or `date|name|type|amount`), routes `Loan`/`Qarz` CSV rows to the Loans tracker, applies backup extras (`caps`, `netWorth`, `savingsTarget`, `displayCurrency`), re-renders, and reports the result in a Dynamic Island toast. Mobile and click users get an **Import** button beside the Ledger search field (hidden `<input type="file">`) and the same import is in ⌘K.
 
 ## Interactive Hairline Figures
@@ -162,6 +215,6 @@ console.log('https://hasanboii.github.io/cashflowbudget-tracker/#sync=' + token)
 
 - Vanilla HTML5, CSS3 (custom properties for semantic theming, `backdrop-filter` Liquid Glass, CSS `@property` animation, responsive Bento grid + light/dark/auto modes), and ES6 JavaScript — a single self-contained `index.html`
 - Custom inline SVG data visualizations (Sankey cash-flow diagram, safe-to-spend gauge, 50/30/20 activity rings, budget utilization ring, 6-month grouped bar chart, compound growth area curve) — zero external libraries, fonts, or network calls; plus four optional `@lucasmarkes/hairline` interactive wireframe figures lazily imported from esm.sh with a silent offline fallback
-- `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_del_*`, `bt_loan_*`, `bt_delloan_*`, `bt_cap_*`, `bt_nw_*`, `bt_savings_target`, `bt_persona`, `bt_persona_backup`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV (ledger + Loans & Qarz block), Backup JSON (now including `savingsTarget`) and self-contained HTML statement export (`@media print` for PDF)
+- `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_del_*`, `bt_loan_*`, `bt_delloan_*`, `bt_cap_*`, `bt_nw_*`, `bt_savings_target`, `bt_persona`, `bt_persona_backup`, `bt_last_cat`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV (ledger + Loans & Qarz block), Backup JSON (now including `savingsTarget`) and self-contained HTML statement export (`@media print` for PDF)
 - PWA layer: Web App Manifest with maskable PNG icons, Apple home-screen meta tags, and a network-first service worker (`sw.js`) with offline app-shell fallback
 - Interactive layer: ⌘K command palette, click-to-filter Sankey and 6-month chart, live What-If cap + savings-target range sliders, 1-click recruiter personas with a 1-tap Restore backup, and drag-and-drop / file-picker JSON + CSV import (reusing the on-device `#sync=` normaliser and dedupe engine)
