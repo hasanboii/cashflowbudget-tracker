@@ -914,6 +914,8 @@
   .sk-label, .sk-sub { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
   .sk-el.sk-dim { opacity: 0.16; }
   .sk-el.sk-hl.sk-flow { fill-opacity: 0.78; }
+  .sk-el.sk-pinned .sk-node { stroke: var(--text); stroke-width: 1.6; }
+  .sk-el.sk-pinned.sk-flow { fill-opacity: 0.62; }
   .sk-info { display: flex; align-items: flex-start; gap: 9px; margin-top: 10px; padding: 10px 12px; border-radius: var(--r-inner); background: var(--fill-2); min-height: 54px; }
   .sk-info .dot { margin-top: 5px; }
   .sk-info-text { min-width: 0; }
@@ -1215,6 +1217,171 @@
   .dl-tile-title { margin: 6px 0 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
   .dl-tile-hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--quiet); }
   .dl-cap { min-height: 32px; max-width: 280px; display: flex; align-items: center; justify-content: center; margin-top: 3px; }
+
+  /* ===== Interactive upgrades: ⌘K palette · click filters · What-If tuner · personas · drop import ===== */
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .cmd-btn {
+    min-height: 44px; padding: 0 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--quiet);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+    cursor: pointer; transition: transform 120ms ease-out, color 160ms ease;
+  }
+  .cmd-btn:hover { color: var(--text); }
+  .cmd-btn:active { transform: scale(0.96); }
+  .cmd-btn .glyph { width: 16px; height: 16px; }
+  .cmd-btn-label { display: none; }
+  @media (min-width: 480px) { .cmd-btn-label { display: inline; } }
+  .cmd-kbd, kbd {
+    font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1;
+    padding: 4px 6px; border-radius: 6px;
+    background: var(--fill); color: var(--quiet);
+    box-shadow: inset 0 -1px 0 var(--split);
+    white-space: nowrap;
+  }
+  /* Command palette (Spotlight / Raycast style) */
+  .cmdk-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: max(12vh, 64px) 14px 14px;
+    background: rgba(0, 0, 0, 0.36);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+    opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+  }
+  .cmdk-backdrop.open { opacity: 1; pointer-events: auto; }
+  .cmdk-panel {
+    width: min(620px, 100%); max-height: min(72vh, 560px);
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 24px; background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transform: translateY(-8px) scale(0.985); transition: transform 240ms cubic-bezier(0.22, 1.2, 0.36, 1);
+  }
+  .cmdk-backdrop.open .cmdk-panel { transform: none; }
+  .cmdk-search { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--split); }
+  .cmdk-search .glyph { color: var(--quiet); }
+  .cmdk-search input {
+    flex: 1; min-width: 0; height: 36px; background: transparent; color: var(--text);
+    font-size: 16px; font-weight: 500;
+  }
+  .cmdk-search input::placeholder { color: var(--faint); }
+  .cmdk-list { overflow-y: auto; padding: 8px; display: grid; gap: 2px; overscroll-behavior: contain; }
+  .cmdk-group-label { padding: 8px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--quiet); }
+  .cmdk-item {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    text-align: left; cursor: pointer; color: var(--text); font-size: 14px; font-weight: 600;
+  }
+  .cmdk-item:hover, .cmdk-item.active { background: var(--fill); }
+  .cmdk-item-main { min-width: 0; display: grid; gap: 1px; }
+  .cmdk-item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmdk-item-hint { font-size: 11.5px; font-weight: 500; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmdk-item-key { flex-shrink: 0; }
+  .cmdk-empty { padding: 26px 14px; text-align: center; color: var(--quiet); font-size: 13.5px; }
+  .cmdk-foot { display: flex; gap: 14px; flex-wrap: wrap; padding: 9px 14px; border-top: 1px solid var(--split); font-size: 11px; color: var(--quiet); }
+  .cmdk-foot span { display: inline-flex; align-items: center; gap: 4px; }
+  .cmdk-foot kbd { padding: 3px 5px; }
+  /* Active ledger filter pills */
+  .active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+  .active-filters:empty { display: none; }
+  .af-pill {
+    display: inline-flex; align-items: center; gap: 2px; padding-left: 12px;
+    border-radius: 999px; background: var(--fill); color: var(--text);
+    font-size: 12.5px; font-weight: 600; min-height: 36px;
+  }
+  .af-pill button {
+    width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--quiet); cursor: pointer;
+  }
+  .af-pill button:hover { color: var(--red); background: var(--fill-2); }
+  .af-pill .glyph { width: 14px; height: 14px; }
+  .af-clear { min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--quiet); cursor: pointer; }
+  .af-clear:hover { background: var(--fill); color: var(--text); }
+  /* Clickable 6-month chart */
+  .chart-bar-group { cursor: pointer; }
+  .chart-bar-group .chart-bg { fill: transparent; transition: fill 160ms ease; }
+  .chart-bar-group:hover .chart-bg { fill: var(--fill-2); }
+  .chart-bar-group.selected .chart-bg { fill: var(--fill); }
+  .chart-bar-group.selected .chart-bar { stroke: var(--text); stroke-width: 1.5; }
+  .chart-bar-group text { pointer-events: none; }
+  .chart-bar-group:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .chart-detail {
+    display: none; margin-top: 8px; padding: 10px 12px; border-radius: var(--r-inner); background: var(--fill-2);
+    font-size: 12.5px; line-height: 1.5; color: var(--quiet);
+  }
+  .chart-detail.show { display: block; }
+  .chart-detail strong { color: var(--text); }
+  .chart-detail .cd-title { display: block; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  /* What-If cap tuner */
+  .caps-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .mini-toggle {
+    min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--quiet);
+    font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: transform 120ms ease-out, background 160ms ease, color 160ms ease;
+  }
+  .mini-toggle:active { transform: scale(0.96); }
+  .mini-toggle[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .cap-tuner { display: grid; gap: 10px; margin-bottom: 12px; padding: 12px; border-radius: var(--r-inner); background: var(--fill-2); }
+  .cap-tuner[hidden] { display: none; }
+  .cap-tuner-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .tuner-list { display: grid; gap: 9px; }
+  .tuner-row { display: grid; gap: 4px; }
+  .tuner-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; }
+  .tuner-top span { color: var(--quiet); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .tuner-top strong { color: var(--text); font-weight: 700; }
+  .tuner-range { background: var(--fill); }
+  .tuner-sep { height: 1px; background: var(--split); margin: 1px 0; }
+  .cap-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+  .link-btn { min-height: 36px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--blue); cursor: pointer; white-space: nowrap; }
+  .link-btn:hover { background: var(--fill); }
+  .link-btn:active { transform: scale(0.96); }
+  /* Allocation target ticks */
+  .alloc-track { position: relative; }
+  .alloc-target { position: absolute; top: -2px; width: 2px; height: 12px; border-radius: 2px; background: var(--text); opacity: 0.42; transform: translateX(-1px); }
+  /* Recruiter persona strip */
+  .persona-bar {
+    display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--r-outer);
+    background: var(--card); min-width: 0; transition: background 320ms ease;
+  }
+  .persona-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .persona-title { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--quiet); }
+  .persona-badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    background: var(--fill); color: var(--text); font-size: 11.5px; font-weight: 700;
+  }
+  .persona-badge.live { background: var(--green-bg); color: var(--green); }
+  .persona-restore {
+    margin-left: auto; min-height: 36px; padding: 0 12px; border-radius: 999px;
+    background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .persona-restore[hidden] { display: none; }
+  .persona-restore:active { transform: scale(0.96); }
+  .persona-restore .glyph { width: 14px; height: 14px; }
+  .persona-chips { padding-bottom: 0; }
+  /* Drag-and-drop import overlay */
+  .drop-overlay {
+    position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(0, 0, 0, 0.34);
+    -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  }
+  .drop-overlay.show { display: flex; }
+  .drop-card {
+    width: min(460px, 100%); padding: 30px 24px; border-radius: 28px; text-align: center;
+    background: var(--glass-bg); border: 2px dashed var(--blue);
+    -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+    display: grid; gap: 8px; justify-items: center;
+  }
+  .drop-card .drop-ic { width: 52px; height: 52px; border-radius: 16px; background: var(--blue); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; }
+  .drop-card .drop-ic .glyph { width: 26px; height: 26px; }
+  .drop-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .drop-sub { font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .search-row .import-btn { flex-shrink: 0; }
+  @media print { .cmdk-backdrop, .drop-overlay, .persona-bar { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1287,7 +1454,13 @@
       <h1>CashFlow</h1>
       <span class="brand-sub">Budget Tracker</span>
     </div>
-    <div class="privacy-wrap">
+    <div class="topbar-actions">
+      <button class="cmd-btn" id="cmdBtn" type="button" aria-label="Open command palette (Ctrl+K)" aria-haspopup="dialog" aria-controls="cmdk">
+        <svg class="glyph" data-glyph="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="cmd-btn-label">Search</span>
+        <kbd class="cmd-kbd">⌘K</kbd>
+      </button>
+      <div class="privacy-wrap">
       <button class="privacy-btn" id="privacyBtn" type="button" aria-expanded="false" aria-controls="privacyPop">
         <svg class="glyph" data-glyph="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         On-Device
@@ -1309,10 +1482,29 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
   </header>
 
   <main class="grid-main">
+    <!-- Demo Scenarios · 1-click recruiter personas -->
+    <section class="persona-bar span-2" aria-label="Demo Scenarios">
+      <div class="persona-head">
+        <span class="persona-title">Demo Scenarios</span>
+        <span class="persona-badge" id="personaBadge">Default Demo</span>
+        <button class="persona-restore" id="personaRestoreBtn" type="button" hidden>
+          <svg class="glyph" data-glyph="rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span id="personaRestoreLbl">Restore My Data</span>
+        </button>
+      </div>
+      <div class="chips persona-chips" id="personaChips" role="group" aria-label="Load a demo persona">
+        <button class="chip active" data-persona="default" type="button">Default Demo</button>
+        <button class="chip" data-persona="student" type="button">🎓 Student Part-Time</button>
+        <button class="chip" data-persona="intern" type="button">💼 Tech Intern</button>
+        <button class="chip" data-persona="hustle" type="button">🚀 Side-Hustle</button>
+      </div>
+    </section>
+
     <!-- Hero Net Cash Flow Card (Apple Card adaptive gradient) -->
     <section class="card hero span-2" aria-label="Monthly Cash Flow Summary" data-focus="analytics">
       <div class="hero-aura aura-needs" id="auraNeeds" aria-hidden="true"></div>
@@ -1379,7 +1571,7 @@
               <div class="v" id="safeDays">0</div>
             </div>
             <div class="stat-tile">
-              <div class="k">20% Savings Target</div>
+              <div class="k" id="safeTargetLbl">20% Savings Target</div>
               <div class="v" id="safeTarget">$0</div>
             </div>
           </div>
@@ -1453,21 +1645,37 @@
           <span class="card-sub">Income vs. Outflow</span>
         </div>
         <div class="chart-wrap">
-          <svg class="chart-svg" id="cashChart" viewBox="0 0 420 170" role="img" aria-label="6-Month Cash Flow Chart"></svg>
+          <svg class="chart-svg" id="cashChart" viewBox="0 0 420 170" role="group" aria-label="6-Month Cash Flow Chart — tap a month to filter"></svg>
         </div>
         <div class="chart-legend">
           <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Income</span>
           <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>Expenses</span>
           <span class="legend-item"><span class="dot" style="background:var(--violet)"></span>Savings / ETF</span>
         </div>
+        <div class="chart-detail" id="chartDetail" aria-live="polite"></div>
       </article>
 
       <article class="card bento-caps" aria-label="Category Budget Caps">
         <div class="card-head">
           <h2 class="card-title">Budget Caps</h2>
-          <span class="card-sub">Tap a category to adjust cap</span>
+          <div class="caps-actions">
+            <button class="mini-toggle" id="capTunerBtn" type="button" aria-pressed="false" aria-controls="capTuner">What-If</button>
+          </div>
+        </div>
+        <div class="cap-tuner" id="capTuner" hidden>
+          <div class="cap-tuner-head"><span>Live What-If · drag to morph every chart</span></div>
+          <div class="tuner-list" id="capTunerList"></div>
+          <div class="tuner-sep"></div>
+          <div class="tuner-row">
+            <div class="tuner-top"><span>Savings Rate Target</span><strong id="savTargetVal">20%</strong></div>
+            <input class="range tuner-range" id="savTargetSlider" type="range" min="5" max="50" step="1" value="20" aria-label="Savings rate target percent">
+          </div>
         </div>
         <div class="cat-list" id="catList"></div>
+        <div class="cap-foot">
+          <span class="card-sub" style="text-align:left;">Tap a category to adjust cap</span>
+          <button class="link-btn" id="resetCapsBtn" type="button">Reset Caps</button>
+        </div>
       </article>
     </section>
 
@@ -1709,7 +1917,13 @@
 
       <div class="search-row">
         <input class="field" id="searchInput" type="search" placeholder="Search merchant, category, or note...">
+        <button class="btn import-btn" id="importFileBtn" type="button" aria-label="Import JSON or CSV file">
+          <svg class="glyph" data-glyph="upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import
+        </button>
+        <input type="file" id="importFileInput" accept=".json,.csv,application/json,text/csv" hidden>
       </div>
+      <div class="active-filters" id="activeFilters" aria-live="polite"></div>
 
       <div class="tx-list" id="txList"></div>
     </section>
@@ -1904,6 +2118,35 @@
   </div>
 </div>
 
+<!-- ⌘K Command Palette -->
+<div class="cmdk-backdrop" id="cmdk" aria-hidden="true">
+  <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmdk-search">
+      <svg class="glyph" data-glyph="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="cmdkInput" type="text" placeholder="Search actions — focus, theme, personas, export…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-label="Search commands">
+      <kbd>esc</kbd>
+    </div>
+    <div class="cmdk-list" id="cmdkList" role="listbox" aria-label="Commands"></div>
+    <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> run</span>
+      <span><kbd>esc</kbd> close</span>
+      <span><kbd>⌘K</kbd> toggle</span>
+    </div>
+  </div>
+</div>
+
+<!-- Drag-and-Drop JSON / CSV Import Overlay -->
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+  <div class="drop-card">
+    <span class="drop-ic" aria-hidden="true">
+      <svg class="glyph" data-glyph="upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </span>
+    <div class="drop-title">Drop JSON or CSV to import into CashFlow</div>
+    <div class="drop-sub">CashFlow Backup JSON, <code>#sync=</code> payload, or CSV (Date, Name, Category, Type, Amount) — merged on-device with duplicate detection. Nothing leaves your browser.</div>
+  </div>
+</div>
+
 <div id="printArea" aria-hidden="true"></div>
 
 <script>
@@ -2021,6 +2264,15 @@
   let skIndex = {};
   let skNames = {};
   let lastCtx = null;
+  let sankeyFilter = null;      // { kind: 'income'|'bucket'|'category', key, label }
+  let chartMonthFilter = null;  // { key: 'YYYY-MM', label: 'Mon YYYY' }
+  let showCapTuner = false;
+  let activePersona = 'custom';
+  let cmdkItems = [];
+  let cmdkSel = 0;
+  const SAV_TARGET_KEY = 'bt_savings_target';
+  const PERSONA_KEY = 'bt_persona';
+  const PERSONA_BACKUP_KEY = 'bt_persona_backup';
 
   // ===== Interactive hairline figures (@lucasmarkes/hairline via esm.sh) =====
   // Loaded lazily as an ESM module. If esm.sh is blocked (offline webview, CSP, CDN down)
@@ -2418,6 +2670,26 @@
     return caps;
   }
 
+  function getSavTargetPct() {
+    const raw = Number(localStorage.getItem(SAV_TARGET_KEY));
+    if (!isFinite(raw) || raw <= 0) return 20;
+    return clampNum(Math.round(raw), 5, 50);
+  }
+
+  function txMatchesSankey(t, f) {
+    if (!f) return true;
+    if (f.kind === 'income') return t.type === 'income';
+    if (f.kind === 'category') {
+      if (f.key === 'ETF / Savings') return t.type === 'invest' || t.category === 'ETF / Savings';
+      return t.category === f.key;
+    }
+    if (f.kind === 'bucket') {
+      if (f.key === 'savings') return t.type === 'invest' || (CATEGORIES[t.category] && CATEGORIES[t.category].bucket === 'savings');
+      if (f.key === 'needs' || f.key === 'wants') return t.type === 'expense' && CATEGORIES[t.category] && CATEGORIES[t.category].bucket === f.key;
+    }
+    return true;
+  }
+
 
   // ===== Loans & Qarz (receivables & payables — tracked outside the budget) =====
   function todayYmd() {
@@ -2609,6 +2881,10 @@
   function render() {
     const txs = loadTxs();
     const caps = loadCaps();
+    const savTargetPct = getSavTargetPct();
+    const savFrac = savTargetPct / 100;
+    const needsTargetPct = Math.round((100 - savTargetPct) * 0.625 * 10) / 10;
+    const wantsTargetPct = Math.round(((100 - savTargetPct) - needsTargetPct) * 10) / 10;
 
     let income = 0, expense = 0, invest = 0;
     const catTotals = {};
@@ -2650,24 +2926,25 @@
     document.getElementById('budgetUsedPct').textContent = utilPct + '%';
     document.getElementById('heroBudgetBar').style.width = Math.min(100, utilPct) + '%';
 
-    // 50/30/20 allocation
+    // 50/30/20 allocation (targets morph with the What-If Savings Rate Target slider)
     const allocData = [
-      { name: 'Needs (Target 50%)', val: needs, target: 50, color: 'var(--blue)' },
-      { name: 'Wants (Target 30%)', val: wants, target: 30, color: 'var(--orange)' },
-      { name: 'Savings & ETF (Target 20%)', val: savings, target: 20, color: 'var(--violet)' }
+      { name: 'Needs', val: needs, target: needsTargetPct, color: 'var(--blue)' },
+      { name: 'Wants', val: wants, target: wantsTargetPct, color: 'var(--orange)' },
+      { name: 'Savings & ETF', val: savings, target: savTargetPct, color: 'var(--violet)' }
     ];
     const allocEl = document.getElementById('allocList');
     allocEl.innerHTML = '';
     for (const a of allocData) {
       const pct = income > 0 ? Math.round((a.val / income) * 100) : 0;
+      const tgtTxt = (Math.round(a.target * 10) / 10) + '%';
       const row = document.createElement('div');
       row.className = 'alloc-row';
       row.innerHTML =
         '<div class="alloc-top">' +
-          '<span class="alloc-name"><span class="dot" style="background:' + a.color + '"></span>' + a.name + '</span>' +
+          '<span class="alloc-name"><span class="dot" style="background:' + a.color + '"></span>' + a.name + ' <span class="alloc-vals">(Target ' + tgtTxt + ')</span></span>' +
           '<span class="alloc-vals"><strong>' + pct + '%</strong> · ' + fmt(a.val) + '</span>' +
         '</div>' +
-        '<div class="track"><div class="bar-fill" style="width:' + Math.min(100, pct) + '%;background:' + a.color + '"></div></div>';
+        '<div class="track alloc-track"><div class="bar-fill" style="width:' + Math.min(100, pct) + '%;background:' + a.color + '"></div><span class="alloc-target" style="left:' + Math.min(100, a.target) + '%"></span></div>';
       allocEl.appendChild(row);
     }
 
@@ -2713,8 +2990,8 @@
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const dayOfMonth = now.getDate();
     const daysLeft = daysInMonth - dayOfMonth + 1;
-    const savingsTarget = income * 0.2;
-    const incomeCeiling = income > 0 ? income * 0.8 : totalCap;
+    const savingsTarget = income * savFrac;
+    const incomeCeiling = income > 0 ? income * (1 - savFrac) : totalCap;
     const ceiling = income > 0 ? Math.min(totalCap > 0 ? totalCap : incomeCeiling, incomeCeiling) : totalCap;
     const remainingBudget = ceiling - expense;
     const safeDaily = remainingBudget > 0 ? remainingBudget / daysLeft : 0;
@@ -2726,8 +3003,12 @@
       netCashFlow: netCashFlow, savingsRate: savingsRate, totalCap: totalCap, utilPct: utilPct,
       daysInMonth: daysInMonth, dayOfMonth: dayOfMonth, daysLeft: daysLeft,
       savingsTarget: savingsTarget, ceiling: ceiling, remainingBudget: remainingBudget,
-      safeDaily: safeDaily, spentPct: spentPct, pace: pace
+      safeDaily: safeDaily, spentPct: spentPct, pace: pace,
+      savTargetPct: savTargetPct,
+      allocTargets: { needs: needsTargetPct, wants: wantsTargetPct, savings: savTargetPct }
     };
+    const tgtLbl = document.getElementById('safeTargetLbl');
+    if (tgtLbl) tgtLbl.textContent = savTargetPct + '% Savings Target';
     ctx.insights = computeInsights(ctx);
     lastCtx = ctx;
 
@@ -2741,28 +3022,36 @@
     renderHeroAura(ctx);
     renderIsland(ctx);
     renderLoans();
+    syncCapTunerUI();
+    syncPersonaUI();
 
-    // Ledger
+    // Ledger (type chip + Sankey filter + chart-month filter + search)
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const filtered = txs.filter(t => {
       if (activeFilter !== 'all' && t.type !== activeFilter) return false;
+      if (sankeyFilter && !txMatchesSankey(t, sankeyFilter)) return false;
+      if (chartMonthFilter && String(t.date || '').slice(0, 7) !== chartMonthFilter.key) return false;
       if (q && !t.title.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
       return true;
     });
     document.getElementById('txCountSub').textContent = filtered.length + ' entries';
+    renderActiveFilters();
     const txEl = document.getElementById('txList');
     destroyHairline('riffleLedger');
     txEl.innerHTML = '';
     if (!filtered.length) {
-      const hasQuery = !!q || activeFilter !== 'all';
+      const hasQuery = !!q || activeFilter !== 'all' || !!sankeyFilter || !!chartMonthFilter;
       const rawQuery = document.getElementById('searchInput').value.trim();
+      const monthHasTx = chartMonthFilter ? txs.some(function(t) { return String(t.date || '').slice(0, 7) === chartMonthFilter.key; }) : true;
       const ledgerEmptyActions = [];
       if (hasQuery) ledgerEmptyActions.push({ label: 'Clear filters', primary: true, onClick: clearLedgerFilters });
       ledgerEmptyActions.push({ label: 'Add entry', primary: !hasQuery, onClick: openTxSheet });
       const ledgerEmpty = buildHairlineEmpty({
         title: hasQuery ? 'No matching transactions' : 'No transactions yet',
         sub: hasQuery
-          ? (rawQuery ? 'Nothing matches “' + rawQuery + '”' : 'No entries in this filter yet') + '. Clear the filters or log a new entry.'
+          ? (chartMonthFilter && !monthHasTx
+              ? chartMonthFilter.label + ' is a historical summary month — no ledger entries are stored for it. Clear the filters to see every entry.'
+              : ((rawQuery ? 'Nothing matches “' + rawQuery + '”' : 'No entries in this filter yet') + '. Clear the filters or log a new entry.'))
           : 'Tap Add entry to log your first income, expense or ETF purchase.',
         actions: ledgerEmptyActions
       });
@@ -2804,10 +3093,11 @@
   function renderRings(c) {
     const svg = document.getElementById('allocRings');
     if (!svg) return;
+    const tg = c.allocTargets || { needs: 50, wants: 30, savings: 20 };
     const rings = [
-      { r: 78, pct: c.income > 0 ? c.needs / c.income : 0, target: 0.5, color: 'var(--blue)' },
-      { r: 58, pct: c.income > 0 ? c.wants / c.income : 0, target: 0.3, color: 'var(--orange)' },
-      { r: 38, pct: c.income > 0 ? c.savings / c.income : 0, target: 0.2, color: 'var(--violet)' }
+      { r: 78, pct: c.income > 0 ? c.needs / c.income : 0, target: tg.needs / 100, color: 'var(--blue)' },
+      { r: 58, pct: c.income > 0 ? c.wants / c.income : 0, target: tg.wants / 100, color: 'var(--orange)' },
+      { r: 38, pct: c.income > 0 ? c.savings / c.income : 0, target: tg.savings / 100, color: 'var(--violet)' }
     ];
     let out = '';
     rings.forEach(function(rg) {
@@ -2933,7 +3223,21 @@
   }
 
   function renderChart(curInc, curExp, curSav) {
-    const data = [...HIST_MONTHS, { label: 'Dec', inc: curInc, exp: curExp, sav: curSav }];
+    const now = new Date();
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({
+        key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+        label: d.toLocaleDateString('en-US', { month: 'short' }),
+        full: d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+      });
+    }
+    const data = months.map(function(m, i) {
+      if (i === 5) return { key: m.key, label: m.label, full: m.full, inc: curInc, exp: curExp, sav: curSav };
+      const h = HIST_MONTHS[i] || { inc: 0, exp: 0, sav: 0 };
+      return { key: m.key, label: m.label, full: m.full, inc: h.inc, exp: h.exp, sav: h.sav };
+    });
     const maxVal = Math.max(2000, ...data.map(d => Math.max(d.inc, d.exp + d.sav)));
     const svg = document.getElementById('cashChart');
     const W = 420, H = 170, padB = 26, padT = 10, chartH = H - padB - padT;
@@ -2945,12 +3249,34 @@
       const hInc = (d.inc / maxVal) * chartH;
       const hExp = (d.exp / maxVal) * chartH;
       const hSav = (d.sav / maxVal) * chartH;
-      out += '<rect x="' + x0 + '" y="' + (padT + chartH - hInc) + '" width="' + bw + '" height="' + hInc + '" rx="4" fill="var(--green)" opacity="0.88"/>';
-      out += '<rect x="' + (x0 + bw + 3) + '" y="' + (padT + chartH - hExp) + '" width="' + bw + '" height="' + hExp + '" rx="4" fill="var(--blue)" opacity="0.88"/>';
-      out += '<rect x="' + (x0 + (bw + 3) * 2) + '" y="' + (padT + chartH - hSav) + '" width="' + bw + '" height="' + hSav + '" rx="4" fill="var(--violet)" opacity="0.88"/>';
+      const sel = chartMonthFilter && chartMonthFilter.key === d.key;
+      out += '<g class="chart-bar-group' + (sel ? ' selected' : '') + '" data-month="' + d.key + '" data-month-label="' + esc(d.full) + '" role="button" tabindex="0" aria-label="' + esc(d.full) + ' — income, expenses and savings. Tap to highlight and filter the ledger">';
+      out += '<rect class="chart-bg" x="' + (idx * groupW + 2).toFixed(1) + '" y="' + (padT - 4) + '" width="' + (groupW - 4).toFixed(1) + '" height="' + (chartH + 8) + '" rx="10"/>';
+      out += '<rect class="chart-bar" x="' + x0 + '" y="' + (padT + chartH - hInc) + '" width="' + bw + '" height="' + hInc + '" rx="4" fill="var(--green)" opacity="0.88"/>';
+      out += '<rect class="chart-bar" x="' + (x0 + bw + 3) + '" y="' + (padT + chartH - hExp) + '" width="' + bw + '" height="' + hExp + '" rx="4" fill="var(--blue)" opacity="0.88"/>';
+      out += '<rect class="chart-bar" x="' + (x0 + (bw + 3) * 2) + '" y="' + (padT + chartH - hSav) + '" width="' + bw + '" height="' + hSav + '" rx="4" fill="var(--violet)" opacity="0.88"/>';
       out += '<text x="' + (idx * groupW + groupW / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="var(--quiet)" font-size="11" font-weight="600">' + d.label + '</text>';
+      out += '</g>';
     });
     svg.innerHTML = out;
+    renderChartDetail(data);
+  }
+
+  function renderChartDetail(data) {
+    const el = document.getElementById('chartDetail');
+    if (!el) return;
+    if (!chartMonthFilter) { el.classList.remove('show'); el.innerHTML = ''; return; }
+    const d = (data || []).find(function(x) { return x.key === chartMonthFilter.key; });
+    if (!d) { el.classList.remove('show'); el.innerHTML = ''; return; }
+    const net = d.inc - d.exp;
+    const rate = d.inc > 0 ? Math.round((net / d.inc) * 1000) / 10 : 0;
+    const count = loadTxs().filter(function(t) { return String(t.date || '').slice(0, 7) === d.key; }).length;
+    el.innerHTML = '<span class="cd-title">' + esc(d.full) + ' breakdown</span>' +
+      'Income <strong>' + esc(fmt(d.inc)) + '</strong> · Expenses <strong>' + esc(fmt(d.exp)) + '</strong> · Savings/ETF <strong>' + esc(fmt(d.sav)) + '</strong> · Net <strong>' + esc(fmt(net)) + '</strong> (' + rate + '% savings rate)<br>' +
+      (count
+        ? count + ' ledger entr' + (count === 1 ? 'y' : 'ies') + ' in ' + esc(d.full) + ' — filtered in the Transaction Ledger.'
+        : 'Summary month — no ledger entries are stored for ' + esc(d.full) + '. Tap the bar again or × to reset.');
+    el.classList.add('show');
   }
 
   function renderForecast(monthlyExpense) {
@@ -3143,7 +3469,7 @@
     } else if (c.remainingBudget < 0) {
       note.textContent = 'You have spent ' + fmt(c.expense) + ' against a ' + fmt(c.ceiling) + ' monthly budget — ' + fmt(-c.remainingBudget) + ' over. Trim Wants (' + fmt(c.wants) + ') or pause discretionary spending for the ' + c.daysLeft + ' remaining days.';
     } else {
-      note.textContent = 'Monthly budget ' + fmt(c.ceiling) + ' = the tighter of your category caps (' + fmt(c.totalCap) + ') and 80% of income (' + fmt(c.income * 0.8) + '). Spending up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' remaining days keeps you on budget and above your 20% savings target (' + fmt(c.savingsTarget) + '). The tick on the gauge marks where a steady spender would be today.';
+      note.textContent = 'Monthly budget ' + fmt(c.ceiling) + ' = the tighter of your category caps (' + fmt(c.totalCap) + ') and ' + (100 - c.savTargetPct) + '% of income (' + fmt(c.income * (1 - c.savTargetPct / 100)) + '). Spending up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' remaining days keeps you on budget and above your ' + c.savTargetPct + '% savings target (' + fmt(c.savingsTarget) + '). The tick on the gauge marks where a steady spender would be today.';
     }
   }
 
@@ -3364,7 +3690,7 @@
     let active = skHover || skPinned;
     if (active && !skIndex[active]) active = null;
     if (!active) {
-      els.forEach(function(el) { el.classList.remove('sk-hl', 'sk-dim'); });
+      els.forEach(function(el) { el.classList.remove('sk-hl', 'sk-dim', 'sk-pinned'); });
       setSkInfo(null);
       return;
     }
@@ -3389,6 +3715,7 @@
       const on = !!rel[k];
       el.classList.toggle('sk-hl', on);
       el.classList.toggle('sk-dim', !on);
+      el.classList.toggle('sk-pinned', k === skPinned && !skHover);
     });
     setSkInfo(active);
   }
@@ -3528,22 +3855,23 @@
       });
     }
 
-    // 4) Savings rate versus the 20% benchmark
+    // 4) Savings rate versus the live savings-rate target
     if (c.income > 0) {
-      const bench = c.income * 0.2;
+      const tgt = c.savTargetPct || 20;
+      const bench = c.income * (tgt / 100);
       const diff = c.netCashFlow - bench;
-      if (c.savingsRate >= 20) {
+      if (c.savingsRate >= tgt) {
         out.push({
           sev: 'good', score: 60,
-          title: 'Savings rate ' + c.savingsRate + '% beats the 20% target',
-          body: 'Net cash flow of ' + fmt(c.netCashFlow) + ' is ' + fmt(diff) + ' ahead of the 20% benchmark (' + fmt(bench) + '). You have invested ' + fmt(c.invest) + ' this month.',
+          title: 'Savings rate ' + c.savingsRate + '% beats the ' + tgt + '% target',
+          body: 'Net cash flow of ' + fmt(c.netCashFlow) + ' is ' + fmt(diff) + ' ahead of the ' + tgt + '% benchmark (' + fmt(bench) + '). You have invested ' + fmt(c.invest) + ' this month.',
           action: c.invest < bench ? 'Action: route ' + fmt(bench - c.invest) + ' more into ETF / savings to hit the target in deed, not only on paper.' : 'On track — consider directing the surplus to your ETF or cash reserve.'
         });
       } else {
         out.push({
           sev: c.savingsRate < 0 ? 'alert' : 'warn', score: 90,
-          title: 'Savings rate ' + c.savingsRate + '% is ' + (Math.round((20 - c.savingsRate) * 10) / 10) + ' pts below the 20% target',
-          body: 'Net cash flow is ' + fmt(c.netCashFlow) + ' against a 20% benchmark of ' + fmt(bench) + '.',
+          title: 'Savings rate ' + c.savingsRate + '% is ' + (Math.round((tgt - c.savingsRate) * 10) / 10) + ' pts below the ' + tgt + '% target',
+          body: 'Net cash flow is ' + fmt(c.netCashFlow) + ' against a ' + tgt + '% benchmark of ' + fmt(bench) + '.',
           action: 'Action: free up ' + fmt(bench - c.netCashFlow) + ' this month — Wants of ' + fmt(c.wants) + ' is your most flexible line.'
         });
       }
@@ -3632,7 +3960,7 @@
     h += '</table></div></div>';
     h += '<div class="st-two" style="margin-top:10px;">';
     h += '<div class="st-box"><h3>Total Net Worth</h3><div class="st-big' + (nw.net < 0 ? ' st-neg' : '') + '">' + esc(fmt(nw.net)) + '</div><div class="st-muted">Debt-to-Asset Ratio ' + ratioTxt + ' · Assets ' + esc(fmt(nw.assets)) + ' vs. Debt ' + esc(fmt(nw.debt)) + '</div></div>';
-    h += '<div class="st-box"><h3>Safe-to-Spend Today</h3><div class="st-big">' + esc(fmt(c.safeDaily)) + ' / day</div><div class="st-muted">' + c.daysLeft + (c.daysLeft === 1 ? ' day' : ' days') + ' left · remaining budget ' + esc(fmt(c.remainingBudget)) + ' of ' + esc(fmt(c.ceiling)) + ' · spent ' + Math.round(c.spentPct * 100) + '% · 20% savings target ' + esc(fmt(c.savingsTarget)) + '</div></div>';
+    h += '<div class="st-box"><h3>Safe-to-Spend Today</h3><div class="st-big">' + esc(fmt(c.safeDaily)) + ' / day</div><div class="st-muted">' + c.daysLeft + (c.daysLeft === 1 ? ' day' : ' days') + ' left · remaining budget ' + esc(fmt(c.remainingBudget)) + ' of ' + esc(fmt(c.ceiling)) + ' · spent ' + Math.round(c.spentPct * 100) + '% · ' + c.savTargetPct + '% savings target ' + esc(fmt(c.savingsTarget)) + '</div></div>';
     h += '</div></section>';
 
     // 02 50/30/20
@@ -3736,25 +4064,33 @@
     document.getElementById('capSheet').classList.add('open');
   }
 
-  document.getElementById('currencyBtn').addEventListener('click', () => {
-    currency = currency === 'USD' ? 'KRW' : 'USD';
-    localStorage.setItem('bt_currency', currency);
-    document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
+  function setCurrency(cur) {
+    const c = cur === 'KRW' ? 'KRW' : 'USD';
+    currency = c;
+    try { localStorage.setItem('bt_currency', c); } catch (_) {}
+    const cb = document.getElementById('currencyBtn');
+    if (cb) cb.textContent = c === 'USD' ? 'USD $' : 'KRW ₩';
     render();
+  }
+  document.getElementById('currencyBtn').addEventListener('click', () => {
+    setCurrency(currency === 'USD' ? 'KRW' : 'USD');
   });
 
   function openTxSheet() {
     document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('txSheet').classList.add('open');
   }
-  function clearLedgerFilters() {
+  function clearLedgerFilters(noRender) {
     activeFilter = 'all';
+    sankeyFilter = null;
+    chartMonthFilter = null;
+    skPinned = null;
     const search = document.getElementById('searchInput');
     if (search) search.value = '';
     document.querySelectorAll('#filterChips .chip').forEach(function(c) {
       c.classList.toggle('active', c.getAttribute('data-filter') === 'all');
     });
-    render();
+    if (!noRender) render();
   }
 
   document.getElementById('addBtn').addEventListener('click', openTxSheet);
@@ -3832,7 +4168,7 @@
     render();
   });
 
-  document.getElementById('loanBackupBtn').addEventListener('click', function() {
+  function exportBackupJSON() {
     const data = {
       app: 'CashFlow Budget Tracker',
       exportedAt: new Date().toISOString(),
@@ -3849,6 +4185,7 @@
         return o;
       }),
       caps: loadCaps(),
+      savingsTarget: getSavTargetPct(),
       netWorth: { cash: nwAmount('cash'), etf: nwAmount('etf'), other: nwAmount('other'), card: nwAmount('card'), loans: nwAmount('loans') }
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -3863,7 +4200,8 @@
       URL.revokeObjectURL(url);
       if (a.parentNode) a.parentNode.removeChild(a);
     }, 5000);
-  });
+  }
+  document.getElementById('loanBackupBtn').addEventListener('click', exportBackupJSON);
 
   document.getElementById('filterChips').addEventListener('click', (e) => {
     const btn = e.target.closest('.chip');
@@ -3892,7 +4230,7 @@
     render();
   });
 
-  document.getElementById('exportBtn').addEventListener('click', () => {
+  function exportCSV() {
     const txs = loadTxs();
     const loans = loadLoans();
     const lines = ['Date,Type,Category,Title,Amount_USD'];
@@ -3920,7 +4258,8 @@
     a.href = URL.createObjectURL(blob);
     a.download = 'cashflow-budget-2026-12.csv';
     a.click();
-  });
+  }
+  document.getElementById('exportBtn').addEventListener('click', exportCSV);
 
   // Net Worth inputs (persisted per key; never written on load)
   document.querySelectorAll('.nw-input').forEach(function(inp) {
@@ -3941,11 +4280,32 @@
     };
     svg.addEventListener('click', function(e) {
       const el = findEl(e.target);
-      if (!el) { skPinned = null; applySkHighlight(); return; }
+      if (!el) {
+        if (skPinned || sankeyFilter) { skPinned = null; sankeyFilter = null; applySkHighlight(); render(); }
+        return;
+      }
       const k = el.getAttribute('data-sk');
-      skPinned = (skPinned === k) ? null : k;
       skHover = null;
-      applySkHighlight();
+      if (skPinned === k) {
+        skPinned = null;
+        sankeyFilter = null;
+        applySkHighlight();
+        render();
+        return;
+      }
+      skPinned = k;
+      const f = sankeyFilterFromKey(k);
+      if (f) {
+        sankeyFilter = f;
+        const ledgerSec = document.querySelector('section[aria-label="Transaction Ledger"]');
+        if (ledgerSec && ledgerSec.classList.contains('focus-hidden')) setFocus('overview', false);
+        render();
+        if (ledgerSec) { try { ledgerSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }
+      } else {
+        sankeyFilter = null;
+        applySkHighlight();
+        showSyncToast('Shortfall has no ledger entries of its own — pick Needs, Wants, Savings or a category');
+      }
     });
     svg.addEventListener('pointerover', function(e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
@@ -3959,11 +4319,12 @@
   })();
 
   // Executive Monthly Statement exports
-  document.getElementById('printBtn').addEventListener('click', function() {
+  function printStatement() {
     if (!lastCtx) return;
     document.getElementById('printArea').innerHTML = buildStatementBody(lastCtx);
     window.print();
-  });
+  }
+  document.getElementById('printBtn').addEventListener('click', printStatement);
 
   document.getElementById('downloadStatementBtn').addEventListener('click', function() {
     if (!lastCtx) return;
@@ -4436,9 +4797,813 @@
     return true;
   }
 
+  // ===== Interactive upgrades: What-If cap tuner · Recruiter personas · File import · ⌘K palette =====
+  const PERSONAS = {
+    default: {
+      name: 'Default Demo',
+      txns: null, loans: null, caps: null, savingsTarget: 20, netWorth: null, currency: 'USD'
+    },
+    student: {
+      name: '🎓 Student Part-Time',
+      txns: [
+        { id: 'pst1', date: '2026-12-01', type: 'income', category: 'Income', title: 'Campus Library Part-Time Pay', amount: 650 },
+        { id: 'pst2', date: '2026-12-04', type: 'income', category: 'Income', title: 'Weekend Math Tutoring', amount: 170 },
+        { id: 'pst3', date: '2026-12-02', type: 'expense', category: 'Housing', title: 'Dorm Room & Utilities Share', amount: 300 },
+        { id: 'pst4', date: '2026-12-05', type: 'expense', category: 'Food', title: 'Campus Cafeteria & Market', amount: 74 },
+        { id: 'pst5', date: '2026-12-14', type: 'expense', category: 'Food', title: 'Groceries — Local Mart Run', amount: 58 },
+        { id: 'pst6', date: '2026-12-20', type: 'expense', category: 'Food', title: 'Coffee & Late-Night Ramen', amount: 42 },
+        { id: 'pst7', date: '2026-12-07', type: 'expense', category: 'Transit', title: 'Bus Card Top-Up', amount: 28 },
+        { id: 'pst8', date: '2026-12-19', type: 'expense', category: 'Transit', title: 'Subway — Weekend Visit', amount: 14 },
+        { id: 'pst9', date: '2026-12-09', type: 'expense', category: 'Study', title: 'Used Textbook — Econometrics', amount: 46 },
+        { id: 'pst10', date: '2026-12-16', type: 'expense', category: 'Study', title: 'Printing & Notebooks', amount: 18 },
+        { id: 'pst11', date: '2026-12-13', type: 'expense', category: 'Lifestyle', title: 'Movie Night', amount: 38 },
+        { id: 'pst12', date: '2026-12-21', type: 'expense', category: 'Lifestyle', title: 'Thrift Store Jacket', amount: 34 },
+        { id: 'pst13', date: '2026-12-12', type: 'invest', category: 'ETF / Savings', title: 'Round-Up Savings Transfer', amount: 60 }
+      ],
+      loans: [
+        { id: 'psl1', person: 'Aziz · Classmate', direction: 'borrowed', amount: 120, date: '2026-12-10', dueDate: '2027-01-10', note: 'Laptop repair float — pay back after next payday', status: 'open' }
+      ],
+      caps: { Housing: 320, Food: 200, Transit: 50, Study: 80, Lifestyle: 90, 'ETF / Savings': 60 },
+      savingsTarget: 10,
+      netWorth: { cash: 480, etf: 240, other: 0, card: 0, loans: 0 },
+      currency: 'USD'
+    },
+    intern: {
+      name: '💼 Tech Intern',
+      txns: [
+        { id: 'pit1', date: '2026-12-01', type: 'income', category: 'Income', title: 'Software Engineering Intern — Monthly Stipend', amount: 3100 },
+        { id: 'pit2', date: '2026-12-08', type: 'income', category: 'Income', title: 'Relocation & Housing Stipend', amount: 300 },
+        { id: 'pit3', date: '2026-12-02', type: 'expense', category: 'Housing', title: 'Company-Subsidized Apartment', amount: 950 },
+        { id: 'pit4', date: '2026-12-06', type: 'expense', category: 'Food', title: 'Groceries — Weekly Hauls', amount: 156 },
+        { id: 'pit5', date: '2026-12-12', type: 'expense', category: 'Food', title: 'Team Lunch & Coffee', amount: 118 },
+        { id: 'pit6', date: '2026-12-19', type: 'expense', category: 'Food', title: 'Dinner with Mentors', amount: 96 },
+        { id: 'pit7', date: '2026-12-03', type: 'expense', category: 'Transit', title: 'Commuter Rail Pass', amount: 52 },
+        { id: 'pit8', date: '2026-12-15', type: 'expense', category: 'Transit', title: 'Airport Shuttle', amount: 24 },
+        { id: 'pit9', date: '2026-12-11', type: 'expense', category: 'Study', title: 'System Design Course', amount: 58 },
+        { id: 'pit10', date: '2026-12-08', type: 'expense', category: 'Lifestyle', title: 'Rock Climbing Gym', amount: 132 },
+        { id: 'pit11', date: '2026-12-18', type: 'expense', category: 'Lifestyle', title: 'Weekend Concert Ticket', amount: 86 },
+        { id: 'pit12', date: '2026-12-05', type: 'invest', category: 'ETF / Savings', title: 'S&P 500 ETF Monthly DCA', amount: 900 },
+        { id: 'pit13', date: '2026-12-20', type: 'invest', category: 'ETF / Savings', title: 'Broad-Market Index Fund', amount: 200 }
+      ],
+      loans: [],
+      caps: { Housing: 1000, Food: 420, Transit: 100, Study: 100, Lifestyle: 280, 'ETF / Savings': 1100 },
+      savingsTarget: 30,
+      netWorth: { cash: 11500, etf: 6400, other: 0, card: 240, loans: 0 },
+      currency: 'USD'
+    },
+    hustle: {
+      name: '🚀 Side-Hustle',
+      txns: [
+        { id: 'pht1', date: '2026-12-01', type: 'income', category: 'Income', title: 'Part-Time Café Shift Pay', amount: 820 },
+        { id: 'pht2', date: '2026-12-04', type: 'income', category: 'Income', title: 'Freelance — Landing Page (Client A)', amount: 750 },
+        { id: 'pht3', date: '2026-12-11', type: 'income', category: 'Income', title: 'Freelance — Brand Deck (Client B)', amount: 420 },
+        { id: 'pht4', date: '2026-12-16', type: 'income', category: 'Income', title: 'Design Template Sales', amount: 380 },
+        { id: 'pht5', date: '2026-12-22', type: 'income', category: 'Income', title: 'Logo Design Retainer', amount: 310 },
+        { id: 'pht6', date: '2026-12-02', type: 'expense', category: 'Housing', title: 'Studio Rent & Internet', amount: 560 },
+        { id: 'pht7', date: '2026-12-06', type: 'expense', category: 'Food', title: 'Groceries', amount: 86 },
+        { id: 'pht8', date: '2026-12-13', type: 'expense', category: 'Food', title: 'Client Coffee Meetings', amount: 64 },
+        { id: 'pht9', date: '2026-12-21', type: 'expense', category: 'Food', title: 'Meal Prep Delivery', amount: 92 },
+        { id: 'pht10', date: '2026-12-23', type: 'expense', category: 'Food', title: 'Late-Night Takeout During Crunch', amount: 58 },
+        { id: 'pht11', date: '2026-12-03', type: 'expense', category: 'Transit', title: 'Metro & Bus Pass', amount: 44 },
+        { id: 'pht12', date: '2026-12-15', type: 'expense', category: 'Transit', title: 'Taxi to Client Pitch', amount: 28 },
+        { id: 'pht13', date: '2026-12-24', type: 'expense', category: 'Transit', title: 'Late Cab Home', amount: 18 },
+        { id: 'pht14', date: '2026-12-09', type: 'expense', category: 'Study', title: 'Notion Template Course', amount: 35 },
+        { id: 'pht15', date: '2026-12-05', type: 'expense', category: 'Lifestyle', title: 'Adobe & Figma Subscriptions', amount: 78 },
+        { id: 'pht16', date: '2026-12-12', type: 'expense', category: 'Lifestyle', title: 'Co-working Day Passes', amount: 96 },
+        { id: 'pht17', date: '2026-12-18', type: 'expense', category: 'Lifestyle', title: 'Networking Event Ticket', amount: 64 },
+        { id: 'pht18', date: '2026-12-07', type: 'expense', category: 'Lifestyle', title: 'Freelance Software & Cloud Tools', amount: 180 },
+        { id: 'pht19', date: '2026-12-17', type: 'expense', category: 'Lifestyle', title: 'Portfolio Domain & Hosting', amount: 120 },
+        { id: 'pht20', date: '2026-12-08', type: 'expense', category: 'Lifestyle', title: 'New Laptop Installment', amount: 260 },
+        { id: 'pht21', date: '2026-12-10', type: 'invest', category: 'ETF / Savings', title: 'Index ETF — Auto Invest', amount: 250 },
+        { id: 'pht22', date: '2026-12-20', type: 'invest', category: 'ETF / Savings', title: 'Emergency Fund Transfer', amount: 100 }
+      ],
+      loans: [
+        { id: 'phl1', person: 'Client A — Retainer Float', direction: 'lent', amount: 180, date: '2026-12-09', dueDate: '2026-12-31', note: 'Hosting deposit paid up front from personal card', status: 'open' }
+      ],
+      caps: { Housing: 600, Food: 320, Transit: 100, Study: 60, Lifestyle: 820, 'ETF / Savings': 350 },
+      savingsTarget: 20,
+      netWorth: { cash: 3100, etf: 1900, other: 420, card: 380, loans: 0 },
+      currency: 'USD'
+    }
+  };
+
+  function sankeyFilterFromKey(k) {
+    if (!k) return null;
+    if (k.indexOf('node|') === 0) {
+      const id = k.slice(5);
+      if (id === 'income') return { kind: 'income', key: 'income', label: 'Income' };
+      if (id === 'needs' || id === 'wants' || id === 'savings') return { kind: 'bucket', key: id, label: BUCKETS[id].name };
+      if (id.indexOf('cat:') === 0) { const cat = id.slice(4); return { kind: 'category', key: cat, label: cat }; }
+      return null;
+    }
+    if (k.indexOf('flow|') === 0) {
+      const body = k.slice(5);
+      const parts = body.split('>');
+      const to = parts[1] || '';
+      if (to.indexOf('cat:') === 0) { const cat = to.slice(4); return { kind: 'category', key: cat, label: cat }; }
+      if (to === 'needs' || to === 'wants' || to === 'savings') return { kind: 'bucket', key: to, label: BUCKETS[to].name };
+      if (to === 'income') return { kind: 'income', key: 'income', label: 'Income' };
+      return null;
+    }
+    return null;
+  }
+
+  function renderActiveFilters() {
+    const el = document.getElementById('activeFilters');
+    if (!el) return;
+    el.innerHTML = '';
+    const pills = [];
+    if (sankeyFilter) {
+      pills.push({ t: 'Filtered by Sankey: ' + sankeyFilter.label, clear: function() { sankeyFilter = null; skPinned = null; applySkHighlight(); render(); } });
+    }
+    if (chartMonthFilter) {
+      pills.push({ t: 'Chart month: ' + chartMonthFilter.label, clear: function() { chartMonthFilter = null; render(); } });
+    }
+    if (activeFilter !== 'all') {
+      const nm = { expense: 'Expenses', income: 'Income', invest: 'Savings & ETF' }[activeFilter] || activeFilter;
+      pills.push({ t: 'Type: ' + nm, clear: function() {
+        activeFilter = 'all';
+        document.querySelectorAll('#filterChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-filter') === 'all'); });
+        render();
+      } });
+    }
+    if (!pills.length) return;
+    pills.forEach(function(p) {
+      const pill = document.createElement('span');
+      pill.className = 'af-pill';
+      pill.appendChild(document.createTextNode(p.t));
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Clear ' + p.t);
+      btn.innerHTML = '<svg class="glyph" data-glyph="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      btn.addEventListener('click', p.clear);
+      pill.appendChild(btn);
+      el.appendChild(pill);
+    });
+    if (pills.length > 1) {
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'af-clear';
+      all.textContent = 'Clear all';
+      all.addEventListener('click', function() { clearLedgerFilters(); });
+      el.appendChild(all);
+    }
+  }
+
+  // ----- What-If cap tuner -----
+  function capRangeFor(cat) {
+    const def = CATEGORIES[cat].defaultCap;
+    if (cat === 'ETF / Savings') return { min: 0, max: 1500, step: 10 };
+    const max = Math.max(300, Math.ceil((def * 3) / 50) * 50);
+    return { min: 0, max: max, step: 10 };
+  }
+
+  function scheduleRender() {
+    if (scheduleRender._raf) return;
+    scheduleRender._raf = requestAnimationFrame(function() {
+      scheduleRender._raf = 0;
+      render();
+    });
+  }
+
+  function buildCapTuner() {
+    const list = document.getElementById('capTunerList');
+    if (!list) return;
+    list.innerHTML = '';
+    Object.keys(CATEGORIES).forEach(function(cat) {
+      const rg = capRangeFor(cat);
+      const row = document.createElement('div');
+      row.className = 'tuner-row';
+      row.innerHTML =
+        '<div class="tuner-top"><span><span class="dot" style="background:' + CATEGORIES[cat].color + '"></span>' + esc(cat) + '</span><strong data-cap-val="' + esc(cat) + '"></strong></div>' +
+        '<input class="range tuner-range" type="range" data-cap-cat="' + esc(cat) + '" min="' + rg.min + '" max="' + rg.max + '" step="' + rg.step + '" aria-label="' + esc(cat) + ' monthly cap">';
+      const inp = row.querySelector('input');
+      inp.addEventListener('input', function() {
+        const val = Math.max(0, Math.round(Number(inp.value) || 0));
+        try { localStorage.setItem('bt_cap_' + cat, String(val)); } catch (_) {}
+        const valEl = list.querySelector('[data-cap-val="' + cat + '"]');
+        if (valEl) valEl.textContent = fmt(val);
+        scheduleRender();
+      });
+      list.appendChild(row);
+    });
+    const sav = document.getElementById('savTargetSlider');
+    if (sav) sav.addEventListener('input', function() {
+      const val = clampNum(Math.round(Number(sav.value) || 20), 5, 50);
+      try { localStorage.setItem(SAV_TARGET_KEY, String(val)); } catch (_) {}
+      const lbl = document.getElementById('savTargetVal');
+      if (lbl) lbl.textContent = val + '%';
+      scheduleRender();
+    });
+    const tBtn = document.getElementById('capTunerBtn');
+    if (tBtn) tBtn.addEventListener('click', function() {
+      showCapTuner = !showCapTuner;
+      tBtn.setAttribute('aria-pressed', showCapTuner ? 'true' : 'false');
+      const panel = document.getElementById('capTuner');
+      if (panel) panel.hidden = !showCapTuner;
+      if (showCapTuner) syncCapTunerUI();
+    });
+    const rBtn = document.getElementById('resetCapsBtn');
+    if (rBtn) rBtn.addEventListener('click', function() {
+      Object.keys(CATEGORIES).forEach(function(c) { try { localStorage.removeItem('bt_cap_' + c); } catch (_) {} });
+      try { localStorage.removeItem(SAV_TARGET_KEY); } catch (_) {}
+      syncCapTunerUI();
+      render();
+      showSyncToast('Caps & ' + getSavTargetPct() + '% savings target reset to defaults');
+    });
+  }
+
+  function syncCapTunerUI() {
+    const list = document.getElementById('capTunerList');
+    if (!list) return;
+    const caps = loadCaps();
+    Object.keys(CATEGORIES).forEach(function(cat) {
+      const inp = list.querySelector('input[data-cap-cat="' + cat + '"]');
+      const rg = capRangeFor(cat);
+      if (caps[cat] > rg.max) rg.max = Math.ceil(caps[cat] / 50) * 50 + 50;
+      if (inp) {
+        inp.min = String(rg.min);
+        inp.max = String(rg.max);
+        if (document.activeElement !== inp) inp.value = String(Math.min(rg.max, Math.max(rg.min, caps[cat])));
+        else if (Number(inp.value) > rg.max) inp.value = String(rg.max);
+      }
+      const valEl = list.querySelector('[data-cap-val="' + cat + '"]');
+      if (valEl) valEl.textContent = fmt(caps[cat]);
+    });
+    const sp = getSavTargetPct();
+    const sav = document.getElementById('savTargetSlider');
+    if (sav && document.activeElement !== sav) sav.value = String(sp);
+    const lbl = document.getElementById('savTargetVal');
+    if (lbl) lbl.textContent = sp + '%';
+  }
+
+  // ----- Recruiter personas (with a 1-tap backup of the user's own data) -----
+  function snapshotLiveData() {
+    const nw = netWorthTotals();
+    return {
+      custom: hasCustomData(),
+      txns: loadTxs().map(function(t) { return Object.assign({}, t); }),
+      loans: loadLoans().map(function(l) { return Object.assign({}, l); }),
+      caps: loadCaps(),
+      savingsTarget: getSavTargetPct(),
+      netWorth: { cash: nw.cash, etf: nw.etf, other: nw.other, card: nw.card, loans: nw.loans },
+      currency: currency
+    };
+  }
+
+  function hasCustomData() {
+    const txns = loadTxs();
+    const loans = loadLoans();
+    const sigT = function(t) { return [t.id, t.type, t.category, t.amount, t.date, t.title].join('~'); };
+    const sigL = function(l) { return [l.id, l.person, l.direction, l.amount, l.date, l.status].join('~'); };
+    const defT = DEFAULT_TXS.map(sigT).sort().join(',');
+    const liveT = txns.map(sigT).sort().join(',');
+    const defL = DEFAULT_LOANS.map(sigL).sort().join(',');
+    const liveL = loans.map(sigL).sort().join(',');
+    const caps = loadCaps();
+    const capsDefault = Object.keys(CATEGORIES).every(function(c) { return Number(caps[c]) === CATEGORIES[c].defaultCap; });
+    if (liveT !== defT || liveL !== defL || !capsDefault) return true;
+    if (getSavTargetPct() !== 20 || currency !== 'USD') return true;
+    const nw = netWorthTotals();
+    if (nw.etf || nw.other || nw.card || nw.loans || nw.cash !== NW_RESERVE_DEFAULT) return true;
+    return false;
+  }
+
+  function writeLiveData(txns, loans, caps, netWorth, savTarget, cur) {
+    const dead = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.indexOf('bt_tx_') === 0 || k.indexOf('bt_del_') === 0)) dead.push(k);
+    }
+    for (const k of dead) localStorage.removeItem(k);
+    const written = new Set();
+    (txns || []).forEach(function(t) {
+      const c = Object.assign({}, t);
+      localStorage.setItem('bt_tx_' + c.id, JSON.stringify(c));
+      written.add(c.id);
+    });
+    DEFAULT_TXS.forEach(function(d) { if (!written.has(d.id)) localStorage.setItem('bt_del_' + d.id, '1'); });
+
+    const deadL = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.indexOf('bt_loan_') === 0 || k.indexOf('bt_delloan_') === 0)) deadL.push(k);
+    }
+    for (const k of deadL) localStorage.removeItem(k);
+    const writtenL = new Set();
+    (loans || []).forEach(function(l) {
+      const c = Object.assign({}, l);
+      localStorage.setItem('bt_loan_' + c.id, JSON.stringify(c));
+      writtenL.add(c.id);
+    });
+    DEFAULT_LOANS.forEach(function(d) { if (!writtenL.has(d.id)) localStorage.setItem('bt_delloan_' + d.id, '1'); });
+
+    Object.keys(CATEGORIES).forEach(function(c) {
+      if (caps && caps[c] != null) localStorage.setItem('bt_cap_' + c, String(caps[c]));
+      else localStorage.removeItem('bt_cap_' + c);
+    });
+    if (savTarget != null) localStorage.setItem(SAV_TARGET_KEY, String(savTarget));
+    else localStorage.removeItem(SAV_TARGET_KEY);
+    Object.keys(NW_KEYS).forEach(function(k2) {
+      if (netWorth && netWorth[k2] != null) localStorage.setItem(NW_KEYS[k2], String(netWorth[k2]));
+      else localStorage.removeItem(NW_KEYS[k2]);
+    });
+    if (cur) {
+      currency = cur === 'KRW' ? 'KRW' : 'USD';
+      try { localStorage.setItem('bt_currency', currency); } catch (_) {}
+      const cb = document.getElementById('currencyBtn');
+      if (cb) cb.textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
+    }
+  }
+
+  function switchPersona(id) {
+    const p = PERSONAS[id];
+    if (!p) return;
+    if (activePersona === id) { showSyncToast(p.name + ' is already active'); return; }
+    if (id === 'default' && activePersona === 'custom' && !hasCustomData()) { showSyncToast('Default Demo is already active'); return; }
+    const inPersona = activePersona !== 'custom';
+    if (!inPersona) {
+      try { localStorage.setItem(PERSONA_BACKUP_KEY, JSON.stringify(snapshotLiveData())); } catch (_) {}
+    }
+    const txns = p.txns ? p.txns.map(function(t) { return Object.assign({}, t); }) : DEFAULT_TXS.map(function(t) { return Object.assign({}, t); });
+    const loans = p.loans === null ? DEFAULT_LOANS.map(function(l) { return Object.assign({}, l); }) : p.loans.map(function(l) { return Object.assign({}, l); });
+    writeLiveData(txns, loans, p.caps || null, p.netWorth || null, p.savingsTarget, p.currency || 'USD');
+    try { localStorage.setItem(PERSONA_KEY, id); } catch (_) {}
+    activePersona = id;
+    clearLedgerFilters(true);
+    loanFilter = 'all';
+    document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
+    setShock(0);
+    syncCapTunerUI();
+    render();
+    showSyncToast('Loaded ' + p.name + ' · ' + txns.length + ' transactions · ' + loans.length + ' loan' + (loans.length === 1 ? '' : 's') + (inPersona ? '' : ' · your data is backed up'));
+  }
+
+  function restorePersonaBackup() {
+    let b = null;
+    try { b = JSON.parse(localStorage.getItem(PERSONA_BACKUP_KEY) || 'null'); } catch (_) {}
+    if (!b) { showSyncToast('No backup to restore', true); return; }
+    writeLiveData(b.txns || [], b.loans || [], b.caps || null, b.netWorth || null, b.savingsTarget != null ? Number(b.savingsTarget) : 20, b.currency || 'USD');
+    try { localStorage.removeItem(PERSONA_BACKUP_KEY); localStorage.removeItem(PERSONA_KEY); } catch (_) {}
+    activePersona = 'custom';
+    clearLedgerFilters(true);
+    loanFilter = 'all';
+    document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
+    setShock(0);
+    syncCapTunerUI();
+    syncPersonaUI();
+    render();
+    showSyncToast('Restored your data — ' + (b.txns || []).length + ' transactions, ' + (b.loans || []).length + ' loan' + ((b.loans || []).length === 1 ? '' : 's'));
+  }
+
+  function syncPersonaUI() {
+    let badge, chipId;
+    if (activePersona === 'custom') {
+      const custom = hasCustomData();
+      badge = custom ? 'My Data' : 'Default Demo';
+      chipId = custom ? '' : 'default';
+    } else {
+      badge = PERSONAS[activePersona] ? PERSONAS[activePersona].name : 'Default Demo';
+      chipId = activePersona;
+    }
+    document.querySelectorAll('#personaChips .chip').forEach(function(c) {
+      c.classList.toggle('active', c.getAttribute('data-persona') === chipId);
+    });
+    const badgeEl = document.getElementById('personaBadge');
+    if (badgeEl) {
+      badgeEl.textContent = badge;
+      badgeEl.classList.toggle('live', activePersona !== 'custom');
+    }
+    const rb = document.getElementById('personaRestoreBtn');
+    if (rb) {
+      let bk = null;
+      try { bk = JSON.parse(localStorage.getItem(PERSONA_BACKUP_KEY) || 'null'); } catch (_) {}
+      rb.hidden = !bk;
+      const lbl = document.getElementById('personaRestoreLbl');
+      if (lbl) lbl.textContent = bk && bk.custom === false ? 'Restore Previous' : 'Restore My Data';
+    }
+  }
+
+  function initPersonaState() {
+    try { activePersona = localStorage.getItem(PERSONA_KEY) || 'custom'; } catch (_) { activePersona = 'custom'; }
+    if (activePersona !== 'custom' && !PERSONAS[activePersona]) activePersona = 'custom';
+    syncPersonaUI();
+  }
+
+  // ----- JSON / CSV import -----
+  function parseCsvText(text) {
+    const rows = [];
+    let row = [], cell = '', inQ = false;
+    const s = String(text || '').replace(/^\uFEFF/, '');
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (s[i + 1] === '"') { cell += '"'; i++; } else inQ = false;
+        } else cell += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && s[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.some(function(c) { return String(c).trim() !== ''; })) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    if (cell.length || row.length) {
+      row.push(cell);
+      if (row.some(function(c) { return String(c).trim() !== ''; })) rows.push(row);
+    }
+    return rows;
+  }
+
+  function csvParseDate(v) {
+    const x = String(v || '').trim();
+    if (!x) return '';
+    const m = /^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(x);
+    if (m) return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+    const m2 = /^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(x);
+    if (m2) {
+      const a = Number(m2[1]), b = Number(m2[2]);
+      const mo = a > 12 ? b : a, d = a > 12 ? a : b;
+      return m2[3] + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    }
+    const dt = new Date(x);
+    if (!isNaN(dt.getTime())) return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    return '';
+  }
+
+  function importCsvText(text) {
+    const rows = parseCsvText(text);
+    if (!rows.length) throw new Error('no-rows');
+    const head = rows[0].map(function(c) { return String(c).trim().toLowerCase().replace(/[\s_$₩()]/g, ''); });
+    const find = function(names) {
+      for (let i = 0; i < head.length; i++) if (names.indexOf(head[i]) >= 0) return i;
+      return -1;
+    };
+    let iDate = find(['date', '날짜', '거래일', '거래일시', 'transdate']);
+    let iName = find(['name', 'title', 'description', 'merchant', 'memo', '내용', '거래내용']);
+    let iCat = find(['category', 'cat', '카테고리', '분류']);
+    let iType = find(['type', 'kind', '유형', '구분']);
+    let iAmt = find(['amount', 'amountusd', 'amountkrw', '금액', 'value', 'amount원']);
+    let scale = 1;
+    if (iAmt >= 0 && /krw|원/.test(head[iAmt])) scale = 1 / KRW_RATE;
+    const hasHeader = find(['date', 'name', 'title', 'category', 'type', 'amount', 'amountusd', 'amountkrw']) >= 0;
+    let start = 1;
+    if (!hasHeader) {
+      iDate = 0; iName = 1; iCat = 2; iType = 3; iAmt = 4; start = 0;
+    } else {
+      if (iDate < 0) iDate = 0;
+      if (iAmt < 0) iAmt = head.length - 1;
+    }
+    const txns = [];
+    for (let r = start; r < rows.length; r++) {
+      const cells = rows[r];
+      if (!cells || !cells.length) continue;
+      const first = String(cells[0] || '').trim().toLowerCase();
+      if (first.indexOf('loans') === 0 || first === 'person' || first.indexOf('person,') === 0) break;
+      const rawAmt = String(cells[iAmt] == null ? '' : cells[iAmt]).trim();
+      const amtStr = rawAmt.replace(/[^0-9.\-]/g, '');
+      if (/₩|원/.test(rawAmt)) scale = 1 / KRW_RATE;
+      const amt = parseFloat(amtStr);
+      if (!isFinite(amt) || amt === 0) continue;
+      const absAmt = Math.abs(amt);
+      const typeRaw = iType >= 0 ? String(cells[iType] || '').trim().toLowerCase() : '';
+      const cat = iCat >= 0 ? String(cells[iCat] || '').trim() : '';
+      let typeNorm = '';
+      if (/income|in\b|credit|deposit|수입|입금/.test(typeRaw)) typeNorm = 'income';
+      else if (/invest|saving|etf|investment/.test(typeRaw)) typeNorm = 'invest';
+      else if (/expense|out|debit|spend|지출|출금/.test(typeRaw)) typeNorm = 'expense';
+      if (!typeNorm) {
+        if (/etf|saving/i.test(cat)) typeNorm = 'invest';
+        else if (/income|salary|stipend|pay/i.test(cat)) typeNorm = 'income';
+        else typeNorm = 'expense';
+      }
+      const date = csvParseDate(cells[iDate]) || todayYmd();
+      const name = iName >= 0 ? String(cells[iName] || '').trim() : '';
+      txns.push({
+        date: date,
+        name: name || (typeNorm === 'income' ? 'Imported income' : (typeNorm === 'invest' ? 'Imported savings' : 'Imported expense')),
+        cat: cat || (typeNorm === 'income' ? 'Income' : (typeNorm === 'invest' ? 'ETF / Savings' : 'Lifestyle')),
+        type: typeNorm,
+        amount: absAmt
+      });
+    }
+    if (!txns.length) throw new Error('no-rows');
+    const payload = { txns: txns, mode: 'merge' };
+    if (scale !== 1) payload.currency = 'KRW';
+    return applySyncPayload(payload);
+  }
+
+  function importJsonText(text) {
+    let obj;
+    try { obj = JSON.parse(String(text || '').replace(/^\uFEFF/, '')); } catch (_) { throw new Error('bad-json'); }
+    if (Array.isArray(obj)) return applySyncPayload(obj);
+    if (!obj || typeof obj !== 'object') throw new Error('bad-json');
+    const hasTxns = Array.isArray(obj.txns);
+    const hasLoans = Array.isArray(obj.loans);
+    if (!hasTxns && !hasLoans) throw new Error('no-txns');
+    const payload = { mode: String(obj.mode || 'merge').trim().toLowerCase() === 'replace' ? 'replace' : 'merge' };
+    if (hasTxns) payload.txns = obj.txns;
+    if (hasLoans) payload.loans = obj.loans;
+    const cur = String(obj.currency || '').trim().toUpperCase();
+    if (cur === 'KRW' || cur === 'USD') payload.currency = cur;
+    const res = applySyncPayload(payload);
+    if (obj.caps && typeof obj.caps === 'object') {
+      Object.keys(CATEGORIES).forEach(function(c) {
+        if (obj.caps[c] != null && isFinite(Number(obj.caps[c]))) localStorage.setItem('bt_cap_' + c, String(Math.max(0, Number(obj.caps[c]))));
+      });
+    }
+    if (obj.netWorth && typeof obj.netWorth === 'object') {
+      Object.keys(NW_KEYS).forEach(function(k) {
+        if (obj.netWorth[k] != null && isFinite(Number(obj.netWorth[k]))) localStorage.setItem(NW_KEYS[k], String(Math.max(0, Number(obj.netWorth[k]))));
+      });
+    }
+    if (obj.savingsTarget != null && isFinite(Number(obj.savingsTarget))) {
+      localStorage.setItem(SAV_TARGET_KEY, String(clampNum(Math.round(Number(obj.savingsTarget)), 5, 50)));
+    }
+    const disp = String(obj.displayCurrency || '').trim().toUpperCase();
+    if (disp === 'KRW' || disp === 'USD') {
+      currency = disp;
+      try { localStorage.setItem('bt_currency', disp); } catch (_) {}
+      const cb = document.getElementById('currencyBtn');
+      if (cb) cb.textContent = disp === 'USD' ? 'USD $' : 'KRW ₩';
+    }
+    return res;
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    const name = String(file.name || 'file');
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    const reader = new FileReader();
+    reader.onload = function() {
+      const text = String(reader.result || '');
+      try {
+        let res;
+        if (ext === 'json') res = importJsonText(text);
+        else if (ext === 'csv' || ext === 'tsv' || ext === 'txt') res = importCsvText(text);
+        else throw new Error('unsupported');
+        render();
+        const bits = [];
+        if (res.added > 0) bits.push('Imported ' + res.added + ' transaction' + (res.added === 1 ? '' : 's'));
+        if (res.loansAdded > 0) bits.push(res.loansAdded + ' loan' + (res.loansAdded === 1 ? '' : 's') + ' added');
+        if (res.skipped > 0) bits.push(res.skipped + ' duplicate' + (res.skipped === 1 ? '' : 's') + ' skipped');
+        if (res.loansSkipped > 0) bits.push(res.loansSkipped + ' loan duplicate' + (res.loansSkipped === 1 ? '' : 's') + ' skipped');
+        if (!bits.length) bits.push(res.mode === 'replace' ? 'Replaced ledger with ' + res.added + ' transactions' : 'Nothing new to import');
+        showSyncToast(bits.join(' · ') + ' — ' + name);
+      } catch (err) {
+        const m = err && err.message;
+        const msg = m === 'bad-json' ? "That JSON file couldn't be read — nothing imported"
+          : (m === 'unsupported' ? 'Unsupported file — drop a .json or .csv file'
+          : "That file has no valid transactions — nothing imported");
+        showSyncToast(msg, true);
+      }
+    };
+    reader.onerror = function() { showSyncToast("Couldn't read that file", true); };
+    reader.readAsText(file);
+  }
+
+  // ----- ⌘K Command Palette -----
+  function setShock(pct) {
+    const p = Number(pct);
+    shockPct = [0, 0.15, 0.20, 0.30].indexOf(p) >= 0 ? p : 0;
+    document.querySelectorAll('#stressChips .chip').forEach(function(c) {
+      c.classList.toggle('active', Number(c.getAttribute('data-shock')) === shockPct);
+    });
+    render();
+  }
+
+  function buildCommands() {
+    const list = [];
+    const add = function(group, label, hint, keywords, run) {
+      list.push({ group: group, label: label, hint: hint || '', keywords: keywords || '', run: run });
+    };
+    [
+      ['overview', 'Overview', 'Show every card'],
+      ['analytics', 'Analytics', 'Rings, chart, Sankey, insights'],
+      ['forecast', 'Forecast', 'Runway & compound what-if'],
+      ['stress', 'Stress Test', 'Income-shock ratios'],
+      ['ledger', 'Ledger', 'Statement, loans, transactions']
+    ].forEach(function(f) {
+      add('Switch Focus', 'Focus: ' + f[1], f[2], 'focus mode filter ' + f[0] + ' ' + f[1], function() { setFocus(f[0], true); });
+    });
+    add('Appearance', 'Theme: Light', 'Bright Apple light mode', 'theme light appearance', function() { applyTheme('light'); });
+    add('Appearance', 'Theme: Dark', 'True black dark mode', 'theme dark appearance', function() { applyTheme('dark'); });
+    add('Appearance', 'Theme: Auto', 'Follow system setting', 'theme auto system', function() { applyTheme('auto'); });
+    add('Appearance', 'Currency: USD $', 'US dollar display', 'currency usd dollar', function() { setCurrency('USD'); });
+    add('Appearance', 'Currency: KRW ₩', 'Korean won at ₩1,430/USD', 'currency krw won', function() { setCurrency('KRW'); });
+    add('Actions', 'New Transaction', 'Open the add-entry sheet', 'add transaction expense income invest new sheet', function() { openTxSheet(); });
+    add('Actions', 'Add Loan / Qarz', 'Open the loans sheet', 'loan qarz borrow lend add sheet', function() { openLoanSheet(); });
+    add('Actions', 'Privacy / Architecture', 'On-device promise & four-layer figure', 'privacy architecture on-device lock local', function() { setIsland(false); setPrivacy(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    add('Actions', 'What-If Budget Caps', 'Open the live cap sliders', 'what-if caps tuner sliders budget caps', function() {
+      showCapTuner = true;
+      const b = document.getElementById('capTunerBtn');
+      if (b) b.setAttribute('aria-pressed', 'true');
+      const t = document.getElementById('capTuner');
+      if (t) t.hidden = false;
+      syncCapTunerUI();
+      const el = document.querySelector('.bento-caps');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    add('Actions', 'Import File (JSON / CSV)', 'Merge a backup, #sync payload or CSV', 'import upload json csv file drop', function() { const inp = document.getElementById('importFileInput'); if (inp) { inp.value = ''; inp.click(); } });
+    add('Actions', 'Toggle Design Lab', 'Show or hide the hairline figures', 'design lab hairline figures toggle show hide', function() { dlSetVisible(!dlVisible); const lab = document.getElementById('designLab'); if (lab) lab.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    add('Actions', 'Jump to Design Lab', 'Scroll to the four interactive figures', 'design lab hairline jump scroll', function() { dlSetVisible(true); const lab = document.getElementById('designLab'); if (lab) lab.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    [
+      [0, 'Base Case 0%', 'No income shock'],
+      [0.15, '-15% Income Shock', 'Mild income drop'],
+      [0.20, '-20% Income Shock', 'Moderate income drop'],
+      [0.30, '-30% Income Shock', 'Severe income drop']
+    ].forEach(function(s) {
+      add('Stress Test', 'Stress: ' + s[1], s[2], 'stress test shock income ' + s[1], function() { setShock(s[0]); const el = document.querySelector('section[aria-label="Financial Ratios and Stress Test"]'); if (el) { if (el.classList.contains('focus-hidden')) setFocus('stress', false); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+    });
+    ['default', 'student', 'intern', 'hustle'].forEach(function(pid) {
+      const nm = pid === 'default' ? 'Default Demo' : PERSONAS[pid].name;
+      add('Recruiter Personas', 'Persona: ' + nm, pid === 'default' ? 'Reset Demo — reload the default sample' : 'Load demo dataset (backs up your data first)', 'persona recruiter demo scenario ' + pid + ' ' + nm, function() { switchPersona(pid); });
+    });
+    add('Recruiter Personas', 'Restore My Data', 'Bring back your ledger from the persona backup', 'restore backup my data undo persona', function() { restorePersonaBackup(); });
+    add('Export', 'Export CSV', 'Ledger + loans .csv download', 'export csv download file', function() { exportCSV(); });
+    add('Export', 'Backup JSON', 'Full backup with loans, caps, net worth', 'export backup json download file', function() { exportBackupJSON(); });
+    add('Export', 'Executive Statement (PDF)', 'Print / Save PDF report', 'export pdf statement print report', function() { printStatement(); });
+    return list;
+  }
+
+  function renderCmdk() {
+    const input = document.getElementById('cmdkInput');
+    const listEl = document.getElementById('cmdkList');
+    if (!listEl) return;
+    const rawQ = input ? input.value.trim() : '';
+    const tokens = rawQ ? rawQ.toLowerCase().split(/\s+/) : [];
+    const all = buildCommands();
+    cmdkItems = all.filter(function(it) {
+      if (!tokens.length) return true;
+      const hay = (it.group + ' ' + it.label + ' ' + it.hint + ' ' + it.keywords).toLowerCase();
+      return tokens.every(function(t) { return hay.indexOf(t) >= 0; });
+    });
+    if (cmdkSel >= cmdkItems.length) cmdkSel = Math.max(0, cmdkItems.length - 1);
+    listEl.innerHTML = '';
+    if (!cmdkItems.length) {
+      listEl.innerHTML = '<div class="cmdk-empty">No commands match “' + esc(rawQ) + '”</div>';
+      return;
+    }
+    let lastGroup = '';
+    cmdkItems.forEach(function(it, idx) {
+      if (it.group !== lastGroup) {
+        lastGroup = it.group;
+        const gl = document.createElement('div');
+        gl.className = 'cmdk-group-label';
+        gl.textContent = it.group;
+        listEl.appendChild(gl);
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cmdk-item' + (idx === cmdkSel ? ' active' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', idx === cmdkSel ? 'true' : 'false');
+      btn.dataset.idx = String(idx);
+      btn.innerHTML = '<span class="cmdk-item-main"><span class="cmdk-item-label"></span>' + (it.hint ? '<span class="cmdk-item-hint"></span>' : '') + '</span><kbd class="cmdk-item-key">↵</kbd>';
+      btn.querySelector('.cmdk-item-label').textContent = it.label;
+      const h = btn.querySelector('.cmdk-item-hint');
+      if (h) h.textContent = it.hint;
+      btn.addEventListener('click', function() { runCmdk(idx); });
+      btn.addEventListener('mousemove', function() { if (cmdkSel !== idx) { cmdkSel = idx; updateCmdkSel(); } });
+      listEl.appendChild(btn);
+    });
+    updateCmdkSel();
+  }
+
+  function updateCmdkSel() {
+    const listEl = document.getElementById('cmdkList');
+    if (!listEl) return;
+    listEl.querySelectorAll('.cmdk-item').forEach(function(b) {
+      const on = Number(b.dataset.idx) === cmdkSel;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function runCmdk(idx) {
+    const it = cmdkItems[idx];
+    if (!it) return;
+    closeCmdk();
+    try { it.run(); } catch (_) {}
+  }
+
+  function cmdkIsOpen() {
+    const bk = document.getElementById('cmdk');
+    return !!(bk && bk.classList.contains('open'));
+  }
+
+  function openCmdk() {
+    const bk = document.getElementById('cmdk');
+    if (!bk) return;
+    setIsland(false);
+    setPrivacy(false);
+    bk.classList.add('open');
+    bk.setAttribute('aria-hidden', 'false');
+    const input = document.getElementById('cmdkInput');
+    if (input) input.value = '';
+    cmdkSel = 0;
+    renderCmdk();
+    setTimeout(function() { try { if (input) input.focus(); } catch (_) {} }, 30);
+  }
+
+  function closeCmdk() {
+    const bk = document.getElementById('cmdk');
+    if (!bk) return;
+    bk.classList.remove('open');
+    bk.setAttribute('aria-hidden', 'true');
+  }
+
+  function initUpgrades() {
+    buildCapTuner();
+    initPersonaState();
+    const cmdBtn = document.getElementById('cmdBtn');
+    if (cmdBtn) cmdBtn.addEventListener('click', function(e) { e.stopPropagation(); openCmdk(); });
+    const cmdInput = document.getElementById('cmdkInput');
+    if (cmdInput) cmdInput.addEventListener('input', function() { cmdkSel = 0; renderCmdk(); });
+    const cmdkBk = document.getElementById('cmdk');
+    if (cmdkBk) cmdkBk.addEventListener('click', function(e) { if (e.target === cmdkBk) closeCmdk(); });
+    document.addEventListener('keydown', function(e) {
+      const key = String(e.key || '').toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && key === 'k') {
+        e.preventDefault();
+        if (cmdkIsOpen()) closeCmdk(); else openCmdk();
+        return;
+      }
+      if (!cmdkIsOpen()) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeCmdk(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (cmdkItems.length) { cmdkSel = (cmdkSel + 1) % cmdkItems.length; updateCmdkSel(); } return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); if (cmdkItems.length) { cmdkSel = (cmdkSel - 1 + cmdkItems.length) % cmdkItems.length; updateCmdkSel(); } return; }
+      if (e.key === 'Enter') { e.preventDefault(); if (cmdkItems.length) runCmdk(cmdkSel); return; }
+    });
+    const chart = document.getElementById('cashChart');
+    if (chart) {
+      const pick = function(target) { const g = target && target.closest ? target.closest('.chart-bar-group') : null; return g ? g.getAttribute('data-month') : null; };
+      const toggleMonth = function(key) {
+        if (!key) return;
+        const parts = key.split('-');
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+        const label = isNaN(d.getTime()) ? key : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        if (chartMonthFilter && chartMonthFilter.key === key) { chartMonthFilter = null; render(); return; }
+        chartMonthFilter = { key: key, label: label };
+        render();
+        const hasTx = loadTxs().some(function(t) { return String(t.date || '').slice(0, 7) === key; });
+        if (hasTx) {
+          const ledgerSec = document.querySelector('section[aria-label="Transaction Ledger"]');
+          if (ledgerSec) {
+            if (ledgerSec.classList.contains('focus-hidden')) setFocus('overview', false);
+            try { ledgerSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+          }
+        }
+      };
+      chart.addEventListener('click', function(e) { toggleMonth(pick(e.target)); });
+      chart.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMonth(pick(e.target)); }
+      });
+    }
+    const pChips = document.getElementById('personaChips');
+    if (pChips) pChips.addEventListener('click', function(e) {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      switchPersona(btn.getAttribute('data-persona'));
+    });
+    const pRestore = document.getElementById('personaRestoreBtn');
+    if (pRestore) pRestore.addEventListener('click', restorePersonaBackup);
+    const impBtn = document.getElementById('importFileBtn');
+    const impInput = document.getElementById('importFileInput');
+    if (impBtn && impInput) {
+      impBtn.addEventListener('click', function() { impInput.value = ''; impInput.click(); });
+      impInput.addEventListener('change', function(e) { const f = e.target.files && e.target.files[0]; if (f) handleImportFile(f); });
+    }
+    const ov = document.getElementById('dropOverlay');
+    if (ov) {
+      let depth = 0;
+      const hasFiles = function(e) {
+        if (!e.dataTransfer || !e.dataTransfer.types) return false;
+        for (let i = 0; i < e.dataTransfer.types.length; i++) if (e.dataTransfer.types[i] === 'Files') return true;
+        return false;
+      };
+      window.addEventListener('dragenter', function(e) { if (!hasFiles(e)) return; e.preventDefault(); depth++; ov.classList.add('show'); ov.setAttribute('aria-hidden', 'false'); });
+      window.addEventListener('dragover', function(e) { if (!hasFiles(e)) return; e.preventDefault(); try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {} });
+      window.addEventListener('dragleave', function(e) { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) { ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); } });
+      window.addEventListener('drop', function(e) {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (!files || !files.length) return;
+        e.preventDefault();
+        depth = 0;
+        ov.classList.remove('show');
+        ov.setAttribute('aria-hidden', 'true');
+        handleImportFile(files[0]);
+      });
+    }
+  }
+
   document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
   initDesignLab();
   ensureInsightPhosphor();
+  initUpgrades();
   render();
   applySyncFromHash();
   window.addEventListener('hashchange', applySyncFromHash);
