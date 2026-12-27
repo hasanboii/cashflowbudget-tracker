@@ -2265,7 +2265,7 @@
       label: 'Exploded — a window taken apart into four layers',
       caption: function(text) {
         if (!text) return 'Four-layer stack closed — move across & down';
-        if (text.indexOf('gap') === 0) return 'Stack opening (' + text + ') · move down to pick a layer';
+        if (text.indexOf('gap') === 0) return text.replace(/^gap\s*/, 'Gap ') + ' · move down to pick a layer';
         for (let i = 0; i < DL_LAYERS.length; i++) {
           if (text.indexOf(DL_LAYERS[i][0]) >= 0) {
             const z = text.match(/z\s+([\d.]+)/);
