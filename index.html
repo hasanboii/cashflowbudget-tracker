@@ -2248,11 +2248,7 @@
       label: 'Riffle — a tray of eight cards. Hover or use the arrow keys',
       caption: function(text) {
         if (!text || text === 'rest') return 'Card tray at rest — hover or use ← →';
-        const p = text.split(' · ');
-        if (p.length === 2) {
-          if (p[0] === 'feature') return 'Feature card ' + p[1] + ' · pulled from the tray';
-          return 'Card ' + String(p[1]).padStart(2, '0') + ' of 08 · main tray';
-        }
+        if (/^\d+$/.test(text)) return 'Card ' + text + ' of 08 · hover or use ← →';
         return text;
       }
     },
