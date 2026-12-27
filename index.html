@@ -920,13 +920,13 @@
   .tx-row:hover { background: var(--fill-2); }
   .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
   .tx-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tx-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .tx-title-row .tx-title { min-width: 0; }
   .owner-badge { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.35; white-space: nowrap; color: var(--indigo-text); background: var(--indigo-bg); }
   .owner-badge::before { content: ""; width: 5px; height: 5px; border-radius: 999px; background: var(--indigo); }
   .tx-ic-hus { color: var(--indigo-text); }
   .amt-hus { color: var(--indigo-text); }
-  .tx-meta { font-size: 12px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; color: var(--quiet); }
+  .tx-meta-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta .owner-badge { flex-shrink: 0; }
   .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .tx-amt { font-size: 14px; font-weight: 700; text-align: right; }
   .amt-pos { color: var(--green); }
@@ -2267,6 +2267,8 @@
     .hs-side { gap: 3px; }
     .hs-pct { font-size: 10px; }
     html[data-cur="UZS"] .owner-badge { font-size: 10px; }
+    .owner-badge { font-size: 9.5px; padding: 1px 5px 1px 4px; gap: 3px; }
+    .tx-row.tx-hus .tx-meta-cat { display: none; }
   }
 
   /* ===== Budget Caps: tap-to-type What-If values ===== */
@@ -4607,8 +4609,8 @@
       '<div class="tx-left">' +
         '<span class="tx-ic' + (isHus ? ' tx-ic-hus' : '') + '">' + catIconSvg(iconName) + '</span>' +
         '<div style="min-width:0">' +
-          '<div class="tx-title-row"><div class="tx-title"></div>' + (isHus ? '<span class="owner-badge" title="Husanjon income">Husanjon</span>' : '') + '</div>' +
-          '<div class="tx-meta">' + esc(t.date) + ' · ' + esc(t.category) + (t.recurring ? ' · <span class="recurring-tag" title="Recurring monthly bill">↻ monthly</span>' : '') + '</div>' +
+          '<div class="tx-title"></div>' +
+          '<div class="tx-meta"><span class="tx-meta-txt">' + esc(t.date) + '<span class="tx-meta-cat"> · ' + esc(t.category) + '</span>' + (t.recurring ? ' · <span class="recurring-tag" title="Recurring monthly bill">↻ monthly</span>' : '') + '</span>' + (isHus ? '<span class="owner-badge" title="Husanjon income">Husanjon</span>' : '') + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="tx-right">' +
