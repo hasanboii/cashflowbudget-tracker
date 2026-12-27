@@ -1491,6 +1491,19 @@
     .demo-pill.is-live .demo-lbl { display: inline; }
     .demo-dot { width: 9px; height: 9px; }
   }
+  @media (max-width: 400px) {
+    .topbar { gap: 6px; }
+    .brand { gap: 6px; }
+    .brand-icon { width: 28px; height: 28px; border-radius: 9px; }
+    .brand-icon svg { width: 17px; height: 17px; }
+    .brand h1 { font-size: 17px; }
+    .topbar-actions { gap: 5px; }
+    .demo-pill { padding: 0 8px; gap: 4px; }
+  }
+  @media (max-width: 360px) {
+    .demo-pill { width: 44px; padding: 0; justify-content: center; }
+    .demo-pill .demo-lbl, .demo-pill .demo-name, .demo-pill .demo-caret { display: none !important; }
+  }
 
   .maker-badge {
     display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px;
