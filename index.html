@@ -1112,6 +1112,109 @@
   .ins-phos-box { flex: 0 0 auto; width: 122px; max-width: 38%; margin: -8px -6px -14px 0; padding: 4px; border-radius: 18px; background: radial-gradient(70% 70% at 55% 45%, rgba(175, 82, 222, 0.16), rgba(50, 173, 230, 0.07) 56%, transparent 78%); }
   .ins-phos-fig { width: 100%; }
   @media (max-width: 380px) { .ins-phos-box { width: 108px; } }
+
+  /* ===== Design Lab showcase card — all four hairline figures in one place ===== */
+  .dl-card { display: grid; gap: 14px; }
+  .card-head.dl-head { align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 0; }
+  .dl-head-text { display: grid; gap: 4px; min-width: 0; }
+  .dl-sub { margin: 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .dl-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dl-toggle {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 180ms ease, color 180ms ease;
+  }
+  .dl-toggle:active { transform: scale(0.97); }
+  .dl-toggle[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .dl-play-dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; opacity: 0.4; transition: opacity 180ms ease; }
+  .dl-toggle[aria-pressed="true"] .dl-play-dot { opacity: 1; }
+  @media (max-width: 480px) { .dl-toggle { min-height: 44px; } }
+
+  .dl-body { display: grid; gap: 12px; min-width: 0; }
+  .dl-body[hidden] { display: none !important; }
+  .dl-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 14px;
+    border-radius: var(--r-inner);
+    background: var(--fill-2);
+    min-width: 0;
+  }
+  .dl-controls-label { flex: none; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .dl-range {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .dl-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--blue) 0 var(--dl-fill, 60%), var(--fill) var(--dl-fill, 60%) 100%);
+  }
+  .dl-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  }
+  .dl-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--fill); }
+  .dl-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--blue); }
+  .dl-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+  .dl-range:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 999px; }
+  .dl-pill {
+    flex: none;
+    min-width: 52px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: inset 0 0 0 1px var(--split);
+  }
+
+  .dl-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 640px) {
+    .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  }
+  .dl-tile {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 3px;
+    padding: 16px 14px 14px;
+    border-radius: var(--r-inner);
+    background: var(--fill-2);
+    text-align: center;
+    min-width: 0;
+  }
+  .dl-fig { width: 100%; }
+  .dl-fig-el { width: 190px; max-width: 100%; }
+  .dl-tile-title { margin: 6px 0 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .dl-tile-hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--quiet); }
+  .dl-cap { min-height: 32px; max-width: 280px; display: flex; align-items: center; justify-content: center; margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -1610,6 +1713,61 @@
 
       <div class="tx-list" id="txList"></div>
     </section>
+
+    <!-- Design Lab · all four interactive hairline figures in one showcase card -->
+    <section class="card span-2 dl-card" id="designLab" aria-label="Design Lab — Interactive Hairline Figures">
+      <div class="card-head dl-head">
+        <div class="dl-head-text">
+          <h2 class="card-title">Design Lab · Interactive Hairline Figures</h2>
+          <p class="dl-sub">4 zero-dependency SVG figures · Move pointer or use arrow keys</p>
+        </div>
+        <div class="dl-head-actions">
+          <button class="dl-toggle" id="dlAutoBtn" type="button" aria-pressed="true"><span class="dl-play-dot" aria-hidden="true"></span>Auto-Play</button>
+          <button class="dl-toggle" id="dlShowBtn" type="button" aria-expanded="true" aria-controls="dlBody">Hide</button>
+        </div>
+      </div>
+      <div class="dl-body" id="dlBody">
+        <div class="dl-controls">
+          <label class="dl-controls-label" for="dlIntensity">Intensity</label>
+          <input class="dl-range" id="dlIntensity" type="range" min="0" max="1" step="0.05" value="0.60">
+          <span class="dl-pill" id="dlIntensityPill">0.60</span>
+        </div>
+        <div class="dl-grid">
+          <article class="dl-tile" aria-label="Riffle figure">
+            <div class="dl-fig hl-box" id="dlRiffleBox">
+              <div class="hl-fig dl-fig-el" id="dlRiffle"></div>
+            </div>
+            <h3 class="dl-tile-title">Riffle</h3>
+            <p class="dl-tile-hint">Card tray · hover or ← →</p>
+            <p class="hl-caption dl-cap" id="dlRiffleCap">Card tray at rest — hover or use ← →</p>
+          </article>
+          <article class="dl-tile" aria-label="Terrain figure">
+            <div class="dl-fig hl-box" id="dlTerrainBox">
+              <div class="hl-fig dl-fig-el" id="dlTerrain"></div>
+            </div>
+            <h3 class="dl-tile-title">Terrain</h3>
+            <p class="dl-tile-hint">81 pillars · hover to raise dune</p>
+            <p class="hl-caption dl-cap" id="dlTerrainCap">81 pillars at rest — hover to raise the dune</p>
+          </article>
+          <article class="dl-tile" aria-label="Exploded figure">
+            <div class="dl-fig hl-box" id="dlExplodedBox">
+              <div class="hl-fig dl-fig-el" id="dlExploded"></div>
+            </div>
+            <h3 class="dl-tile-title">Exploded</h3>
+            <p class="dl-tile-hint">4-layer stack · move across &amp; down</p>
+            <p class="hl-caption dl-cap" id="dlExplodedCap">Four-layer stack closed — move across &amp; down</p>
+          </article>
+          <article class="dl-tile" aria-label="Phosphor figure">
+            <div class="dl-fig hl-box" id="dlPhosphorBox">
+              <div class="hl-fig dl-fig-el" id="dlPhosphor"></div>
+            </div>
+            <h3 class="dl-tile-title">Phosphor</h3>
+            <p class="dl-tile-hint">7×7 matrix · paint glowing trails</p>
+            <p class="hl-caption dl-cap" id="dlPhosphorCap">Looping · hover to paint glowing trails</p>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer-links">
@@ -2075,6 +2233,161 @@
       theme: hairlineTheme(),
       label: 'AI signal matrix'
     });
+  }
+
+  // --- Design Lab: all four hairline figures together in one showcase card ---
+  const DL_LAYERS = [
+    ['surface', '01 · Surface — window frame'],
+    ['sidebar', '02 · Sidebar — navigation'],
+    ['card', '03 · Card — content module'],
+    ['popover', '04 · Popover — floating layer']
+  ];
+  const DL_FIGURES = [
+    {
+      key: 'dlRiffle', kind: 'riffle', el: 'dlRiffle', cap: 'dlRiffleCap', rest: 'rest',
+      label: 'Riffle — a tray of eight cards. Hover or use the arrow keys',
+      caption: function(text) {
+        if (!text || text === 'rest') return 'Card tray at rest — hover or use ← →';
+        const p = text.split(' · ');
+        if (p.length === 2) {
+          if (p[0] === 'feature') return 'Feature card ' + p[1] + ' · pulled from the tray';
+          return 'Card ' + String(p[1]).padStart(2, '0') + ' of 08 · main tray';
+        }
+        return text;
+      }
+    },
+    {
+      key: 'dlTerrain', kind: 'terrain', el: 'dlTerrain', cap: 'dlTerrainCap', rest: 'rest',
+      label: 'Terrain — eighty-one pillars. Hover to raise the dune',
+      caption: function(text) {
+        if (!text || text === 'rest') return '81 pillars at rest — hover to raise the dune';
+        return text.replace(/^cell\s*/, 'Pillar ') + ' raised · 81 pillars';
+      }
+    },
+    {
+      key: 'dlExploded', kind: 'exploded', el: 'dlExploded', cap: 'dlExplodedCap', rest: '',
+      label: 'Exploded — a window taken apart into four layers',
+      caption: function(text) {
+        if (!text) return 'Four-layer stack closed — move across & down';
+        if (text.indexOf('gap') === 0) return 'Stack opening (' + text + ') · move down to pick a layer';
+        for (let i = 0; i < DL_LAYERS.length; i++) {
+          if (text.indexOf(DL_LAYERS[i][0]) >= 0) {
+            const z = text.match(/z\s+([\d.]+)/);
+            return DL_LAYERS[i][1] + (z ? ' · z ' + z[1] : '');
+          }
+        }
+        return text;
+      }
+    },
+    {
+      key: 'dlPhosphor', kind: 'phosphor', el: 'dlPhosphor', cap: 'dlPhosphorCap', rest: 'loop',
+      label: 'Phosphor — a seven by seven dot matrix. Hover to paint glowing trails',
+      caption: function(text, playing) {
+        if (!text || text === 'loop' || text === 'rest') return (playing ? 'Looping' : 'Paused') + ' · hover to paint glowing trails';
+        if (text.indexOf('loop') === 0) return 'Loop ' + text.replace(/^loop\s*·\s*/, '') + ' · hover to paint';
+        if (text === 'paint') return 'Painting phosphor trails · 7×7 matrix';
+        if (text === 'afterglow') return 'Afterglow fading · 7×7 matrix';
+        return text;
+      }
+    }
+  ];
+  let dlIntensity = 0.6;
+  let dlPlaying = true;
+  let dlVisible = true;
+  let dlMounted = false;
+
+  function dlWriteCaption(f, text) {
+    const cap = document.getElementById(f.cap);
+    if (cap) cap.textContent = f.caption(text || '', dlPlaying);
+  }
+
+  function dlReadOptions() {
+    return { intensity: dlIntensity, play: dlPlaying, theme: hairlineTheme() };
+  }
+
+  function dlMountAll() {
+    if (dlMounted) return;
+    dlMounted = true;
+    DL_FIGURES.forEach(function(f) {
+      const el = document.getElementById(f.el);
+      if (!el) return;
+      dlWriteCaption(f, f.rest);
+      mountHairline(f.key, f.kind, el, Object.assign({
+        label: f.label,
+        onRead: function(text) { dlWriteCaption(f, text); }
+      }, dlReadOptions()));
+    });
+    loadHairline().then(function(lib) {
+      if (lib) return;
+      const sec = document.getElementById('designLab');
+      if (sec) sec.classList.add('hl-unavailable');
+    });
+  }
+
+  function dlUnmountAll() {
+    dlMounted = false;
+    DL_FIGURES.forEach(function(f) { destroyHairline(f.key); });
+  }
+
+  function dlSetIntensity(v) {
+    const n = Number(v);
+    dlIntensity = isFinite(n) ? Math.round(clampNum(n, 0, 1) * 100) / 100 : 0.6;
+    const txt = dlIntensity.toFixed(2);
+    const pill = document.getElementById('dlIntensityPill');
+    if (pill) pill.textContent = txt;
+    const range = document.getElementById('dlIntensity');
+    if (range) {
+      range.style.setProperty('--dl-fill', Math.round(dlIntensity * 100) + '%');
+      if (document.activeElement !== range && range.value !== txt) range.value = txt;
+    }
+    if (dlMounted) {
+      DL_FIGURES.forEach(function(f) { updateHairline(f.key, { intensity: dlIntensity }); });
+    }
+  }
+
+  function dlSetPlaying(on) {
+    dlPlaying = !!on;
+    const btn = document.getElementById('dlAutoBtn');
+    if (btn) btn.setAttribute('aria-pressed', dlPlaying ? 'true' : 'false');
+    if (dlMounted) {
+      DL_FIGURES.forEach(function(f) {
+        updateHairline(f.key, { play: dlPlaying });
+        dlWriteCaption(f, f.rest);
+      });
+    }
+    try { sessionStorage.setItem('bt_dl_play', dlPlaying ? '1' : '0'); } catch (_) {}
+  }
+
+  function dlSetVisible(show) {
+    dlVisible = !!show;
+    const body = document.getElementById('dlBody');
+    if (body) body.hidden = !dlVisible;
+    const btn = document.getElementById('dlShowBtn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', dlVisible ? 'true' : 'false');
+      btn.textContent = dlVisible ? 'Hide' : 'Show';
+    }
+    if (dlVisible) dlMountAll();
+    else dlUnmountAll();
+    try { sessionStorage.setItem('bt_dl_hidden', dlVisible ? '0' : '1'); } catch (_) {}
+  }
+
+  function initDesignLab() {
+    if (!document.getElementById('designLab')) return;
+    let hidden = false, play = true;
+    try {
+      hidden = sessionStorage.getItem('bt_dl_hidden') === '1';
+      play = sessionStorage.getItem('bt_dl_play') !== '0';
+    } catch (_) {}
+    const range = document.getElementById('dlIntensity');
+    const autoBtn = document.getElementById('dlAutoBtn');
+    const showBtn = document.getElementById('dlShowBtn');
+    if (range) range.addEventListener('input', function() { dlSetIntensity(range.value); });
+    if (autoBtn) autoBtn.addEventListener('click', function() { dlSetPlaying(!dlPlaying); });
+    if (showBtn) showBtn.addEventListener('click', function() { dlSetVisible(!dlVisible); });
+    dlSetIntensity(range ? range.value : 0.6);
+    dlSetPlaying(play);
+    dlSetVisible(!hidden);
   }
 
   function loadTxs() {
@@ -4128,6 +4441,7 @@
   }
 
   document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
+  initDesignLab();
   ensureInsightPhosphor();
   render();
   applySyncFromHash();

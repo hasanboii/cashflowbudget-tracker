@@ -47,7 +47,17 @@ Four pointer-reactive SVG wireframe figures from [`@lucasmarkes/hairline`](https
 
 All four follow CashFlow's Light / Dark / Auto theme (`data-theme` on `<html>`, falling back to `prefers-color-scheme`), updating live when the theme toggle changes.
 
+### Design Lab showcase card
+
+At the bottom of the dashboard (kept visible in every Focus mode) a collapsible **Design Lab · Interactive Hairline Figures** bento card gathers all four figures in a **2×2 grid** (1 column on mobile) so recruiters and visitors can play with them in one place. Each 190px tile shows the figure, its title, a short hint and a live `onRead` caption line (card lane, raised pillar, exploded layer, phosphor loop / paint state).
+
+- **Intensity slider** — `0.00` to `1.00`, step `0.05`, default `0.60`, with a live numeric pill; moving it calls `.update({ intensity })` on all four Design Lab figures at once.
+- **Auto-Play toggle** — flips `play: true / false` on all four (pauses the tour loops, resumes them on tap).
+- **Show / Hide toggle** — collapses the card to its header; hiding destroys the four figures so no loops keep running, showing re-mounts them with the current intensity, Auto-Play and theme.
+- Respects `hairlineTheme()` (Light / Dark / Auto) and updates all four figures whenever the page theme changes. If `esm.sh` is blocked, the card hides through the same `hl-unavailable` fallback. The hidden state and Auto-Play choice are kept in `sessionStorage` (`bt_dl_hidden`, `bt_dl_play`).
+
 ## 1-Tap Sync Import (`#sync=`)
+
 
 CashFlow can import transactions from a link whose URL fragment is a URL-safe base64 JSON payload. Nothing is uploaded: the `#sync=...` fragment never leaves the browser (URL fragments are never sent to servers).
 
