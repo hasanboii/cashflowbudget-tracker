@@ -2196,6 +2196,80 @@
     html[data-cur="UZS"] .alloc-vals { font-size: 11.5px; }
     html[data-cur="UZS"] .cat-right { font-size: 11.5px; }
   }
+
+  /* ===== Budget Caps: tap-to-type What-If values ===== */
+  .tuner-val-btn {
+    -webkit-appearance: none; appearance: none;
+    background: transparent; border: 0; padding: 2px 6px; margin: -2px -6px -2px 0;
+    border-radius: 999px; color: var(--text); font: inherit; font-weight: 700;
+    font-variant-numeric: tabular-nums; min-width: 5.5ch; text-align: right;
+    cursor: text; transition: background 140ms ease;
+  }
+  .tuner-val-btn:hover { background: var(--fill); }
+  .tuner-val-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32); }
+  .tuner-edit-wrap {
+    display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+    padding: 2px 8px; border-radius: 999px; background: var(--card);
+    border: 1.5px solid var(--blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.20);
+    font-size: 12.5px; font-weight: 700; color: var(--quiet);
+  }
+  .tuner-edit-wrap .tuner-cur { color: var(--quiet); font-weight: 700; white-space: nowrap; }
+  .tuner-val-input {
+    -webkit-appearance: none; appearance: none; border: 0; outline: none; background: transparent;
+    color: var(--text); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums;
+    text-align: right; padding: 1px 0; min-width: 4ch; max-width: 46vw; height: 24px;
+  }
+
+  /* ===== Budget Caps: Category Detail Sheet ===== */
+  .cap-sheet { gap: 14px; }
+  .cap-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .cap-id-ic { display: inline-flex; align-items: center; justify-content: center; color: var(--text); flex-shrink: 0; }
+  .cap-id-ic .cat-ic { width: 24px; height: 24px; vertical-align: 0; color: var(--text); }
+  .cap-id-text { min-width: 0; }
+  .cap-id-text h3 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+  .cap-sheet-sub { margin: 2px 0 0; font-size: 12px; color: var(--quiet); font-weight: 500; }
+  .cap-summary { display: grid; gap: 8px; }
+  .cap-figures { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .cap-fig-spent { font-size: clamp(22px, 6.4vw, 28px); color: var(--text); }
+  .cap-fig-rest { font-size: clamp(15px, 4.4vw, 19px); color: var(--quiet); font-weight: 700; white-space: nowrap; }
+  .cap-fig-sep { color: var(--faint); margin-right: 4px; font-weight: 600; }
+  html[data-cur="UZS"] .cap-fig-spent { font-size: clamp(18px, 5.4vw, 24px); }
+  html[data-cur="UZS"] .cap-fig-rest { font-size: clamp(13px, 3.8vw, 17px); }
+  .cap-progress { height: 10px; border-radius: 999px; }
+  .cap-progress .bar-fill { transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease; }
+  .cap-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .cap-pct { font-size: 12.5px; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .cap-status-tag { font-size: 12px; font-weight: 700; padding: 4px 10px; }
+  .tag-neutral { color: var(--quiet); background: var(--fill); }
+
+  .cap-editor-card { border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline); padding: 12px; display: grid; gap: 10px; }
+  .cap-editor { display: grid; gap: 10px; margin: 0; }
+  .cap-editor .field { min-height: 46px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--card); border: 1px solid var(--hairline); }
+  .cap-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cap-chip { min-height: 36px; padding: 0 12px; font-size: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--hairline); color: var(--text); }
+  .cap-chip:hover { background: var(--fill); }
+  .cap-save { width: 100%; min-height: 46px; font-weight: 700; }
+  .cap-tx-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+  .cap-tx-head h4 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .cap-tx-count { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .cap-tx-list { display: grid; gap: 6px; max-height: min(34dvh, 320px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 1px 2px 2px 1px; }
+  .cap-tx-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 10px 10px; border-radius: 16px; background: var(--fill-2); border: 1px solid var(--hairline); }
+  .cap-tx-date { display: grid; justify-items: center; line-height: 1.1; padding-top: 1px; }
+  .cap-tx-mon { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
+  .cap-tx-day { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .cap-tx-main { min-width: 0; display: grid; gap: 2px; }
+  .cap-tx-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .cap-tx-note { font-size: 12px; color: var(--quiet); line-height: 1.35; overflow-wrap: anywhere; }
+  .cap-tx-amt { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; padding-top: 1px; }
+  .cap-empty { display: grid; justify-items: center; gap: 8px; padding: 24px 14px; border-radius: 16px; background: var(--fill-2); box-shadow: var(--inset-well); color: var(--quiet); font-size: 13px; font-weight: 500; text-align: center; }
+  .cap-empty .cat-ic { width: 22px; height: 22px; color: var(--faint); vertical-align: 0; }
+  html[data-cur="UZS"] .cap-tx-amt { font-size: 12px; }
+  @media (max-width: 400px) {
+    .cap-sheet { padding: 18px 16px 20px; }
+    .cap-tx-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 9px 8px; }
+    .cap-id-ic .cat-ic { width: 21px; height: 21px; }
+    .cap-id-text h3 { font-size: 19px; }
+  }
 </style>
 </head>
 <body>
@@ -2547,7 +2621,7 @@
           </div>
         </div>
         <div class="cap-tuner" id="capTuner" aria-hidden="true">
-          <div class="cap-tuner-head"><span>Live What-If · drag to morph every chart</span></div>
+          <div class="cap-tuner-head"><span>Live What-If · drag a slider or tap a number to type</span></div>
           <div class="tuner-list" id="capTunerList"></div>
           <div class="tuner-sep"></div>
           <div class="tuner-row">
@@ -2557,7 +2631,7 @@
         </div>
         <div class="cat-list" id="catList"></div>
         <div class="cap-foot">
-          <span class="card-sub" style="text-align:left;">Tap a category to adjust cap</span>
+          <span class="card-sub" style="text-align:left;">Tap a category for details &amp; cap</span>
           <button class="link-btn" id="resetCapsBtn" type="button">Reset Caps</button>
         </div>
       </article>
@@ -2960,22 +3034,51 @@
   </div>
 </div>
 
-<!-- Edit Cap Sheet -->
+<!-- Category Detail Sheet (Budget Caps drill-down) -->
 <div class="sheet-backdrop" id="capSheet" aria-hidden="true">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="capSheetTitle">
+  <div class="sheet cap-sheet" role="dialog" aria-modal="true" aria-labelledby="capSheetTitle">
     <span class="sheet-grab" aria-hidden="true"></span>
     <div class="sheet-head">
-      <h3 id="capSheetTitle">Adjust Monthly Cap</h3>
+      <div class="cap-id">
+        <span class="cap-id-ic" id="capSheetIcon" aria-hidden="true"></span>
+        <div class="cap-id-text">
+          <h3 id="capSheetTitle">Category</h3>
+          <p class="cap-sheet-sub" id="capSheetSub">0% of total spending</p>
+        </div>
+      </div>
       <button class="btn btn-icon" id="closeCapSheet" type="button" aria-label="Close">
         <svg class="glyph" data-glyph="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <form class="form-grid" id="capForm">
-      <label class="lbl"><span id="capLabel">Monthly Cap (USD $)</span>
-        <input class="field" id="fCapAmt" type="number" step="10" min="10" required>
-      </label>
-      <button class="btn btn-key" type="submit" style="width:100%;">Update Cap</button>
-    </form>
+    <section class="cap-summary" aria-label="Category spending summary">
+      <div class="cap-figures">
+        <span class="cap-fig-spent" id="capSheetSpent">$0</span>
+        <span class="cap-fig-rest"><span class="cap-fig-sep">/</span><span id="capSheetCap">$0</span></span>
+      </div>
+      <div class="track cap-progress"><div class="bar-fill" id="capSheetBar" style="width:0%"></div></div>
+      <div class="cap-meta-row">
+        <span class="cap-pct" id="capSheetPct">0% used</span>
+        <span class="tag tag-ok cap-status-tag" id="capSheetStatus">Remaining $0</span>
+      </div>
+    </section>
+    <div class="cap-editor-card">
+      <form class="cap-editor" id="capForm">
+        <label class="lbl"><span id="capLabel">Monthly Cap (USD $)</span>
+          <input class="field" id="fCapAmt" type="number" step="10" min="10" inputmode="decimal" autocomplete="off" required>
+        </label>
+        <div class="cap-chips" role="group" aria-label="Cap quick adjustments">
+          <button class="chip cap-chip" type="button" data-cap-quick="match">Match Spend</button>
+          <button class="chip cap-chip" type="button" data-cap-quick="-10" aria-label="Decrease cap by 10 percent">−10%</button>
+          <button class="chip cap-chip" type="button" data-cap-quick="10" aria-label="Increase cap by 10 percent">+10%</button>
+        </div>
+        <button class="btn btn-key cap-save" type="submit">Save Cap</button>
+      </form>
+    </div>
+    <div class="cap-tx-head">
+      <h4>Transactions</h4>
+      <span class="cap-tx-count" id="capTxCount">0 entries</span>
+    </div>
+    <div class="cap-tx-list" id="capSheetTxns"></div>
   </div>
 </div>
 
@@ -4630,7 +4733,13 @@
           '<span class="cat-right">' + fmtTile(spent) + ' / ' + fmtTile(cap) + ' <span class="tag ' + tagClass + '">' + tagText + '</span></span>' +
         '</div>' +
         '<div class="track"><div class="bar-fill bar-grow" style="width:' + Math.min(100, ratio) + '%;background:' + (ratio > 100 && cat !== 'ETF / Savings' ? 'var(--red)' : CATEGORIES[cat].color) + ';--d:' + (110 + ci * 45) + 'ms"></div></div>';
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      row.setAttribute('aria-label', cat + ' — ' + fmt(spent) + ' of ' + fmt(cap) + '. Open category details.');
       row.addEventListener('click', () => openCapSheet(cat, cap));
+      row.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCapSheet(cat, cap); }
+      });
       catEl.appendChild(row);
     });
 
@@ -4673,6 +4782,7 @@
     renderIsland(ctx);
     renderLoans();
     syncCapTunerUI();
+    if (editingCat) renderCapSheet();
     syncPersonaUI();
 
     // Ledger (type chip + Sankey filter + chart-month filter + search)
@@ -6064,11 +6174,151 @@
     el.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
   function openCapSheet(cat, currentCap) {
+    if (!CATEGORIES[cat]) return;
+    if (typeof finishInlineCapEdit === 'function') finishInlineCapEdit(false);
     editingCat = cat;
     syncCapField();
-    document.getElementById('capSheetTitle').textContent = cat + ' Monthly Cap';
-    document.getElementById('fCapAmt').value = String(displayAmount(currentCap));
+    const iconEl = document.getElementById('capSheetIcon');
+    if (iconEl) iconEl.innerHTML = catIconSvg(cat);
+    document.getElementById('capSheetTitle').textContent = cat;
     setSheetOpen('capSheet', true);
+    renderCapSheet({ forceField: true });
+  }
+
+  function fmtSheetDate(ymd) {
+    const s = String(ymd || '');
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (!m) return { mon: '', day: s || '—' };
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (isNaN(d.getTime())) return { mon: '', day: s };
+    return {
+      mon: d.toLocaleDateString('en-US', { month: 'short' }),
+      day: String(d.getDate())
+    };
+  }
+
+  // Transactions that make up a category's Spent figure for the active month ledger.
+  function capCategoryTxs(cat) {
+    const isSav = cat === 'ETF / Savings';
+    const list = loadTxs().filter(function(t) {
+      if (isSav) return t.type === 'invest' || t.category === 'ETF / Savings';
+      return t.type === 'expense' && t.category === cat;
+    });
+    list.sort(function(a, b) {
+      const dc = String(b.date || '').localeCompare(String(a.date || ''));
+      return dc !== 0 ? dc : String(b.id || '').localeCompare(String(a.id || ''));
+    });
+    return list;
+  }
+
+  function renderCapSheet(opts) {
+    const cat = editingCat;
+    const sheet = document.getElementById('capSheet');
+    if (!cat || !sheet || !sheet.classList.contains('open')) return;
+    opts = opts || {};
+    const meta = CATEGORIES[cat] || { color: 'var(--blue)' };
+    const isSav = cat === 'ETF / Savings';
+    const caps = loadCaps();
+    const cap = caps[cat] || 0;
+    const list = capCategoryTxs(cat);
+    let spent = 0;
+    for (let i = 0; i < list.length; i++) spent += list[i].amount;
+    const all = loadTxs();
+    let totalOutflow = 0;
+    for (let i = 0; i < all.length; i++) {
+      if (all[i].type === 'expense' || all[i].type === 'invest') totalOutflow += all[i].amount;
+    }
+    const ratio = cap > 0 ? (spent / cap) * 100 : 0;
+    const ratioRound = Math.round(ratio);
+    const remaining = cap - spent;
+    const sharePct = totalOutflow > 0 ? Math.round((spent / totalOutflow) * 100) : 0;
+
+    const tEl = document.getElementById('capSheetTitle');
+    if (tEl) tEl.textContent = cat;
+    const subEl = document.getElementById('capSheetSub');
+    if (subEl) subEl.textContent = sharePct + '% of total spending';
+    const iconEl = document.getElementById('capSheetIcon');
+    if (iconEl && !iconEl.firstChild) iconEl.innerHTML = catIconSvg(cat);
+
+    const spentEl = document.getElementById('capSheetSpent');
+    if (spentEl) spentEl.textContent = fmt(spent);
+    const capEl = document.getElementById('capSheetCap');
+    if (capEl) capEl.textContent = fmt(cap);
+    const barEl = document.getElementById('capSheetBar');
+    if (barEl) {
+      barEl.style.width = Math.min(100, Math.max(0, ratio)) + '%';
+      barEl.style.background = (!isSav && ratio > 100) ? 'var(--red)' : (isSav && ratio >= 100 ? 'var(--green)' : meta.color);
+    }
+    const pctEl = document.getElementById('capSheetPct');
+    if (pctEl) pctEl.textContent = ratioRound + (isSav ? '% of goal' : '% used');
+    const stEl = document.getElementById('capSheetStatus');
+    if (stEl) {
+      let cls = 'tag-ok', txt = '';
+      if (isSav) {
+        if (cap > 0 && spent >= cap) { cls = 'tag-ok'; txt = 'Goal met'; }
+        else { cls = 'tag-warn'; txt = fmt(Math.max(0, remaining)) + ' to goal'; }
+      } else if (remaining < -0.004) {
+        cls = 'tag-over'; txt = 'Over by ' + fmt(-remaining);
+      } else if (remaining <= 0.004) {
+        cls = 'tag-ok'; txt = 'Cap reached';
+      } else {
+        cls = 'tag-ok'; txt = fmt(remaining) + ' remaining';
+      }
+      stEl.className = 'tag cap-status-tag ' + cls;
+      stEl.textContent = txt;
+    }
+
+    syncCapField();
+    const fCap = document.getElementById('fCapAmt');
+    if (fCap && (opts.forceField || document.activeElement !== fCap)) {
+      fCap.value = String(displayAmount(cap));
+    }
+
+    const countEl = document.getElementById('capTxCount');
+    if (countEl) countEl.textContent = list.length + (list.length === 1 ? ' entry' : ' entries');
+    const tl = document.getElementById('capSheetTxns');
+    if (!tl) return;
+    tl.innerHTML = '';
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'cap-empty';
+      empty.innerHTML = catIconSvg(cat) + '<span>No entries in this category this month</span>';
+      tl.appendChild(empty);
+      return;
+    }
+    list.forEach(function(t) {
+      const dd = fmtSheetDate(t.date);
+      const row = document.createElement('div');
+      row.className = 'cap-tx-row';
+      const title = String(t.title || t.category || '').trim() || 'Untitled';
+      row.innerHTML =
+        '<div class="cap-tx-date" aria-label="' + esc(String(t.date || '')) + '">' +
+          '<span class="cap-tx-mon">' + esc(dd.mon) + '</span>' +
+          '<span class="cap-tx-day">' + esc(dd.day) + '</span>' +
+        '</div>' +
+        '<div class="cap-tx-main"><div class="cap-tx-title"></div></div>' +
+        '<div class="cap-tx-amt"></div>';
+      const titleEl = row.querySelector('.cap-tx-title');
+      titleEl.textContent = title;
+      if (t.recurring === true) {
+        const badge = document.createElement('span');
+        badge.className = 'recurring-tag';
+        badge.setAttribute('title', 'Recurring monthly bill');
+        badge.textContent = '↻ monthly';
+        titleEl.appendChild(document.createTextNode(' '));
+        titleEl.appendChild(badge);
+      }
+      const noteStr = (t.note == null ? '' : String(t.note)).trim();
+      if (noteStr) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'cap-tx-note';
+        noteEl.textContent = noteStr;
+        row.querySelector('.cap-tx-main').appendChild(noteEl);
+      }
+      const amtEl = row.querySelector('.cap-tx-amt');
+      amtEl.textContent = (t.type === 'income' ? '+' : '-') + fmt(t.amount);
+      tl.appendChild(row);
+    });
   }
 
   function setCurrency(cur) {
@@ -6275,13 +6525,47 @@
 
   document.getElementById('capForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const val = Math.round((Number(document.getElementById('fCapAmt').value) / currencyRate()) * 10000) / 10000;
-    if (editingCat && val > 0) {
-      localStorage.setItem('bt_cap_' + editingCat, String(val));
-      setSheetOpen('capSheet', false);
-      render();
-    }
+    if (!editingCat) return;
+    const inp = document.getElementById('fCapAmt');
+    const raw = Number(String(inp.value).replace(/[^0-9.]/g, ''));
+    if (!isFinite(raw) || raw <= 0) { try { inp.focus(); } catch (_) {} return; }
+    const val = Math.round((raw / currencyRate()) * 10000) / 10000;
+    if (!(val > 0)) return;
+    try { localStorage.setItem('bt_cap_' + editingCat, String(val)); } catch (_) {}
+    noteRapidInput();
+    render();
+    renderCapSheet({ forceField: true });
+    showSyncToast(editingCat + ' cap saved · ' + fmt(val));
   });
+
+  // 1-tap cap helper chips inside the Category Detail Sheet (fill the editor; Save Cap commits)
+  (function() {
+    const sheet = document.getElementById('capSheet');
+    if (!sheet) return;
+    sheet.addEventListener('click', function(e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-cap-quick]') : null;
+      if (!btn || !editingCat) return;
+      const inp = document.getElementById('fCapAmt');
+      if (!inp) return;
+      const mode = btn.getAttribute('data-cap-quick');
+      const r = currencyRate();
+      const curVal = Number(String(inp.value).replace(/[^0-9.]/g, ''));
+      const base = isFinite(curVal) && curVal > 0 ? curVal : displayAmount(loadCaps()[editingCat] || 0);
+      let next;
+      if (mode === 'match') {
+        let spent = 0;
+        capCategoryTxs(editingCat).forEach(function(t) { spent += t.amount; });
+        next = displayAmount(spent);
+      } else {
+        const pct = Number(mode) || 0;
+        next = base * (1 + pct / 100);
+      }
+      next = r === 1 ? Math.round(next * 100) / 100 : Math.round(next);
+      if (!(next > 0)) next = r === 1 ? 0.01 : 1;
+      inp.value = String(next);
+      try { inp.focus(); inp.select(); } catch (_) {}
+    });
+  })();
 
 
   // ===== Loans & Qarz events =====
@@ -7254,6 +7538,80 @@
     });
   }
 
+  // Inline tap-to-type cap editor state: { cat, valEl, wrap, input, original }
+  let inlineCapEdit = null;
+
+  function startInlineCapEdit(cat) {
+    if (!CATEGORIES[cat]) return;
+    if (inlineCapEdit) finishInlineCapEdit(true);
+    const list = document.getElementById('capTunerList');
+    if (!list) return;
+    const valEl = list.querySelector('[data-cap-val="' + cat + '"]');
+    if (!valEl) return;
+    const usd = loadCaps()[cat] || 0;
+    const rawStr = String(displayAmount(usd));
+    const cur = normCurrency(currency);
+    valEl.hidden = true;
+    const wrap = document.createElement('span');
+    wrap.className = 'tuner-edit-wrap';
+    const pre = cur === 'USD' ? '$' : (cur === 'KRW' ? '₩' : '');
+    const suf = cur === 'UZS' ? "so'm" : '';
+    wrap.innerHTML =
+      (pre ? '<span class="tuner-cur">' + pre + '</span>' : '') +
+      '<input class="tuner-val-input" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="' + esc(cat) + ' cap in ' + cur + '" value="' + esc(rawStr) + '">' +
+      (suf ? '<span class="tuner-cur">' + suf + '</span>' : '');
+    const input = wrap.querySelector('input');
+    valEl.parentNode.insertBefore(wrap, valEl.nextSibling);
+    inlineCapEdit = { cat: cat, valEl: valEl, wrap: wrap, input: input, original: valEl.textContent };
+    const autosize = function() { input.style.width = Math.max(4, String(input.value).length + 1) + 'ch'; };
+    autosize();
+    input.addEventListener('input', autosize);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault(); e.stopPropagation();
+        finishInlineCapEdit(true);
+        try { valEl.focus(); } catch (_) {}
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        finishInlineCapEdit(false);
+        try { valEl.focus(); } catch (_) {}
+      }
+    });
+    input.addEventListener('blur', function() {
+      setTimeout(function() {
+        if (inlineCapEdit && inlineCapEdit.input === input) finishInlineCapEdit(true);
+      }, 0);
+    });
+    try { input.focus(); input.select(); } catch (_) {}
+  }
+
+  function finishInlineCapEdit(commit) {
+    const ed = inlineCapEdit;
+    if (!ed) return;
+    inlineCapEdit = null;
+    let changed = false;
+    if (commit) {
+      const raw = Number(String(ed.input.value).replace(/[^0-9.]/g, ''));
+      if (isFinite(raw) && raw > 0) {
+        const usd = Math.round((raw / currencyRate()) * 10000) / 10000;
+        if (usd > 0) {
+          try { localStorage.setItem('bt_cap_' + ed.cat, String(usd)); } catch (_) {}
+          changed = true;
+        }
+      }
+    }
+    if (ed.wrap && ed.wrap.parentNode) ed.wrap.parentNode.removeChild(ed.wrap);
+    ed.valEl.hidden = false;
+    if (changed) {
+      noteRapidInput();
+      syncCapTunerUI();
+      render();
+    } else {
+      ed.valEl.textContent = ed.original;
+      syncCapTunerUI();
+    }
+  }
+
   function buildCapTuner() {
     const list = document.getElementById('capTunerList');
     if (!list) return;
@@ -7263,7 +7621,7 @@
       const row = document.createElement('div');
       row.className = 'tuner-row';
       row.innerHTML =
-        '<div class="tuner-top"><span>' + catIconSvg(cat) + esc(cat) + '</span><strong data-cap-val="' + esc(cat) + '"></strong></div>' +
+        '<div class="tuner-top"><span>' + catIconSvg(cat) + esc(cat) + '</span><strong class="tuner-val-btn" data-cap-val="' + esc(cat) + '" role="button" tabindex="0" title="Tap to type exact cap"></strong></div>' +
         '<input class="range tuner-range" type="range" data-cap-cat="' + esc(cat) + '" min="' + rg.min + '" max="' + rg.max + '" step="' + rg.step + '" aria-label="' + esc(cat) + ' monthly cap">';
       const inp = row.querySelector('input');
       inp.addEventListener('input', function() {
@@ -7271,9 +7629,16 @@
         const val = Math.max(0, Math.round(Number(inp.value) || 0));
         try { localStorage.setItem('bt_cap_' + cat, String(val)); } catch (_) {}
         const valEl = list.querySelector('[data-cap-val="' + cat + '"]');
-        if (valEl) valEl.textContent = fmt(val);
+        if (valEl && !(inlineCapEdit && inlineCapEdit.valEl === valEl)) valEl.textContent = fmt(val);
         scheduleRender();
       });
+      const valEl = row.querySelector('[data-cap-val]');
+      if (valEl) {
+        valEl.addEventListener('click', function(e) { e.stopPropagation(); startInlineCapEdit(cat); });
+        valEl.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startInlineCapEdit(cat); }
+        });
+      }
       list.appendChild(row);
     });
     const sav = document.getElementById('savTargetSlider');
@@ -7295,6 +7660,7 @@
     });
     const rBtn = document.getElementById('resetCapsBtn');
     if (rBtn) rBtn.addEventListener('click', function() {
+      if (inlineCapEdit) finishInlineCapEdit(false);
       Object.keys(CATEGORIES).forEach(function(c) { try { localStorage.removeItem('bt_cap_' + c); } catch (_) {} });
       try { localStorage.removeItem(SAV_TARGET_KEY); } catch (_) {}
       syncCapTunerUI();
@@ -7318,7 +7684,10 @@
         else if (Number(inp.value) > rg.max) inp.value = String(rg.max);
       }
       const valEl = list.querySelector('[data-cap-val="' + cat + '"]');
-      if (valEl) valEl.textContent = fmt(caps[cat]);
+      if (valEl) {
+        if (!(inlineCapEdit && inlineCapEdit.valEl === valEl)) valEl.textContent = fmt(caps[cat]);
+        valEl.setAttribute('aria-label', cat + ' cap ' + fmt(caps[cat]) + ' — activate to type a new amount in ' + currency);
+      }
     });
     const sp = getSavTargetPct();
     const sav = document.getElementById('savTargetSlider');
