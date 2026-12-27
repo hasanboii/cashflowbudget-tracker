@@ -1862,7 +1862,7 @@
     const deletedIds = new Set();
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith('bt_delloan_')) deletedIds.add(k.slice(10));
+      if (k && k.startsWith('bt_delloan_')) deletedIds.add(k.slice(11));
     }
     const existingIds = new Set(items.map(function(x) { return x.id; }));
     for (const d of DEFAULT_LOANS) {
