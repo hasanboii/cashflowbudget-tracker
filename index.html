@@ -964,6 +964,70 @@
     .wrap, .sheet-backdrop, .glass-nav, .island-wrap { display: none !important; }
     #printArea { display: block !important; background: #FFFFFF; }
   }
+  /* ===== Loans & Qarz (Apple Card / Wallet) ===== */
+  .loan-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 560px) {
+    .loan-summary { grid-template-columns: 1fr 1fr; }
+    .loan-tile-net { grid-column: 1 / -1; }
+  }
+  .loan-tile {
+    border-radius: var(--r-inner);
+    padding: 13px 14px 12px;
+    min-width: 0;
+    background: linear-gradient(135deg, var(--fill), transparent 85%), var(--fill-2);
+  }
+  .loan-tile-lent { background: linear-gradient(135deg, var(--green-bg), transparent 85%), var(--fill-2); }
+  .loan-tile-borrowed { background: linear-gradient(135deg, var(--red-bg), transparent 85%), var(--fill-2); }
+  .loan-tile .k { font-size: 12px; font-weight: 600; color: var(--quiet); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loan-tile .v { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loan-tile .s { font-size: 11px; color: var(--quiet); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loan-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .loan-list { display: grid; gap: 8px; margin-top: 10px; }
+  .loan-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px;
+    padding: 12px 12px 12px 14px;
+    border-radius: var(--r-inner);
+    background: var(--fill-2);
+    transition: background 160ms ease;
+  }
+  .loan-row:hover { background: var(--fill); }
+  .loan-row.settled { background: transparent; box-shadow: inset 0 0 0 1px var(--split); }
+  .loan-row.settled:hover { background: var(--fill-2); }
+  .loan-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex: 1 1 230px; min-width: 0; }
+  .loan-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+  .loan-avatar {
+    width: 38px; height: 38px; border-radius: 999px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: var(--card); background: var(--green);
+  }
+  .loan-avatar.borrowed { background: var(--red); }
+  .loan-row.settled .loan-avatar { background: var(--quiet); }
+  .loan-info { min-width: 0; }
+  .loan-person { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .loan-row.settled .loan-person { color: var(--quiet); }
+  .loan-meta { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .loan-note { font-size: 12px; color: var(--quiet); margin-top: 2px; overflow-wrap: anywhere; }
+  .loan-amt-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .loan-amt { font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .loan-amt.lent { color: var(--green); }
+  .loan-amt.borrowed { color: var(--red); }
+  .loan-amt.repaid { color: var(--quiet); }
+  .loan-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .loan-act {
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--card); color: var(--text);
+    font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--split);
+    transition: transform 120ms ease-out, background 160ms ease;
+  }
+  .loan-act:hover { background: var(--fill); }
+  .loan-act:active { transform: scale(0.96); }
+  .loan-row.settled .loan-act { background: transparent; }
+  .loan-row.settled .loan-act:hover { background: var(--fill); }
+  .tag-neutral { color: var(--quiet); background: var(--fill); }
+  .loan-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--split); }
+  .loan-foot .hint { flex: 1 1 220px; margin: 0; }
+
   /* ===== 1-Tap #sync= Import toast (Liquid Glass) ===== */
   .sync-toast {
     position: fixed;
@@ -1420,6 +1484,51 @@
       <p class="hint">Print / Save PDF uses the browser print dialog (desktop and Vercel). On iPhone, Download Statement opens the share sheet so you can save or send the self-contained report.</p>
     </section>
 
+    <!-- Loans & Qarz (Receivables & Payables) -->
+    <section class="card span-2 loans-card" aria-label="Loans and Qarz Tracker" data-focus="ledger">
+      <div class="card-head">
+        <h2 class="card-title">Loans &amp; Qarz</h2>
+        <div class="loan-head-right">
+          <span class="card-sub" id="loanCountSub">0 open</span>
+          <button class="btn btn-key" id="openLoanBtn" type="button" aria-label="Add a loan or qarz entry">
+            <svg class="glyph" data-glyph="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Loan
+          </button>
+        </div>
+      </div>
+
+      <div class="loan-summary">
+        <div class="loan-tile loan-tile-lent">
+          <div class="k">Total Lent</div>
+          <div class="v" id="loanLentTotal">$0</div>
+          <div class="s" id="loanLentSub">Owed to you</div>
+        </div>
+        <div class="loan-tile loan-tile-borrowed">
+          <div class="k">Total Borrowed</div>
+          <div class="v" id="loanBorrowedTotal">$0</div>
+          <div class="s" id="loanBorrowedSub">You owe</div>
+        </div>
+        <div class="loan-tile loan-tile-net">
+          <div class="k">Net Receivables</div>
+          <div class="v" id="loanNetTotal">$0</div>
+          <div class="s" id="loanNetSub">Lent − borrowed (open)</div>
+        </div>
+      </div>
+
+      <div class="chips" id="loanChips">
+        <button class="chip active" data-loan-filter="all" type="button">All</button>
+        <button class="chip" data-loan-filter="open" type="button">Open</button>
+        <button class="chip" data-loan-filter="settled" type="button">Settled</button>
+      </div>
+
+      <div class="loan-list" id="loanList"></div>
+
+      <div class="loan-foot">
+        <p class="hint">Lent and borrowed money stays out of your 50/30/20 budget, Savings Rate and ledger. Mark Repaid when settled to clear it from receivables.</p>
+        <button class="btn" id="loanBackupBtn" type="button">Backup JSON</button>
+      </div>
+    </section>
+
     <!-- Transaction Ledger -->
     <section class="card span-2" aria-label="Transaction Ledger" data-focus="ledger">
       <div class="card-head">
@@ -1536,6 +1645,46 @@
   </div>
 </div>
 
+<!-- Add Loan / Qarz Sheet -->
+<div class="sheet-backdrop" id="loanSheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="loanSheetTitle">
+    <div class="sheet-head">
+      <h3 id="loanSheetTitle">New Loan / Qarz</h3>
+      <button class="btn btn-icon" id="closeLoanSheet" type="button" aria-label="Close">
+        <svg class="glyph" data-glyph="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="form-grid" id="loanForm">
+      <div class="form-row-2">
+        <label class="lbl">Person / Counterparty
+          <input class="field" id="fLoanPerson" type="text" placeholder="e.g. Friend, classmate" maxlength="80" required>
+        </label>
+        <label class="lbl">Type
+          <select class="field" id="fLoanType">
+            <option value="lent">Lent (they owe me)</option>
+            <option value="borrowed">Borrowed (I owe them)</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row-2">
+        <label class="lbl"><span id="loanAmtLabel">Amount (USD $)</span>
+          <input class="field" id="fLoanAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="100.00" required>
+        </label>
+        <label class="lbl">Date
+          <input class="field" id="fLoanDate" type="date" required>
+        </label>
+      </div>
+      <label class="lbl">Due Date (optional)
+        <input class="field" id="fLoanDue" type="date">
+      </label>
+      <label class="lbl">Note (optional)
+        <input class="field" id="fLoanNote" type="text" placeholder="e.g. Cash loan, promised back by month-end" maxlength="240">
+      </label>
+      <button class="btn btn-key" type="submit" style="width:100%;">Save Loan</button>
+    </form>
+  </div>
+</div>
+
 <div id="printArea" aria-hidden="true"></div>
 
 <script>
@@ -1628,6 +1777,13 @@
     { id: 't10', date: '2026-12-24', type: 'invest', category: 'ETF / Savings', title: 'High-Yield Cash Reserve', amount: 120 }
   ];
 
+  const DEFAULT_LOANS = [
+    { id: 'l1', person: 'Jordan Lee · Classmate', direction: 'lent', amount: 140, date: '2026-12-08', dueDate: '2027-01-08', note: 'KTX ticket + dinner float — promised back after the break', status: 'open' },
+    { id: 'l2', person: 'Study Group Fund', direction: 'borrowed', amount: 85, date: '2026-12-15', dueDate: '2026-12-30', note: 'Shared printing & exam fee float', status: 'open' },
+    { id: 'l3', person: 'Min-seo · Lab partner', direction: 'lent', amount: 60, date: '2026-11-10', dueDate: '2026-11-25', note: 'Textbook split — paid back in cash', status: 'repaid', repaidDate: '2026-11-22' }
+  ];
+
+
   const HIST_MONTHS = [
     { label: 'Jul', inc: 1650, exp: 1120, sav: 320 },
     { label: 'Aug', inc: 1720, exp: 1190, sav: 350 },
@@ -1638,6 +1794,7 @@
 
   let currency = localStorage.getItem('bt_currency') || 'USD';
   let activeFilter = 'all';
+  let loanFilter = 'all';
   let shockPct = 0;
   let editingCat = null;
   let skPinned = null;
@@ -1676,6 +1833,168 @@
       caps[cat] = saved ? Number(saved) : CATEGORIES[cat].defaultCap;
     }
     return caps;
+  }
+
+
+  // ===== Loans & Qarz (receivables & payables — tracked outside the budget) =====
+  function todayYmd() {
+    const n = new Date();
+    return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  }
+
+  function loadLoans() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('bt_loan_')) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (!obj || !obj.id || obj._deleted) continue;
+          const amt = Number(obj.amount);
+          if (!isFinite(amt) || amt <= 0) continue;
+          obj.amount = amt;
+          if (obj.direction !== 'borrowed') obj.direction = 'lent';
+          if (obj.status !== 'repaid') obj.status = 'open';
+          items.push(obj);
+        } catch (_) {}
+      }
+    }
+    const deletedIds = new Set();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('bt_delloan_')) deletedIds.add(k.slice(10));
+    }
+    const existingIds = new Set(items.map(function(x) { return x.id; }));
+    for (const d of DEFAULT_LOANS) {
+      if (!existingIds.has(d.id) && !deletedIds.has(d.id)) items.push(Object.assign({}, d));
+    }
+    return items.sort(loanSort);
+  }
+
+  function loanSort(a, b) {
+    const ao = a.status === 'repaid' ? 1 : 0, bo = b.status === 'repaid' ? 1 : 0;
+    if (ao !== bo) return ao - bo;
+    if (ao === 0) {
+      const ad = a.dueDate || '9999-12-31', bd = b.dueDate || '9999-12-31';
+      if (ad !== bd) return ad.localeCompare(bd);
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    }
+    return String(b.repaidDate || b.date || '').localeCompare(String(a.repaidDate || a.date || ''));
+  }
+
+  function loanTotals(loans) {
+    let lentOpen = 0, borrowedOpen = 0, lentCount = 0, borrowedCount = 0, openCount = 0, settledCount = 0;
+    for (const l of loans) {
+      const open = l.status !== 'repaid';
+      if (open) openCount++; else settledCount++;
+      if (l.direction === 'borrowed') {
+        if (open) { borrowedOpen += l.amount; borrowedCount++; }
+      } else {
+        if (open) { lentOpen += l.amount; lentCount++; }
+      }
+    }
+    return { lentOpen: lentOpen, borrowedOpen: borrowedOpen, netOpen: lentOpen - borrowedOpen, lentCount: lentCount, borrowedCount: borrowedCount, openCount: openCount, settledCount: settledCount };
+  }
+
+  function loanStatusInfo(l) {
+    if (l.status === 'repaid') {
+      return { cls: 'tag-ok', text: l.repaidDate ? 'Repaid · ' + l.repaidDate : 'Repaid' };
+    }
+    if (!l.dueDate) return { cls: 'tag-neutral', text: 'Open' };
+    const today = todayYmd();
+    if (l.dueDate < today) {
+      const days = Math.max(1, Math.round((new Date(today) - new Date(l.dueDate)) / 86400000));
+      return { cls: 'tag-over', text: 'Overdue ' + days + 'd' };
+    }
+    const days = Math.round((new Date(l.dueDate) - new Date(today)) / 86400000);
+    if (days <= 0) return { cls: 'tag-warn', text: 'Due today' };
+    if (days <= 7) return { cls: 'tag-warn', text: 'Due in ' + days + 'd' };
+    return { cls: 'tag-neutral', text: 'Open · due ' + l.dueDate.slice(5) };
+  }
+
+  function renderLoans() {
+    const loans = loadLoans();
+    const t = loanTotals(loans);
+    const amtLbl = document.getElementById('loanAmtLabel');
+    if (amtLbl) amtLbl.textContent = currency === 'KRW' ? 'Amount (KRW ₩)' : 'Amount (USD $)';
+    const amtInp = document.getElementById('fLoanAmt');
+    if (amtInp) amtInp.placeholder = currency === 'KRW' ? '200000' : '100.00';
+
+    const lentEl = document.getElementById('loanLentTotal');
+    if (!lentEl) return;
+    const borrowEl = document.getElementById('loanBorrowedTotal');
+    const netEl = document.getElementById('loanNetTotal');
+    lentEl.textContent = fmt(t.lentOpen);
+    lentEl.style.color = t.lentOpen > 0 ? 'var(--green)' : '';
+    borrowEl.textContent = fmt(t.borrowedOpen);
+    borrowEl.style.color = t.borrowedOpen > 0 ? 'var(--red)' : '';
+    netEl.textContent = fmt(t.netOpen);
+    netEl.style.color = t.netOpen > 0 ? 'var(--green)' : (t.netOpen < 0 ? 'var(--red)' : '');
+    document.getElementById('loanLentSub').textContent = 'Owed to you · ' + t.lentCount + ' open';
+    document.getElementById('loanBorrowedSub').textContent = 'You owe · ' + t.borrowedCount + ' open';
+    document.getElementById('loanNetSub').textContent = 'Lent − borrowed (open)';
+    document.getElementById('loanCountSub').textContent = t.openCount + ' open · ' + t.settledCount + ' settled';
+
+    const shown = loans.filter(function(l) {
+      if (loanFilter === 'open') return l.status !== 'repaid';
+      if (loanFilter === 'settled') return l.status === 'repaid';
+      return true;
+    });
+    const listEl = document.getElementById('loanList');
+    listEl.innerHTML = '';
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="empty">No loans here yet. Tap Add Loan to record a loan or qarz.</div>';
+      return;
+    }
+    const trashSvg = '<svg class="glyph" data-glyph="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+    shown.forEach(function(l) {
+      const st = loanStatusInfo(l);
+      const repaid = l.status === 'repaid';
+      const dir = l.direction === 'borrowed' ? 'borrowed' : 'lent';
+      const initial = (String(l.person || '?').trim().charAt(0) || '?').toUpperCase();
+      const metaBits = [dir === 'borrowed' ? 'Borrowed' : 'Lent', l.date || ''];
+      if (l.dueDate) metaBits.push((repaid ? 'was due ' : 'due ') + l.dueDate);
+      const row = document.createElement('div');
+      row.className = 'loan-row' + (repaid ? ' settled' : '');
+      row.innerHTML =
+        '<div class="loan-top">' +
+          '<div class="loan-main">' +
+            '<span class="loan-avatar ' + dir + '" aria-hidden="true"></span>' +
+            '<div class="loan-info">' +
+              '<div class="loan-person"></div>' +
+              '<div class="loan-meta"></div>' +
+              (l.note ? '<div class="loan-note"></div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="loan-amt-wrap">' +
+            '<div class="loan-amt ' + (repaid ? 'repaid' : dir) + '">' + (dir === 'borrowed' ? '−' : '+') + esc(fmt(l.amount)) + '</div>' +
+            '<span class="tag ' + st.cls + '">' + esc(st.text) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="loan-actions">' +
+          '<button class="loan-act" type="button">' + (repaid ? 'Reopen' : 'Mark Repaid') + '</button>' +
+          '<button class="del-btn loan-del" type="button" aria-label="Delete loan">' + trashSvg + '</button>' +
+        '</div>';
+      row.querySelector('.loan-avatar').textContent = initial;
+      row.querySelector('.loan-person').textContent = l.person;
+      row.querySelector('.loan-meta').textContent = metaBits.join(' · ');
+      if (l.note) row.querySelector('.loan-note').textContent = l.note;
+      row.querySelector('.loan-act').addEventListener('click', function() {
+        const next = Object.assign({}, l);
+        if (repaid) { next.status = 'open'; delete next.repaidDate; }
+        else { next.status = 'repaid'; next.repaidDate = todayYmd(); }
+        try { localStorage.setItem('bt_loan_' + l.id, JSON.stringify(next)); } catch (_) {}
+        render();
+      });
+      row.querySelector('.loan-del').addEventListener('click', function() {
+        try {
+          localStorage.removeItem('bt_loan_' + l.id);
+          localStorage.setItem('bt_delloan_' + l.id, '1');
+        } catch (_) {}
+        render();
+      });
+      listEl.appendChild(row);
+    });
   }
 
   function fmt(usd) {
@@ -1822,6 +2141,7 @@
     renderUtilRing(ctx);
     renderHeroAura(ctx);
     renderIsland(ctx);
+    renderLoans();
 
     // Ledger
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -2765,6 +3085,25 @@
     }
     h += '</section>';
 
+    // 06 Loans & Qarz
+    const stLoans = loadLoans();
+    const stLT = loanTotals(stLoans);
+    h += '<section class="st-section"><h2>06 · Loans &amp; Qarz</h2>';
+    if (!stLoans.length) {
+      h += '<p class="st-note">No loans recorded.</p>';
+    } else {
+      h += '<div class="st-two" style="margin-bottom:10px;">';
+      h += '<div class="st-box"><h3>Total Lent (Owed to you)</h3><div class="st-big' + (stLT.lentOpen > 0 ? ' st-pos' : '') + '">' + esc(fmt(stLT.lentOpen)) + '</div><div class="st-muted">' + stLT.lentCount + ' open loan' + (stLT.lentCount === 1 ? '' : 's') + '</div></div>';
+      h += '<div class="st-box"><h3>Total Borrowed (You owe)</h3><div class="st-big' + (stLT.borrowedOpen > 0 ? ' st-neg' : '') + '">' + esc(fmt(stLT.borrowedOpen)) + '</div><div class="st-muted">' + stLT.borrowedCount + ' open loan' + (stLT.borrowedCount === 1 ? '' : 's') + ' · Net receivables ' + esc(fmt(stLT.netOpen)) + '</div></div>';
+      h += '</div>';
+      h += '<table class="st-tbl"><tr><th>Person</th><th>Type</th><th class="num">Amount</th><th>Date</th><th>Due</th><th>Status</th><th>Note</th></tr>';
+      stLoans.forEach(function(l) {
+        h += '<tr><td>' + esc(l.person) + '</td><td>' + (l.direction === 'borrowed' ? 'Borrowed' : 'Lent') + '</td><td class="num">' + esc(fmt(l.amount)) + '</td><td>' + esc(l.date || '') + '</td><td>' + esc(l.dueDate || '—') + '</td><td>' + (l.status === 'repaid' ? 'Repaid' : 'Open') + '</td><td>' + esc(l.note || '') + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    h += '</section>';
+
     h += '<footer class="st-foot">Generated locally from the device ledger by CashFlow Budget Tracker · ' + esc(periodLabel()) + ' · Figures ' + (currency === 'KRW' ? 'converted at ₩1,430 per USD' : 'in USD') + '. For personal planning only — not financial advice.</footer>';
     h += '</div>';
     return h;
@@ -2824,6 +3163,80 @@
     }
   });
 
+
+  // ===== Loans & Qarz events =====
+  document.getElementById('openLoanBtn').addEventListener('click', function() {
+    const form = document.getElementById('loanForm');
+    if (form) form.reset();
+    document.getElementById('fLoanDate').value = todayYmd();
+    document.getElementById('loanSheet').classList.add('open');
+  });
+  document.getElementById('closeLoanSheet').addEventListener('click', function() {
+    document.getElementById('loanSheet').classList.remove('open');
+  });
+
+  document.getElementById('loanForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const person = document.getElementById('fLoanPerson').value.trim();
+    const direction = document.getElementById('fLoanType').value === 'borrowed' ? 'borrowed' : 'lent';
+    let amount = Number(document.getElementById('fLoanAmt').value);
+    if (!person || !isFinite(amount) || amount <= 0) return;
+    if (currency === 'KRW') amount = amount / KRW_RATE;
+    amount = Math.round(amount * 10000) / 10000;
+    if (!(amount > 0)) return;
+    const dateVal = document.getElementById('fLoanDate').value;
+    const date = syncIsValidYmd(dateVal) ? dateVal : todayYmd();
+    const dueVal = document.getElementById('fLoanDue').value;
+    const dueDate = syncIsValidYmd(dueVal) ? dueVal : '';
+    const note = document.getElementById('fLoanNote').value.trim().slice(0, 240);
+    const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const loan = { id: id, person: person.slice(0, 80), direction: direction, amount: amount, date: date, dueDate: dueDate, note: note, status: 'open' };
+    try { localStorage.setItem('bt_loan_' + id, JSON.stringify(loan)); } catch (_) {}
+    document.getElementById('loanSheet').classList.remove('open');
+    render();
+  });
+
+  document.getElementById('loanChips').addEventListener('click', function(e) {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    loanFilter = btn.dataset.loanFilter || 'all';
+    document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c === btn); });
+    render();
+  });
+
+  document.getElementById('loanBackupBtn').addEventListener('click', function() {
+    const data = {
+      app: 'CashFlow Budget Tracker',
+      exportedAt: new Date().toISOString(),
+      currency: 'USD',
+      displayCurrency: currency,
+      txns: loadTxs().map(function(t) {
+        const o = { id: t.id, date: t.date, type: t.type, cat: t.category, name: t.title, amount: t.amount };
+        if (t.note) o.note = t.note;
+        return o;
+      }),
+      loans: loadLoans().map(function(l) {
+        const o = { id: l.id, person: l.person, direction: l.direction, amount: l.amount, date: l.date, dueDate: l.dueDate || '', note: l.note || '', status: l.status };
+        if (l.repaidDate) o.repaidDate = l.repaidDate;
+        return o;
+      }),
+      caps: loadCaps(),
+      netWorth: { cash: nwAmount('cash'), etf: nwAmount('etf'), other: nwAmount('other'), card: nwAmount('card'), loans: nwAmount('loans') }
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cashflow-backup-' + todayYmd() + '.json';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 5000);
+  });
+
   document.getElementById('filterChips').addEventListener('click', (e) => {
     const btn = e.target.closest('.chip');
     if (!btn) return;
@@ -2853,9 +3266,26 @@
 
   document.getElementById('exportBtn').addEventListener('click', () => {
     const txs = loadTxs();
+    const loans = loadLoans();
     const lines = ['Date,Type,Category,Title,Amount_USD'];
     for (const t of txs) {
       lines.push([t.date, t.type, t.category, '"' + t.title.replace(/"/g, '""') + '"', t.amount].join(','));
+    }
+    if (loans.length) {
+      lines.push('');
+      lines.push('Loans & Qarz,,,,,,');
+      lines.push('Person,Direction,Amount_USD,Date,DueDate,Status,Note');
+      for (const l of loans) {
+        lines.push([
+          '"' + String(l.person || '').replace(/"/g, '""') + '"',
+          l.direction === 'borrowed' ? 'Borrowed' : 'Lent',
+          l.amount,
+          l.date || '',
+          l.dueDate || '',
+          l.status === 'repaid' ? 'Repaid' : 'Open',
+          '"' + String(l.note || '').replace(/"/g, '""') + '"'
+        ].join(','));
+      }
     }
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
@@ -2994,12 +3424,18 @@
   // ===== 1-Tap #sync= Import (100% on-device — the URL fragment never leaves the browser) =====
   // Link: <page-url>#sync=<URL-safe base64 of UTF-8 JSON>
   // JSON: { txns: [ { id?, date: "YYYY-MM-DD", name, cat, type: "income"|"expense", amount, note? } ],
+  //         loans?: [ { id?, person, direction: "lent"|"borrowed", amount, date, dueDate?, note?, status? } ],
   //         currency?: "USD"|"KRW", mode?: "merge"|"replace" }
   // • amount values are in the payload's currency (default USD, the ledger's base unit).
   //   currency:"KRW" converts each amount to USD at KRW_RATE and switches the display to KRW.
   // • mode:"merge" (default) appends only transactions that are not already in the ledger,
   //   deduping by id (when provided) or by date|name|type|amount.
   // • mode:"replace" rewrites the whole ledger with the payload's transactions.
+  // • Loans & Qarz: a txn whose cat is "Loan" or "Qarz" (income → borrowed, expense → lent) is
+  //   routed to the Loans tracker instead of the ledger, so lending never distorts 50/30/20.
+  //   An optional `loans` array may be sent with or without txns; merge dedupes by id or by
+  //   person|direction|amount|date, replace swaps the whole loan list (and hides the demo loans).
+  //   A loans-only payload leaves the transaction ledger untouched.
   let syncToastTimer = null;
 
   function showSyncToast(message, isError) {
@@ -3107,10 +3543,54 @@
     return [t.date, String(t.title || '').trim().toLowerCase(), t.type, Number(t.amount).toFixed(2)].join('|');
   }
 
+
+  function syncIsLoanCat(cat) {
+    const k = String(cat == null ? '' : cat).trim().toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+    if (!k) return false;
+    return k === 'loan' || k === 'loans' || k === 'debt' || /(^| )qarz( |$)/.test(k);
+  }
+
+  function syncNormalizeLoan(raw, scale) {
+    if (!raw || typeof raw !== 'object') return null;
+    const dirRaw = String(raw.direction != null ? raw.direction : (raw.type != null ? raw.type : '')).trim().toLowerCase();
+    let direction = 'lent';
+    if (dirRaw === 'borrowed' || dirRaw === 'borrow' || dirRaw === 'owe' || dirRaw === 'owed' || dirRaw === 'payable' || dirRaw === 'debt' || dirRaw === 'took' || dirRaw === 'in' || dirRaw === 'income' || dirRaw === 'credit') direction = 'borrowed';
+
+    let amountRaw;
+    if (typeof raw.amount === 'number') amountRaw = raw.amount;
+    else amountRaw = parseFloat(String(raw.amount == null ? '' : raw.amount).replace(/[^0-9.\-]/g, ''));
+    if (!isFinite(amountRaw) || amountRaw === 0) return null;
+    const amount = Math.round(Math.abs(amountRaw) * scale * 10000) / 10000;
+    if (!isFinite(amount) || amount <= 0) return null;
+
+    let person = String(raw.person != null ? raw.person : (raw.name != null ? raw.name : (raw.counterparty != null ? raw.counterparty : (raw.title != null ? raw.title : '')))).trim();
+    if (!person) person = direction === 'borrowed' ? 'Borrowed (imported)' : 'Lent (imported)';
+
+    let date = String(raw.date == null ? '' : raw.date).trim().slice(0, 10);
+    if (!syncIsValidYmd(date)) date = todayYmd();
+    let dueDate = String(raw.dueDate != null ? raw.dueDate : (raw.due != null ? raw.due : '')).trim().slice(0, 10);
+    if (!syncIsValidYmd(dueDate)) dueDate = '';
+
+    const statusRaw = String(raw.status == null ? '' : raw.status).trim().toLowerCase();
+    const repaid = raw.repaid === true || statusRaw === 'repaid' || statusRaw === 'settled' || statusRaw === 'paid' || statusRaw === 'closed';
+    let repaidDate = String(raw.repaidDate == null ? '' : raw.repaidDate).trim().slice(0, 10);
+    if (!syncIsValidYmd(repaidDate)) repaidDate = repaid ? date : '';
+
+    const loan = { id: '', person: person.slice(0, 80), direction: direction, amount: amount, date: date, dueDate: dueDate, note: String(raw.note == null ? '' : raw.note).trim().slice(0, 240), status: repaid ? 'repaid' : 'open' };
+    if (repaid && repaidDate) loan.repaidDate = repaidDate;
+    if (typeof raw.id === 'string' && raw.id.trim()) loan.id = raw.id.trim().slice(0, 80);
+    return loan;
+  }
+
+  function syncLoanFingerprint(l) {
+    return [String(l.person || '').trim().toLowerCase(), l.direction, Number(l.amount).toFixed(2), l.date].join('|');
+  }
+
   function applySyncPayload(payload) {
     const isArr = Array.isArray(payload);
-    const list = isArr ? payload : payload.txns;
-    if (!Array.isArray(list)) throw new Error('no-txns');
+    const rawTxns = isArr ? payload : (payload && Array.isArray(payload.txns) ? payload.txns : null);
+    const rawLoans = (!isArr && payload && Array.isArray(payload.loans)) ? payload.loans : null;
+    if (!rawTxns && !rawLoans) throw new Error('no-txns');
     const mode = (!isArr && String(payload.mode || '').trim().toLowerCase() === 'replace') ? 'replace' : 'merge';
 
     let displayCur = null;
@@ -3121,57 +3601,128 @@
       else if (cur === 'USD') { displayCur = 'USD'; scale = 1; }
     }
 
+    // Transactions whose category is Loan / Qarz are routed to the Loans & Qarz tracker
+    // instead of the ledger, so lending never counts as spending in the 50/30/20 budget.
     const incoming = [];
-    for (const raw of list) {
-      const t = syncNormalizeTxn(raw, scale);
-      if (t) incoming.push(t);
+    const incomingLoans = [];
+    if (rawTxns) {
+      for (const raw of rawTxns) {
+        if (raw && typeof raw === 'object' && syncIsLoanCat(raw.cat != null ? raw.cat : raw.category)) {
+          const lnFromTxn = syncNormalizeLoan(raw, scale);
+          if (lnFromTxn) incomingLoans.push(lnFromTxn);
+          continue;
+        }
+        const t = syncNormalizeTxn(raw, scale);
+        if (t) incoming.push(t);
+      }
     }
-    if (mode === 'replace' && incoming.length === 0) throw new Error('no-valid-txns');
+    if (rawLoans) {
+      for (const raw of rawLoans) {
+        const ln = syncNormalizeLoan(raw, scale);
+        if (ln) incomingLoans.push(ln);
+      }
+    }
+    const loansProvided = rawLoans !== null || incomingLoans.length > 0;
+    if (mode === 'replace' && incoming.length === 0 && incomingLoans.length === 0) throw new Error('no-valid-txns');
+    const replaceTxns = mode === 'replace' && rawTxns !== null;
 
-    const existing = mode === 'merge' ? loadTxs() : [];
-    const seenIds = new Set(existing.map(function(t) { return t.id; }));
-    const seenFps = new Set(existing.map(syncFingerprint));
+    // --- Transactions: dedupe by id or fingerprint ---
     const picked = [];
-    let skipped = 0;
-    for (const t of incoming) {
-      const fp = syncFingerprint(t);
-      const dup = (t.id && seenIds.has(t.id)) || seenFps.has(fp);
-      if (dup) { skipped++; continue; }
-      if (!t.id) t.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      while (seenIds.has(t.id)) t.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      seenIds.add(t.id);
-      seenFps.add(fp);
-      picked.push(t);
+    let added = 0, skipped = 0;
+    if (rawTxns !== null) {
+      const existing = mode === 'merge' ? loadTxs() : [];
+      const seenIds = new Set(existing.map(function(t) { return t.id; }));
+      const seenFps = new Set(existing.map(syncFingerprint));
+      for (const t of incoming) {
+        const fp = syncFingerprint(t);
+        const dup = (t.id && seenIds.has(t.id)) || seenFps.has(fp);
+        if (dup) { skipped++; continue; }
+        if (!t.id) t.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        while (seenIds.has(t.id)) t.id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        seenIds.add(t.id);
+        seenFps.add(fp);
+        picked.push(t);
+      }
     }
-    if (mode === 'replace' && picked.length === 0) throw new Error('no-valid-txns');
+
+    // --- Loans: dedupe by id or person|direction|amount|date ---
+    const pickedLoans = [];
+    let loanSkipped = 0;
+    const loansReplaced = loansProvided && mode === 'replace';
+    if (loansProvided) {
+      const existingL = mode === 'merge' ? loadLoans() : [];
+      const seenLIds = new Set(existingL.map(function(l) { return l.id; }));
+      const seenLFps = new Set(existingL.map(syncLoanFingerprint));
+      for (const l of incomingLoans) {
+        const fp = syncLoanFingerprint(l);
+        const dup = (l.id && seenLIds.has(l.id)) || seenLFps.has(fp);
+        if (dup) { loanSkipped++; continue; }
+        if (!l.id) l.id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        while (seenLIds.has(l.id)) l.id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        seenLIds.add(l.id);
+        seenLFps.add(fp);
+        pickedLoans.push(l);
+      }
+    }
 
     try {
-      if (mode === 'replace') {
-        const dead = [];
+      if (rawTxns !== null) {
+        if (replaceTxns) {
+          const dead = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.indexOf('bt_tx_') === 0 || k.indexOf('bt_del_') === 0)) dead.push(k);
+          }
+          for (const k of dead) localStorage.removeItem(k);
+          const written = new Set();
+          for (const t of picked) {
+            localStorage.setItem('bt_tx_' + t.id, JSON.stringify(t));
+            written.add(t.id);
+          }
+          // Keep the built-in sample entries from reappearing after a replace.
+          for (const d of DEFAULT_TXS) {
+            if (!written.has(d.id)) localStorage.setItem('bt_del_' + d.id, '1');
+          }
+        } else {
+          for (const t of picked) {
+            if (localStorage.getItem('bt_del_' + t.id) !== null) localStorage.removeItem('bt_del_' + t.id);
+            localStorage.setItem('bt_tx_' + t.id, JSON.stringify(t));
+          }
+        }
+        added = picked.length;
+      }
+
+      if (loansReplaced) {
+        const deadL = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (k && (k.indexOf('bt_tx_') === 0 || k.indexOf('bt_del_') === 0)) dead.push(k);
+          if (k && (k.indexOf('bt_loan_') === 0 || k.indexOf('bt_delloan_') === 0)) deadL.push(k);
         }
-        for (const k of dead) localStorage.removeItem(k);
-        const written = new Set();
-        for (const t of picked) {
-          localStorage.setItem('bt_tx_' + t.id, JSON.stringify(t));
-          written.add(t.id);
+        for (const k of deadL) localStorage.removeItem(k);
+        const writtenL = new Set();
+        for (const l of pickedLoans) {
+          localStorage.setItem('bt_loan_' + l.id, JSON.stringify(l));
+          writtenL.add(l.id);
         }
-        // Keep the built-in sample entries from reappearing after a replace.
-        for (const d of DEFAULT_TXS) {
-          if (!written.has(d.id)) localStorage.setItem('bt_del_' + d.id, '1');
+        // Keep the built-in demo loans from reappearing after a replace.
+        for (const d of DEFAULT_LOANS) {
+          if (!writtenL.has(d.id)) localStorage.setItem('bt_delloan_' + d.id, '1');
         }
       } else {
-        for (const t of picked) {
-          if (localStorage.getItem('bt_del_' + t.id) !== null) localStorage.removeItem('bt_del_' + t.id);
-          localStorage.setItem('bt_tx_' + t.id, JSON.stringify(t));
+        for (const l of pickedLoans) {
+          if (localStorage.getItem('bt_delloan_' + l.id) !== null) localStorage.removeItem('bt_delloan_' + l.id);
+          localStorage.setItem('bt_loan_' + l.id, JSON.stringify(l));
+        }
+        if (mode === 'replace') {
+          // A replace payload without loan data still hides the demo loans so real data stays clean.
+          for (const d of DEFAULT_LOANS) {
+            if (localStorage.getItem('bt_loan_' + d.id) === null) localStorage.setItem('bt_delloan_' + d.id, '1');
+          }
         }
       }
       if (displayCur) localStorage.setItem('bt_currency', displayCur);
     } catch (_) {
-      const err = new Error('storage');
-      throw err;
+      throw new Error('storage');
     }
 
     if (displayCur) {
@@ -3179,7 +3730,11 @@
       const cb = document.getElementById('currencyBtn');
       if (cb) cb.textContent = displayCur === 'USD' ? 'USD $' : 'KRW ₩';
     }
-    return { mode: mode, added: picked.length, skipped: skipped, currency: displayCur };
+    return {
+      mode: mode, added: added, skipped: skipped,
+      loansAdded: pickedLoans.length, loansSkipped: loanSkipped, loansReplaced: loansReplaced,
+      currency: displayCur
+    };
   }
 
   function applySyncFromHash() {
@@ -3189,8 +3744,9 @@
     let failed = false;
     try {
       payload = syncDecodePayload(hash.slice(6));
-      const list = Array.isArray(payload) ? payload : payload.txns;
-      if (!Array.isArray(list)) throw new Error('no-txns');
+      const pT = Array.isArray(payload) ? payload : payload.txns;
+      const pL = !Array.isArray(payload) && payload && Array.isArray(payload.loans) ? payload.loans : null;
+      if (!Array.isArray(pT) && !pL) throw new Error('no-txns');
     } catch (_) {
       failed = true;
     }
@@ -3206,8 +3762,11 @@
       showSyncToast("That sync link couldn't be read — nothing was imported", true);
       return true;
     }
-    const list = Array.isArray(payload) ? payload : payload.txns;
-    if (!list.length) {
+    const txnsArr = Array.isArray(payload) ? payload : payload.txns;
+    const loansArr = !Array.isArray(payload) && payload && Array.isArray(payload.loans) ? payload.loans : null;
+    const hasTxns = Array.isArray(txnsArr) && txnsArr.length > 0;
+    const hasLoans = Array.isArray(loansArr) && loansArr.length > 0;
+    if (!hasTxns && !hasLoans) {
       showSyncToast('That sync link has no transactions — nothing changed', true);
       return true;
     }
@@ -3222,14 +3781,23 @@
     }
 
     render();
-    if (res.added === 0) {
-      showSyncToast(res.skipped + ' transaction' + (res.skipped === 1 ? ' was' : 's were') + ' already in CashFlow');
-    } else if (res.mode === 'replace') {
-      showSyncToast('Replaced ledger with ' + res.added + ' transaction' + (res.added === 1 ? '' : 's'));
+    if (res.mode === 'replace') {
+      let msg = '';
+      if (res.added > 0) msg = 'Replaced ledger with ' + res.added + ' transaction' + (res.added === 1 ? '' : 's');
+      if (res.loansReplaced) msg += (msg ? ' · ' : '') + 'loans set (' + res.loansAdded + ')';
+      showSyncToast(msg || 'Nothing changed');
+    } else if (res.added === 0 && res.loansAdded === 0) {
+      const bits = [];
+      if (res.skipped > 0) bits.push(res.skipped + ' transaction' + (res.skipped === 1 ? ' was' : 's were') + ' already in CashFlow');
+      if (res.loansSkipped > 0) bits.push(res.loansSkipped + ' loan' + (res.loansSkipped === 1 ? ' was' : 's were') + ' already tracked');
+      showSyncToast(bits.join(' · ') || 'Nothing new to import');
     } else {
-      let msg = 'Synced ' + res.added + ' new transaction' + (res.added === 1 ? '' : 's') + ' to CashFlow';
-      if (res.skipped > 0) msg += ' · ' + res.skipped + ' duplicate' + (res.skipped === 1 ? '' : 's') + ' skipped';
-      showSyncToast(msg);
+      const bits = [];
+      if (res.added > 0) bits.push('Synced ' + res.added + ' new transaction' + (res.added === 1 ? '' : 's') + ' to CashFlow');
+      if (res.loansAdded > 0) bits.push(res.loansAdded + ' loan' + (res.loansAdded === 1 ? '' : 's') + ' added');
+      if (res.skipped > 0) bits.push(res.skipped + ' duplicate' + (res.skipped === 1 ? '' : 's') + ' skipped');
+      if (res.loansSkipped > 0) bits.push(res.loansSkipped + ' loan duplicate' + (res.loansSkipped === 1 ? '' : 's') + ' skipped');
+      showSyncToast(bits.join(' · '));
     }
     return true;
   }

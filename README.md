@@ -32,6 +32,7 @@ The interface is an Apple-grade design system built from the company's best UI/U
   comparing total principal vs. compounded growth over 1–20 years.
 - **Income-Shock Stress Test:** Simulates `-15%`, `-20%`, and `-30%` income shocks to evaluate **Stressed Net Flow**, **Savings Rate**, **Expense-to-Income Ratio**, and **Fixed vs. Variable Cost Split**.
 - **Interactive Ledger & CSV Export:** Add/delete transactions, adjust category monthly caps, search/filter, export ledger data to `.csv`, and import transactions from a 1-tap `#sync=` link (on-device URL-fragment payload).
+- **Loans & Qarz (Receivables & Payables):** A Wallet-style module that keeps money you lend and borrow out of the ledger so it never distorts the 50/30/20 split or Savings Rate. It shows **Total Lent (Owed to you)**, **Total Borrowed (You owe)** and **Net Receivables** for open loans, plus the count of open and settled loans. Add an entry with person/counterparty, type (`Lent` / `Borrowed`), amount (entered in the active currency and stored in the USD base), date, optional due date and note; open loans carry a due/overdue tag and a 1-tap **Mark Repaid / Reopen** toggle plus delete. Loans are listed under the Ledger Focus mode, appear in the Executive Statement, are appended to the CSV export and are included in a **Backup JSON** export (also a valid `#sync=` payload). Saved under `bt_loan_*` keys, with `bt_delloan_*` markers hiding the demo loans once real data replaces them.
 
 ## 1-Tap Sync Import (`#sync=`)
 
@@ -45,20 +46,26 @@ Payload (UTF-8 JSON, base64url, padding optional):
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `txns` | array | **Required.** Each item: `{ id?: string, date: "YYYY-MM-DD", name: string, cat: string, type: "income" \| "expense", amount: number, note?: string }` |
+| `txns` | array | Required unless `loans` is given. Each item: `{ id?: string, date: "YYYY-MM-DD", name: string, cat: string, type: "income" \| "expense", amount: number, note?: string }` |
+| `loans` | array | Optional. Each item: `{ id?: string, person: string, direction: "lent" \| "borrowed", amount: number, date: "YYYY-MM-DD", dueDate?: "YYYY-MM-DD", note?: string, status?: "open" \| "repaid", repaidDate?: "YYYY-MM-DD" }`. Amounts follow `currency` just like `txns`. |
 | `currency` | `"USD"` \| `"KRW"` | Optional. The unit of the `amount` values (default `USD`) and the display currency to switch to. `KRW` amounts are converted into the USD ledger at ₩1,430 per USD. |
 | `mode` | `"merge"` \| `"replace"` | Optional, default `merge`. |
 
 - **`merge`** appends only transactions that are not already in the ledger — deduped by `id` when given, otherwise by `date|name|type|amount` (name compared case-insensitively). Re-opening the same link adds nothing.
 - **`replace`** rewrites the whole ledger with the payload's transactions (the built-in sample entries are hidden with `bt_del_*` markers).
 - `cat` is matched to the dashboard's categories (`Housing`, `Food`, `Transit`, `Study`, `Lifestyle`, `ETF / Savings`) or common aliases (`Transport` → `Transit`, `Groceries` → `Food`, `Savings` → `ETF / Savings`). `type: "income"` always lands in `Income`; unknown expense categories fall back to `Lifestyle`. Entries with `date` missing/invalid get today's date, and zero/invalid amounts are skipped.
-- On load and on `hashchange`, CashFlow decodes the fragment, saves entries under `bt_tx_*`, saves `bt_currency` when `currency` is given, re-renders, shows a Liquid Glass toast (`Synced X new transaction(s) to CashFlow`), and clears `#sync=...` with `history.replaceState` so a refresh never re-imports. A malformed link shows a short error toast and changes nothing.
+- **Loans & Qarz in `#sync=`:** a transaction whose `cat` is `Loan`, `Loans`, `Debt` or `Qarz` is **not** added to the ledger — it becomes a loan instead (`type: "income"` → `borrowed`, `type: "expense"` → `lent`), so lent money never counts as spending. An optional `loans` array may ride along with `txns`, or be sent on its own (`{ "loans": [...] }`), which leaves the transaction ledger untouched. Loans dedupe by `id` or by `person|direction|amount|date`; `merge` adds only new ones, while `replace` swaps the whole loan list (and hides the built-in demo loans) when the payload carries loan data. A `replace` payload with no loan data still hides the demo loans so real figures stay clean.
+- On load and on `hashchange`, CashFlow decodes the fragment, saves entries under `bt_tx_*` (loans under `bt_loan_*`), saves `bt_currency` when `currency` is given, re-renders, shows a Liquid Glass toast (`Synced X new transaction(s) to CashFlow`), and clears `#sync=...` with `history.replaceState` so a refresh never re-imports. A malformed link shows a short error toast and changes nothing.
 
 Example payload builder (Node.js):
 
 ```js
 const payload = {
-  txns: [{ date: '2026-12-26', name: 'Toss coffee', cat: 'Food', type: 'expense', amount: 4500 }],
+  txns: [
+    { date: '2026-12-26', name: 'Toss coffee', cat: 'Food', type: 'expense', amount: 4500 },
+    { date: '2026-12-25', name: 'MAMADJANOV IBROKHIM ALISHER UGLI', cat: 'Qarz', type: 'expense', amount: 200000 }
+  ],
+  loans: [{ person: 'Friend', direction: 'lent', amount: 50000, date: '2026-12-26', dueDate: '2027-01-26', note: 'Cash' }],
   currency: 'KRW',
   mode: 'merge'
 };
@@ -77,4 +84,4 @@ console.log('https://hasanboii.github.io/cashflowbudget-tracker/#sync=' + token)
 
 - Vanilla HTML5, CSS3 (custom properties for semantic theming, `backdrop-filter` Liquid Glass, CSS `@property` animation, responsive Bento grid + light/dark/auto modes), and ES6 JavaScript — a single self-contained `index.html`
 - Custom inline SVG data visualizations (Sankey cash-flow diagram, safe-to-spend gauge, 50/30/20 activity rings, budget utilization ring, 6-month grouped bar chart, compound growth area curve) — zero external libraries, fonts, or network calls
-- `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_cap_*`, `bt_nw_*`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV and self-contained HTML statement export (`@media print` for PDF)
+- `localStorage` persistence (one key per saved item: `bt_tx_*`, `bt_del_*`, `bt_loan_*`, `bt_delloan_*`, `bt_cap_*`, `bt_nw_*`, `bt_currency`, `bt_theme`, `bt_glass`) + `sessionStorage` for the Focus mode, plus Blob CSV (ledger + Loans & Qarz block), Backup JSON and self-contained HTML statement export (`@media print` for PDF)
