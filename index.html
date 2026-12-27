@@ -427,7 +427,7 @@
     padding: 0 14px;
     transition: max-height 460ms cubic-bezier(0.2, 1.15, 0.3, 1), opacity 240ms ease, padding 320ms ease;
   }
-  .island.open .island-panel { max-height: 360px; opacity: 1; padding: 0 14px 14px; }
+  .island.open .island-panel { max-height: 480px; opacity: 1; padding: 0 14px 14px; }
   .island-pacing { display: grid; gap: 6px; margin-bottom: 12px; }
   .ip-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: rgba(255, 255, 255, 0.62); font-weight: 600; }
   .ip-track { position: relative; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
@@ -474,6 +474,11 @@
     transition: background 180ms ease, color 180ms ease;
   }
   .seg-btn.active { background: rgba(255, 255, 255, 0.92); color: #111214; }
+  .cur-row { display: grid; gap: 6px; }
+  .cur-lab { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.62); }
+  .cur-seg .seg-btn { font-size: 12px; letter-spacing: .01em; }
+  .cur-seg .cur-sym { font-size: 10.5px; font-weight: 500; opacity: .6; }
+  .cur-seg .seg-btn.active .cur-sym { opacity: .55; }
   .glass-slider { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.62); }
   .glass-slider input { flex: 1; min-width: 0; }
   .glass-slider .range { height: 6px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.85)); }
@@ -2215,7 +2220,6 @@
           <svg class="glyph" data-glyph="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Add
         </button>
-        <button class="island-btn" id="currencyBtn" type="button" title="Switch display currency">USD $</button>
         <button class="island-btn" id="exportBtn" type="button">
           <svg class="glyph" data-glyph="download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           CSV
@@ -2226,6 +2230,14 @@
         </button>
       </div>
       <div class="island-controls">
+        <div class="cur-row">
+          <span class="cur-lab">Currency</span>
+          <div class="seg cur-seg" role="group" aria-label="Display currency">
+            <button class="seg-btn" data-cur-set="USD" type="button" aria-pressed="true" title="US dollar">USD <span class="cur-sym">$</span></button>
+            <button class="seg-btn" data-cur-set="KRW" type="button" aria-pressed="false" title="Korean won · ₩1,430 per USD">KRW <span class="cur-sym">₩</span></button>
+            <button class="seg-btn" data-cur-set="UZS" type="button" aria-pressed="false" title="Uzbek so'm · 13,050 so'm per USD">UZS <span class="cur-sym">so'm</span></button>
+          </div>
+        </div>
         <div class="seg" role="group" aria-label="Theme appearance">
           <button class="seg-btn" data-theme-set="light" type="button">Light</button>
           <button class="seg-btn" data-theme-set="dark" type="button">Dark</button>
@@ -2408,7 +2420,7 @@
           </div>
           <div class="nw-groups">
             <div class="nw-group">
-              <div class="nw-group-title">Assets (USD $)</div>
+              <div class="nw-group-title" id="nwAssetsTitle">Assets (USD $)</div>
               <label class="lbl">Cash Reserve
                 <input class="field nw-input" id="nwCash" data-nw="cash" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
               </label>
@@ -2420,7 +2432,7 @@
               </label>
             </div>
             <div class="nw-group">
-              <div class="nw-group-title">Liabilities (USD $)</div>
+              <div class="nw-group-title" id="nwLiabTitle">Liabilities (USD $)</div>
               <label class="lbl">Credit Cards
                 <input class="field nw-input" id="nwCard" data-nw="card" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
               </label>
@@ -2502,7 +2514,7 @@
       <article class="card bento-trend" aria-label="6-Month Cash Flow Chart">
         <div class="card-head">
           <h2 class="card-title">6-Month Cash Flow</h2>
-          <span class="card-sub">Income vs. Outflow</span>
+          <span class="card-sub" id="trendSub">Income vs. Outflow · USD</span>
         </div>
         <div class="chart-wrap">
           <svg class="chart-svg" id="cashChart" viewBox="0 0 420 170" role="group" aria-label="6-Month Cash Flow Chart — tap a month to filter"></svg>
@@ -2568,7 +2580,7 @@
       </div>
 
       <div class="reserve-row">
-        <label for="reserveInput">Liquid Cash Reserve (USD $)</label>
+        <label for="reserveInput" id="reserveLabel">Liquid Cash Reserve (USD $)</label>
         <input class="reserve-input" id="reserveInput" type="number" min="0" step="100" value="3600">
       </div>
 
@@ -2947,7 +2959,7 @@
       </button>
     </div>
     <form class="form-grid" id="capForm">
-      <label class="lbl" id="capLabel">Monthly Cap (USD $)
+      <label class="lbl"><span id="capLabel">Monthly Cap (USD $)</span>
         <input class="field" id="fCapAmt" type="number" step="10" min="10" required>
       </label>
       <button class="btn btn-key" type="submit" style="width:100%;">Update Cap</button>
@@ -3141,6 +3153,47 @@
 <script>
 (function() {
   const KRW_RATE = 1430;
+  const UZS_RATE = 13050;
+  const CURRENCY_META = {
+    USD: { code: 'USD', rate: 1,     unit: 'USD $',   amount: 'Amount (USD $)' },
+    KRW: { code: 'KRW', rate: 1430,  unit: 'KRW ₩',   amount: 'Amount (KRW ₩)' },
+    UZS: { code: 'UZS', rate: 13050, unit: "UZS so'm", amount: "Amount (UZS so'm)" }
+  };
+  function normCurrency(c) {
+    const u = String(c == null ? '' : c).trim().toUpperCase();
+    if (u === 'USD' || u === 'KRW' || u === 'UZS') return u;
+    return 'USD';
+  }
+  function currencyRate(c) {
+    const k = normCurrency(c == null ? currency : c);
+    return k === 'KRW' ? KRW_RATE : (k === 'UZS' ? UZS_RATE : 1);
+  }
+  function currencyUnit() { return CURRENCY_META[normCurrency(currency)].unit; }
+  function currencyAmountLabel() { return CURRENCY_META[normCurrency(currency)].amount; }
+  function syncCurrencyUI() {
+    currency = normCurrency(currency);
+    try { document.documentElement.setAttribute('data-cur', currency); } catch (_) {}
+    const btns = (typeof document.querySelectorAll === 'function') ? document.querySelectorAll('[data-cur-set]') : [];
+    for (let i = 0; i < btns.length; i++) {
+      const on = btns[i].getAttribute('data-cur-set') === currency;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    const unit = currencyUnit();
+    const t1 = document.getElementById('nwAssetsTitle');
+    if (t1) t1.textContent = 'Assets (' + unit + ')';
+    const t2 = document.getElementById('nwLiabTitle');
+    if (t2) t2.textContent = 'Liabilities (' + unit + ')';
+    const rl = document.getElementById('reserveLabel');
+    if (rl) rl.textContent = 'Liquid Cash Reserve (' + unit + ')';
+    const ts = document.getElementById('trendSub');
+    if (ts) ts.textContent = 'Income vs. Outflow · ' + currency;
+    if (typeof syncQuickAddLabels === 'function') syncQuickAddLabels();
+    if (typeof syncTxAmtField === 'function') syncTxAmtField();
+    if (typeof syncLoanAmtField === 'function') syncLoanAmtField();
+    if (typeof syncCapField === 'function') syncCapField();
+    if (typeof applySimContribBounds === 'function') applySimContribBounds();
+  }
   const CATEGORIES = {
     Housing:       { bucket: 'needs', color: '#0A84FF', defaultCap: 450 },
     Food:          { bucket: 'needs', color: '#30B0C7', defaultCap: 280 },
@@ -3243,7 +3296,7 @@
     { label: 'Nov', inc: 1810, exp: 1140, sav: 430 }
   ];
 
-  let currency = localStorage.getItem('bt_currency') || 'USD';
+  let currency = normCurrency(localStorage.getItem('bt_currency') || 'USD');
   let activeFilter = 'all';
   let loanFilter = 'all';
   let shockPct = 0;
@@ -3769,10 +3822,7 @@
   function renderLoans() {
     const loans = loadLoans();
     const t = loanTotals(loans);
-    const amtLbl = document.getElementById('loanAmtLabel');
-    if (amtLbl) amtLbl.textContent = currency === 'KRW' ? 'Amount (KRW ₩)' : 'Amount (USD $)';
-    const amtInp = document.getElementById('fLoanAmt');
-    if (amtInp) amtInp.placeholder = currency === 'KRW' ? '200000' : '100.00';
+    syncLoanAmtField();
 
     const lentEl = document.getElementById('loanLentTotal');
     if (!lentEl) return;
@@ -3840,7 +3890,7 @@
             '</div>' +
           '</div>' +
           '<div class="loan-amt-wrap">' +
-            '<div class="loan-amt ' + (repaid ? 'repaid' : dir) + '">' + (dir === 'borrowed' ? '−' : '+') + esc(fmt(l.amount)) + '</div>' +
+            '<div class="loan-amt ' + (repaid ? 'repaid' : dir) + '">' + (dir === 'borrowed' ? '−' : '+') + esc(fmtTile(l.amount)) + '</div>' +
             '<span class="tag ' + st.cls + '">' + esc(st.text) + '</span>' +
           '</div>' +
         '</div>' +
@@ -3880,13 +3930,18 @@
 
   function fmt(usd) {
     if (!isFinite(usd)) return '—';
+    const neg = usd < 0;
+    const absUsd = Math.abs(usd);
     if (currency === 'KRW') {
-      const won = Math.round(usd * KRW_RATE);
-      return (won < 0 ? '-₩' : '₩') + Math.abs(won).toLocaleString('en-US');
+      const won = Math.round(absUsd * KRW_RATE);
+      return (neg ? '-₩' : '₩') + won.toLocaleString('en-US');
     }
-    const abs = Math.abs(usd);
-    const str = abs.toLocaleString('en-US', { minimumFractionDigits: abs % 1 ? 2 : 0, maximumFractionDigits: 2 });
-    return (usd < 0 ? '-$' : '$') + str;
+    if (currency === 'UZS') {
+      const sum = Math.round(absUsd * UZS_RATE);
+      return (neg ? '-' : '') + sum.toLocaleString('en-US') + " so'm";
+    }
+    const str = absUsd.toLocaleString('en-US', { minimumFractionDigits: absUsd % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    return (neg ? '-$' : '$') + str;
   }
 
   // Big-KRW mobile auto-fit: a 7–8 digit Won amount (e.g. ₩15,480,000) compacts to
@@ -3898,6 +3953,7 @@
   function fmtCompact(usd) {
     if (!isFinite(usd)) return '—';
     const neg = usd < 0;
+    const sign = neg ? '-' : '';
     if (currency === 'KRW') {
       const abs = Math.abs(Math.round(usd * KRW_RATE));
       if (abs >= 1000000000) return (neg ? '-₩' : '₩') + (abs / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
@@ -3907,13 +3963,21 @@
       }
       return (neg ? '-₩' : '₩') + abs.toLocaleString('en-US');
     }
+    if (currency === 'UZS') {
+      const abs = Math.abs(Math.round(usd * UZS_RATE));
+      if (abs >= 1000000000) return sign + (abs / 1000000000).toFixed(1).replace(/\.0$/, '') + "B so'm";
+      if (abs >= 1000000) return sign + (abs / 1000000).toFixed(1).replace(/\.0$/, '') + "M so'm";
+      return sign + abs.toLocaleString('en-US') + " so'm";
+    }
     const abs = Math.abs(usd);
     if (abs >= 1000000) return (neg ? '-$' : '$') + (abs / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
     return fmt(usd);
   }
   function bigFigure(usd) {
     if (!isFinite(usd)) return false;
-    return currency === 'KRW' ? Math.abs(usd) * KRW_RATE >= 1000000 : Math.abs(usd) >= 1000000;
+    if (currency === 'KRW') return Math.abs(usd) * KRW_RATE >= 1000000;
+    if (currency === 'UZS') return Math.abs(usd) * UZS_RATE >= 1000000;
+    return Math.abs(usd) >= 1000000;
   }
   function fmtTile(usd) {
     return (bigFigure(usd) && isTightScreen()) ? fmtCompact(usd) : fmt(usd);
@@ -3937,6 +4001,13 @@
       if (won >= 1000000) return '₩' + (won / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
       if (won >= 1000) return '₩' + Math.round(won / 1000) + 'k';
       return '₩' + won;
+    }
+    if (currency === 'UZS') {
+      const sum = Math.round(usd * UZS_RATE);
+      if (sum >= 1000000000) return (sum / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
+      if (sum >= 1000000) return (sum / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (sum >= 1000) return Math.round(sum / 1000) + 'k';
+      return String(sum);
     }
     if (usd >= 1000) return '$' + (usd / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
     return '$' + Math.round(usd);
@@ -4144,7 +4215,7 @@
     return '<form class="tx-edit" novalidate>' +
       '<div class="tx-edit-row">' +
         '<label class="tx-edit-field grow">Name<input class="field tx-edit-input" data-edit="title" type="text" maxlength="80" value="' + esc(t.title) + '" required></label>' +
-        '<label class="tx-edit-field">Amount (USD $)<input class="field tx-edit-input" data-edit="amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + (Math.round((Number(t.amount) || 0) * 100) / 100) + '" required></label>' +
+        '<label class="tx-edit-field">' + esc(currencyAmountLabel()) + '<input class="field tx-edit-input" data-edit="amount" type="number" min="' + (currencyRate() === 1 ? '0.01' : '1') + '" step="' + (currencyRate() === 1 ? '0.01' : '1') + '" inputmode="decimal" value="' + displayAmount(t.amount) + '" required></label>' +
       '</div>' +
       '<div class="tx-edit-row">' +
         '<label class="tx-edit-field">Type<select class="field tx-edit-input" data-edit="type">' +
@@ -4190,7 +4261,7 @@
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       const title = titleInp.value.trim();
-      const amount = Number(amtInp.value);
+      const amount = Number(amtInp.value) / currencyRate();
       const type = typeSel.value === 'income' || typeSel.value === 'invest' ? typeSel.value : 'expense';
       const category = type === 'income' ? 'Income' : (type === 'invest' ? 'ETF / Savings' : catSel.value);
       if (!title || !isFinite(amount) || amount <= 0) {
@@ -4198,7 +4269,7 @@
         if (bad) { try { bad.focus(); } catch (_) {} }
         return;
       }
-      const edited = { id: t.id, type: type, category: category, amount: Math.round(amount * 100) / 100, date: t.date, title: title };
+      const edited = { id: t.id, type: type, category: category, amount: Math.round(amount * 10000) / 10000, date: t.date, title: title };
       if (t.recurring === true) edited.recurring = true;
       saveTxRecord(edited);
       editingTxId = null;
@@ -4378,7 +4449,7 @@
       const lt = loanTotals(loadLoans());
       const v = strip.querySelector('.loans-mini-v');
       if (v) {
-        v.innerHTML = 'Owed to you <span class="pos">' + esc(fmt(lt.lentOpen)) + '</span> · You owe <span class="neg">' + esc(fmt(lt.borrowedOpen)) + '</span>' + (lt.openCount ? ' · ' + lt.openCount + ' open' : ' · none open');
+        v.innerHTML = 'Owed to you <span class="pos">' + esc(fmtTile(lt.lentOpen)) + '</span> · You owe <span class="neg">' + esc(fmtTile(lt.borrowedOpen)) + '</span>' + (lt.openCount ? ' · ' + lt.openCount + ' open' : ' · none open');
       }
     }
   }
@@ -4544,7 +4615,7 @@
       row.innerHTML =
         '<div class="cat-top">' +
           '<span class="cat-left">' + catIconSvg(cat) + cat + '</span>' +
-          '<span class="cat-right">' + fmt(spent) + ' / ' + fmt(cap) + ' <span class="tag ' + tagClass + '">' + tagText + '</span></span>' +
+          '<span class="cat-right">' + fmtTile(spent) + ' / ' + fmtTile(cap) + ' <span class="tag ' + tagClass + '">' + tagText + '</span></span>' +
         '</div>' +
         '<div class="track"><div class="bar-fill bar-grow" style="width:' + Math.min(100, ratio) + '%;background:' + (ratio > 100 && cat !== 'ETF / Savings' ? 'var(--red)' : CATEGORIES[cat].color) + ';--d:' + (110 + ci * 45) + 'ms"></div></div>';
       row.addEventListener('click', () => openCapSheet(cat, cap));
@@ -5076,12 +5147,34 @@
     el.classList.add('show');
   }
 
+  let simContribUsd = 450;
+  function simContribConfig(r) {
+    if (r === 1) return { min: 50, max: 2000, step: 25 };
+    const rawStep = 25 * r;
+    const mag = Math.pow(10, Math.floor(Math.log(rawStep) / Math.LN10));
+    const step = Math.max(1, Math.round(rawStep / mag)) * mag;
+    const min = Math.ceil((50 * r) / step) * step;
+    const max = Math.floor((2000 * r) / step) * step;
+    return { min: min, max: max, step: step };
+  }
+  function applySimContribBounds() {
+    const el = document.getElementById('simContrib');
+    if (!el) return;
+    const cfg = simContribConfig(currencyRate());
+    el.min = String(cfg.min);
+    el.max = String(cfg.max);
+    el.step = String(cfg.step);
+    const want = simContribUsd * currencyRate();
+    const snapped = Math.min(cfg.max, Math.max(cfg.min, Math.round(want / cfg.step) * cfg.step));
+    el.value = String(snapped);
+  }
   function renderForecast(monthlyExpense, forceZero) {
     const reserveRaw = localStorage.getItem('bt_cash_reserve');
     const reserveNum = Number(reserveRaw);
     const reserve = (reserveRaw === null || reserveRaw === '' || !isFinite(reserveNum) || reserveNum < 0) ? 3600 : reserveNum;
     const resInput = document.getElementById('reserveInput');
-    if (document.activeElement !== resInput) resInput.value = reserve;
+    resInput.step = currency === 'USD' ? '100' : (currency === 'KRW' ? '10000' : '100000');
+    if (document.activeElement !== resInput) resInput.value = String(displayAmount(reserve));
 
     const hasBurn = isFinite(monthlyExpense) && monthlyExpense > 0.005;
     const burnDaily = hasBurn ? monthlyExpense / 30 : 0;
@@ -5107,7 +5200,9 @@
       rTag.className = 'tag tag-over'; rTag.textContent = 'Fragile (<3 mo)';
     }
 
-    const contrib = Number(document.getElementById('simContrib').value) || 0;
+    const simEl = document.getElementById('simContrib');
+    const contrib = (Number(simEl.value) || 0) / currencyRate();   // slider operates in the active currency
+    simContribUsd = contrib;
     const rate = Number(document.getElementById('simRate').value) || 0;
     const years = Math.max(1, Math.min(60, Math.round(Number(document.getElementById('simYears').value) || 1)));
 
@@ -5321,9 +5416,12 @@
   function renderNetWorth() {
     const t = netWorthTotals();
     const inputs = { nwCash: t.cash, nwEtf: t.etf, nwOther: t.other, nwCard: t.card, nwLoans: t.loans };
+    const nwStep = currency === 'USD' ? '100' : (currency === 'KRW' ? '1000' : '10000');
     Object.keys(inputs).forEach(function(id) {
       const el = document.getElementById(id);
-      if (el && document.activeElement !== el) el.value = String(inputs[id]);
+      if (!el) return;
+      el.step = nwStep;
+      if (document.activeElement !== el) el.value = String(displayAmount(inputs[id]));
     });
 
     const totalEl = document.getElementById('nwTotal');
@@ -5800,6 +5898,16 @@
     setNumTitle(stSafeEl, c.safeDaily);
   }
 
+  function currencyFigureNote() {
+    if (currency === 'KRW') return 'KRW (₩1,430 per USD)';
+    if (currency === 'UZS') return "UZS (13,050 so'm per USD)";
+    return 'USD ($)';
+  }
+  function currencyFooterNote() {
+    if (currency === 'KRW') return 'converted at ₩1,430 per USD';
+    if (currency === 'UZS') return "converted at 13,050 so'm per USD";
+    return 'in USD';
+  }
   function buildStatementBody(c) {
     const nw = netWorthTotals();
     const ins = c.insights || [];
@@ -5811,7 +5919,7 @@
     h += '<header class="st-head"><div>';
     h += '<div class="st-kicker">CashFlow · Finance Portfolio</div>';
     h += '<h1 class="st-title">Executive Monthly Statement</h1>';
-    h += '<div class="st-period">' + esc(periodLabel()) + ' · Prepared ' + esc(todayLabel()) + ' · Figures in ' + (currency === 'KRW' ? 'KRW (₩1,430 per USD)' : 'USD ($)') + '</div>';
+    h += '<div class="st-period">' + esc(periodLabel()) + ' · Prepared ' + esc(todayLabel()) + ' · Figures in ' + esc(currencyFigureNote()) + '</div>';
     h += '</div><div class="st-badge"><div class="st-badge-k">Net Cash Flow</div><div class="st-badge-v' + (c.netCashFlow < 0 ? ' st-neg' : '') + '">' + esc(fmt(c.netCashFlow)) + '</div><div class="st-badge-s">Savings rate ' + c.savingsRate + '% · ' + esc(fmt(c.invest)) + ' invested</div></div></header>';
 
     h += '<div class="st-kpis">';
@@ -5924,7 +6032,7 @@
     }
     h += '</section>';
 
-    h += '<footer class="st-foot">Generated locally from the device ledger by CashFlow Budget Tracker · ' + esc(periodLabel()) + ' · Figures ' + (currency === 'KRW' ? 'converted at ₩1,430 per USD' : 'in USD') + '. For personal planning only — not financial advice.</footer>';
+    h += '<footer class="st-foot">Generated locally from the device ledger by CashFlow Budget Tracker · ' + esc(periodLabel()) + ' · Figures ' + esc(currencyFooterNote()) + '. For personal planning only — not financial advice.</footer>';
     h += '</div>';
     return h;
   }
@@ -5941,41 +6049,48 @@
   }
   function openCapSheet(cat, currentCap) {
     editingCat = cat;
+    syncCapField();
     document.getElementById('capSheetTitle').textContent = cat + ' Monthly Cap';
-    document.getElementById('fCapAmt').value = currentCap;
+    document.getElementById('fCapAmt').value = String(displayAmount(currentCap));
     setSheetOpen('capSheet', true);
   }
 
   function setCurrency(cur) {
-    const c = cur === 'KRW' ? 'KRW' : 'USD';
+    const c = normCurrency(cur);
+    const simEl = document.getElementById('simContrib');
+    if (simEl) simContribUsd = (Number(simEl.value) || 0) / currencyRate();
     runViewSwap(function() {
       currency = c;
       try { localStorage.setItem('bt_currency', c); } catch (_) {}
-      const cb = document.getElementById('currencyBtn');
-      if (cb) cb.textContent = c === 'USD' ? 'USD $' : 'KRW ₩';
-      syncQuickAddLabels();
-      syncTxAmtField();
+      syncCurrencyUI();
       countForceFromZero = true;
       render();
     });
   }
-  document.getElementById('currencyBtn').addEventListener('click', () => {
-    setCurrency(currency === 'USD' ? 'KRW' : 'USD');
-  });
+  (function() {
+    const btns = (typeof document.querySelectorAll === 'function') ? document.querySelectorAll('[data-cur-set]') : [];
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function() { setCurrency(btns[i].getAttribute('data-cur-set')); });
+    }
+  })();
 
   // ===== Daily phone friction: Quick-Add presets · last-used category · Recurring bills =====
   const LAST_CAT_KEY = 'bt_last_cat';
   const QUICK_ADDS = [
-    { key: 'coffee', icon: 'coffee', name: 'Coffee', usd: 4.5, krw: 4500, category: 'Food' },
-    { key: 'transit', icon: 'transit', name: 'Transit', usd: 2.5, krw: 1550, category: 'Transit' },
-    { key: 'lunch', icon: 'lunch', name: 'Lunch', usd: 12, krw: 10000, category: 'Food' },
-    { key: 'groceries', icon: 'groceries', name: 'Groceries', usd: 35, krw: 28000, category: 'Food' }
+    { key: 'coffee', icon: 'coffee', name: 'Coffee', usd: 4.5, krw: 4500, uzs: 15000, category: 'Food' },
+    { key: 'transit', icon: 'transit', name: 'Transit', usd: 2.5, krw: 1550, uzs: 3000, category: 'Transit' },
+    { key: 'lunch', icon: 'lunch', name: 'Lunch', usd: 12, krw: 10000, uzs: 45000, category: 'Food' },
+    { key: 'groceries', icon: 'groceries', name: 'Groceries', usd: 35, krw: 28000, uzs: 120000, category: 'Food' }
   ];
   function quickAddLabel(p) {
-    return currency === 'KRW' ? '₩' + p.krw.toLocaleString('en-US') : '$' + p.usd.toFixed(2);
+    if (currency === 'KRW') return '₩' + p.krw.toLocaleString('en-US');
+    if (currency === 'UZS') return p.uzs.toLocaleString('en-US') + " so'm";
+    return '$' + p.usd.toFixed(2);
   }
   function quickAddUsd(p) {
-    return currency === 'KRW' ? Math.round((p.krw / KRW_RATE) * 10000) / 10000 : p.usd;
+    if (currency === 'KRW') return Math.round((p.krw / KRW_RATE) * 10000) / 10000;
+    if (currency === 'UZS') return Math.round((p.uzs / UZS_RATE) * 10000) / 10000;
+    return p.usd;
   }
   function syncQuickAddLabels() {
     QUICK_ADDS.forEach(function(p) {
@@ -5993,14 +6108,40 @@
     } catch (_) {}
     return 'Food';
   }
+  // Convert a USD-base amount into a number the active-currency input can show.
+  function displayAmount(usd) {
+    const n = Number(usd) || 0;
+    const r = currencyRate();
+    if (r === 1) return Math.round(n * 100) / 100;
+    return Math.round(n * r);
+  }
   function syncTxAmtField() {
     const lbl = document.getElementById('fAmtLabel');
     const inp = document.getElementById('fAmt');
-    if (lbl) lbl.textContent = currency === 'KRW' ? 'Amount (KRW ₩)' : 'Amount (USD $)';
+    if (lbl) lbl.textContent = currencyAmountLabel();
     if (inp) {
-      inp.placeholder = currency === 'KRW' ? '4500' : '45.00';
-      inp.step = currency === 'KRW' ? '1' : '0.01';
-      inp.min = currency === 'KRW' ? '1' : '0.01';
+      inp.placeholder = currency === 'KRW' ? '4500' : (currency === 'UZS' ? '45000' : '45.00');
+      inp.step = currency === 'USD' ? '0.01' : '1';
+      inp.min = currency === 'USD' ? '0.01' : '1';
+    }
+  }
+  function syncLoanAmtField() {
+    const lbl = document.getElementById('loanAmtLabel');
+    const inp = document.getElementById('fLoanAmt');
+    if (lbl) lbl.textContent = currencyAmountLabel();
+    if (inp) {
+      inp.placeholder = currency === 'KRW' ? '200000' : (currency === 'UZS' ? '1000000' : '100.00');
+      inp.step = currency === 'USD' ? '0.01' : '1';
+      inp.min = currency === 'USD' ? '0.01' : '1';
+    }
+  }
+  function syncCapField() {
+    const lbl = document.getElementById('capLabel');
+    const inp = document.getElementById('fCapAmt');
+    if (lbl) lbl.textContent = 'Monthly Cap (' + currencyUnit() + ')';
+    if (inp) {
+      inp.step = currency === 'USD' ? '10' : (currency === 'KRW' ? '10000' : '100000');
+      inp.min = currency === 'USD' ? '10' : (currency === 'KRW' ? '10000' : '100000');
     }
   }
   function quickAddPreset(p) {
@@ -6077,8 +6218,7 @@
     e.preventDefault();
     const type = document.getElementById('fType').value;
     const category = type === 'income' ? 'Income' : (type === 'invest' ? 'ETF / Savings' : document.getElementById('fCat').value);
-    let amount = Number(document.getElementById('fAmt').value);
-    if (currency === 'KRW') amount = amount / KRW_RATE;
+    let amount = Number(document.getElementById('fAmt').value) / currencyRate();
     amount = Math.round(amount * 10000) / 10000;
     const dateRaw = document.getElementById('fDate').value;
     const date = syncIsValidYmd(dateRaw) ? dateRaw : todayYmd();
@@ -6119,7 +6259,7 @@
 
   document.getElementById('capForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const val = Number(document.getElementById('fCapAmt').value);
+    const val = Math.round((Number(document.getElementById('fCapAmt').value) / currencyRate()) * 10000) / 10000;
     if (editingCat && val > 0) {
       localStorage.setItem('bt_cap_' + editingCat, String(val));
       setSheetOpen('capSheet', false);
@@ -6144,9 +6284,8 @@
     e.preventDefault();
     const person = document.getElementById('fLoanPerson').value.trim();
     const direction = document.getElementById('fLoanType').value === 'borrowed' ? 'borrowed' : 'lent';
-    let amount = Number(document.getElementById('fLoanAmt').value);
+    let amount = Number(document.getElementById('fLoanAmt').value) / currencyRate();
     if (!person || !isFinite(amount) || amount <= 0) return;
-    if (currency === 'KRW') amount = amount / KRW_RATE;
     amount = Math.round(amount * 10000) / 10000;
     if (!(amount > 0)) return;
     const dateVal = document.getElementById('fLoanDate').value;
@@ -6216,7 +6355,8 @@
   document.getElementById('searchInput').addEventListener('input', render);
 
   document.getElementById('reserveInput').addEventListener('input', (e) => {
-    const val = Math.max(0, Number(e.target.value) || 0);
+    const typed = Math.max(0, Number(e.target.value) || 0);
+    const val = currencyRate() === 1 ? typed : Math.round((typed / currencyRate()) * 1e6) / 1e6;
     localStorage.setItem('bt_cash_reserve', String(val));
     noteRapidInput();
     render();
@@ -6271,7 +6411,8 @@
     inp.addEventListener('input', function() {
       const kind = inp.getAttribute('data-nw');
       if (!kind || !NW_KEYS[kind]) return;
-      const val = Math.max(0, Number(inp.value) || 0);
+      const typed = Math.max(0, Number(inp.value) || 0);
+      const val = currencyRate() === 1 ? typed : Math.round((typed / currencyRate()) * 1e6) / 1e6;
       localStorage.setItem(NW_KEYS[kind], String(val));
       render();
     });
@@ -6427,9 +6568,10 @@
   // Link: <page-url>#sync=<URL-safe base64 of UTF-8 JSON>
   // JSON: { txns: [ { id?, date: "YYYY-MM-DD", name, cat, type: "income"|"expense", amount, note? } ],
   //         loans?: [ { id?, person, direction: "lent"|"borrowed", amount, date, dueDate?, note?, status? } ],
-  //         currency?: "USD"|"KRW", mode?: "merge"|"replace" }
+  //         currency?: "USD"|"KRW"|"UZS", mode?: "merge"|"replace" }
   // • amount values are in the payload's currency (default USD, the ledger's base unit).
-  //   currency:"KRW" converts each amount to USD at KRW_RATE and switches the display to KRW.
+  //   currency:"KRW" divides by KRW_RATE (1,430) and currency:"UZS" by UZS_RATE (13,050) into the
+  //   USD base, and switches the display to that currency.
   // • mode:"merge" (default) appends only transactions that are not already in the ledger,
   //   deduping by id (when provided) or by date|name|type|amount.
   // • mode:"replace" rewrites the whole ledger with the payload's transactions.
@@ -6440,7 +6582,7 @@
   //   A loans-only payload leaves the transaction ledger untouched.
   // • Net Worth: an optional `netWorth` object ({ etf, cash, other, card, loans }) writes the
   //   Net Worth snapshot to bt_nw_etf, bt_cash_reserve, bt_nw_other_asset, bt_nw_card_debt and
-  //   bt_nw_loans. Its values follow `currency` (KRW is divided by KRW_RATE into the USD base).
+  //   bt_nw_loans. Its values follow `currency` (KRW ÷ 1,430, UZS ÷ 13,050 into the USD base).
   //   merge updates only the fields sent; replace sets all five (fields not sent become 0).
   //   A netWorth-only payload leaves the transaction ledger and loans untouched.
   let syncToastTimer = null;
@@ -6699,6 +6841,7 @@
     if (!isArr) {
       const cur = String(payload.currency || '').trim().toUpperCase();
       if (cur === 'KRW') { displayCur = 'KRW'; scale = 1 / KRW_RATE; }
+      else if (cur === 'UZS') { displayCur = 'UZS'; scale = 1 / UZS_RATE; }
       else if (cur === 'USD') { displayCur = 'USD'; scale = 1; }
     }
 
@@ -6844,8 +6987,7 @@
 
     if (displayCur) {
       currency = displayCur;
-      const cb = document.getElementById('currencyBtn');
-      if (cb) cb.textContent = displayCur === 'USD' ? 'USD $' : 'KRW ₩';
+      syncCurrencyUI();
     }
     return {
       mode: mode, added: added, skipped: skipped,
@@ -7241,10 +7383,9 @@
       else localStorage.removeItem(NW_KEYS[k2]);
     });
     if (cur) {
-      currency = cur === 'KRW' ? 'KRW' : 'USD';
+      currency = normCurrency(cur);
       try { localStorage.setItem('bt_currency', currency); } catch (_) {}
-      const cb = document.getElementById('currencyBtn');
-      if (cb) cb.textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
+      syncCurrencyUI();
     }
   }
 
@@ -7399,7 +7540,7 @@
   function importCsvText(text) {
     const rows = parseCsvText(text);
     if (!rows.length) throw new Error('no-rows');
-    const head = rows[0].map(function(c) { return String(c).trim().toLowerCase().replace(/[\s_$₩()]/g, ''); });
+    const head = rows[0].map(function(c) { return String(c).trim().toLowerCase().replace(/[\s_$₩()'’]/g, ''); });
     const find = function(names) {
       for (let i = 0; i < head.length; i++) if (names.indexOf(head[i]) >= 0) return i;
       return -1;
@@ -7410,7 +7551,9 @@
     let iType = find(['type', 'kind', '유형', '구분']);
     let iAmt = find(['amount', 'amountusd', 'amountkrw', '금액', 'value', 'amount원']);
     let scale = 1;
-    if (iAmt >= 0 && /krw|원/.test(head[iAmt])) scale = 1 / KRW_RATE;
+    let csvCur = '';
+    if (iAmt >= 0 && /krw|원/.test(head[iAmt])) { scale = 1 / KRW_RATE; csvCur = 'KRW'; }
+    if (iAmt >= 0 && /uzs|som/.test(head[iAmt])) { scale = 1 / UZS_RATE; csvCur = 'UZS'; }
     const hasHeader = find(['date', 'name', 'title', 'category', 'type', 'amount', 'amountusd', 'amountkrw']) >= 0;
     let start = 1;
     if (!hasHeader) {
@@ -7427,7 +7570,8 @@
       if (first.indexOf('loans') === 0 || first === 'person' || first.indexOf('person,') === 0) break;
       const rawAmt = String(cells[iAmt] == null ? '' : cells[iAmt]).trim();
       const amtStr = rawAmt.replace(/[^0-9.\-]/g, '');
-      if (/₩|원/.test(rawAmt)) scale = 1 / KRW_RATE;
+      if (/₩|원/.test(rawAmt)) { scale = 1 / KRW_RATE; csvCur = 'KRW'; }
+      else if (/so['’]?m|uzs/i.test(rawAmt)) { scale = 1 / UZS_RATE; csvCur = 'UZS'; }
       const amt = parseFloat(amtStr);
       if (!isFinite(amt) || amt === 0) continue;
       const absAmt = Math.abs(amt);
@@ -7454,7 +7598,7 @@
     }
     if (!txns.length) throw new Error('no-rows');
     const payload = { txns: txns, mode: 'merge' };
-    if (scale !== 1) payload.currency = 'KRW';
+    if (csvCur) payload.currency = csvCur;
     return applySyncPayload(payload);
   }
 
@@ -7472,7 +7616,7 @@
     if (hasLoans) payload.loans = obj.loans;
     if (hasNwObj) payload.netWorth = obj.netWorth;
     const cur = String(obj.currency || '').trim().toUpperCase();
-    if (cur === 'KRW' || cur === 'USD') payload.currency = cur;
+    if (cur === 'KRW' || cur === 'USD' || cur === 'UZS') payload.currency = cur;
     const res = applySyncPayload(payload);
     if (obj.caps && typeof obj.caps === 'object') {
       Object.keys(CATEGORIES).forEach(function(c) {
@@ -7483,11 +7627,10 @@
       localStorage.setItem(SAV_TARGET_KEY, String(clampNum(Math.round(Number(obj.savingsTarget)), 5, 50)));
     }
     const disp = String(obj.displayCurrency || '').trim().toUpperCase();
-    if (disp === 'KRW' || disp === 'USD') {
+    if (disp === 'KRW' || disp === 'USD' || disp === 'UZS') {
       currency = disp;
       try { localStorage.setItem('bt_currency', disp); } catch (_) {}
-      const cb = document.getElementById('currencyBtn');
-      if (cb) cb.textContent = disp === 'USD' ? 'USD $' : 'KRW ₩';
+      syncCurrencyUI();
     }
     return res;
   }
@@ -7578,6 +7721,7 @@
     add('Appearance', 'Theme: Auto', 'Follow system setting', 'theme auto system', function() { applyTheme('auto'); });
     add('Appearance', 'Currency: USD $', 'US dollar display', 'currency usd dollar', function() { setCurrency('USD'); });
     add('Appearance', 'Currency: KRW ₩', 'Korean won at ₩1,430/USD', 'currency krw won', function() { setCurrency('KRW'); });
+    add('Appearance', "Currency: UZS so'm", "Uzbek so'm at 13,050/USD", 'currency uzs som uzbek sum', function() { setCurrency('UZS'); });
     add('Actions', 'New Transaction', 'Open the add-entry sheet', 'add transaction expense income invest new sheet', function() { openTxSheet(); });
     QUICK_ADDS.forEach(function(p) {
       add('Quick Add', p.name + ' · ' + quickAddLabel(p), 'Log a ' + p.category.toLowerCase() + ' expense for today', 'quick add preset ' + p.name.toLowerCase() + ' ' + p.category.toLowerCase() + ' coffee transit lunch groceries', function() { quickAddPreset(p); });
@@ -7919,9 +8063,7 @@
     }
   }
 
-  document.getElementById('currencyBtn').textContent = currency === 'USD' ? 'USD $' : 'KRW ₩';
-  syncQuickAddLabels();
-  syncTxAmtField();
+  syncCurrencyUI();
   let lastTightScreen = isTightScreen();
   window.addEventListener('resize', function() {
     const t = isTightScreen();

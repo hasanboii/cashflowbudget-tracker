@@ -1,5 +1,5 @@
 /* CashFlow Budget Tracker — lightweight offline shell (network-first for HTML). */
-const CACHE_NAME = 'cashflow-shell-v7';
+const CACHE_NAME = 'cashflow-shell-v8';
 const scopeUrl = self.registration.scope;
 const INDEX_URL = new URL('index.html', scopeUrl).href;
 const APP_SHELL = [
