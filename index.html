@@ -65,6 +65,9 @@
     --purple: #AF52DE;
     --violet: #AF52DE;
     --teal: #0E9AA7;
+    --indigo: #5856D6;
+    --indigo-text: #5856D6;
+    --indigo-bg: rgba(88, 86, 214, 0.12);
     --money-green: #34C759;
     --r-outer: 28px;
     --r-inner: 20px;
@@ -128,6 +131,9 @@
     --purple: #BF5AF2;
     --violet: #BF5AF2;
     --teal: #40C8E0;
+    --indigo: #5E5CE6;
+    --indigo-text: #A9A7FF;
+    --indigo-bg: rgba(110, 108, 255, 0.22);
     --glass-bg: rgba(28, 28, 30, var(--glass-alpha));
     --glass-border: rgba(255, 255, 255, calc(0.10 + 0.14 * var(--glass-t)));
     --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
@@ -180,6 +186,9 @@
       --purple: #BF5AF2;
       --violet: #BF5AF2;
       --teal: #40C8E0;
+      --indigo: #5E5CE6;
+      --indigo-text: #A9A7FF;
+      --indigo-bg: rgba(110, 108, 255, 0.22);
       --glass-bg: rgba(28, 28, 30, var(--glass-alpha));
       --glass-border: rgba(255, 255, 255, calc(0.10 + 0.14 * var(--glass-t)));
       --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
@@ -755,6 +764,23 @@
   }
   .hero-kpi .spark-box { height: 26px; margin-top: auto; padding-top: 6px; }
   .hero-kpi .kpi-spark { width: 100%; height: 22px; display: block; overflow: visible; }
+  /* Income Split — Hasanboi vs. Husanjon (shown only when Husanjon income > 0) */
+  .hero-split { display: grid; gap: 7px; margin-top: 2px; }
+  .hero-split[hidden] { display: none; }
+  .hs-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 12px; color: rgba(255, 255, 255, 0.88); }
+  .hs-side { display: inline-flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .hs-side.hs-hus { justify-content: flex-end; }
+  .hs-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+  .hs-me .hs-dot { background: #30D158; }
+  .hs-hus .hs-dot { background: #8E8CFF; }
+  .hs-name { font-weight: 600; flex-shrink: 0; }
+  .hs-val { font-weight: 700; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+  .hs-pct { color: rgba(255, 255, 255, 0.64); font-weight: 600; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .hs-track { display: flex; gap: 3px; height: 8px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.18); }
+  .hs-fill { height: 100%; flex: 1 1 0%; border-radius: 999px; transition: flex-grow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .hs-fill[hidden] { display: none; }
+  .hs-fill-me { background: #30D158; }
+  .hs-fill-hus { background: #8E8CFF; }
   .hero-bar-wrap { display: grid; gap: 6px; }
   .hero-bar-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.78); }
   .track {
@@ -863,6 +889,10 @@
   }
   .chip:active { transform: scale(0.97); }
   .chip.active { background: var(--key); color: var(--on-key); }
+  .owner-chips { align-items: center; margin-top: 8px; }
+  .owner-chips[hidden] { display: none; }
+  .owner-chips-lbl { flex-shrink: 0; padding-right: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
+  .chip-hus.active { background: var(--indigo); color: #FFFFFF; }
   .search-row { display: flex; gap: 8px; margin: 16px 0; }
   .field {
     width: 100%;
@@ -890,6 +920,12 @@
   .tx-row:hover { background: var(--fill-2); }
   .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
   .tx-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tx-title-row .tx-title { min-width: 0; }
+  .owner-badge { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.35; white-space: nowrap; color: var(--indigo-text); background: var(--indigo-bg); }
+  .owner-badge::before { content: ""; width: 5px; height: 5px; border-radius: 999px; background: var(--indigo); }
+  .tx-ic-hus { color: var(--indigo-text); }
+  .amt-hus { color: var(--indigo-text); }
   .tx-meta { font-size: 12px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .tx-amt { font-size: 14px; font-weight: 700; text-align: right; }
@@ -1740,10 +1776,39 @@
   .check-text { display: grid; gap: 1px; min-width: 0; }
   .check-text strong { font-size: 13px; font-weight: 700; }
   .check-text small { font-size: 11.5px; color: var(--quiet); line-height: 1.35; }
+  .owner-field { display: grid; gap: 5px; }
+  .owner-field[hidden] { display: none; }
+  .owner-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 999px; background: var(--fill); }
+  .owner-seg-btn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--quiet); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 160ms ease, color 160ms ease; }
+  .owner-seg-btn.active { background: var(--card); color: var(--text); box-shadow: var(--inset-well); }
+  .owner-seg-btn.active[data-owner="me"] { color: var(--green); }
+  .owner-seg-btn.active[data-owner="husanjon"] { color: var(--indigo-text); }
 
   .formula-keys { display: grid; gap: 8px; padding-top: 4px; border-top: 1px solid var(--hairline); }
   .formula-keys h4 { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--quiet); }
-  .formula-row { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline); }
+  .formula-row { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-inner); background: var(--fill-2); border: 1px solid var(--hairline); cursor: pointer; transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease; }
+  .formula-row.formula-hit { border-color: var(--indigo); background: var(--indigo-bg); box-shadow: 0 0 0 1.5px var(--indigo), 0 10px 22px -14px rgba(88, 86, 214, 0.6); }
+  /* `?` Money-Flow & Formula Diagram */
+  .fdiagram { display: grid; gap: 0; padding: 12px; border-radius: 22px; background: var(--fill-2); border: 1px solid var(--hairline); box-shadow: var(--inset-well); }
+  .fd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .fd-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--quiet); }
+  .fd-live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .fd-live-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); }
+  .fd-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fd-row.single { grid-template-columns: minmax(0, 1fr); }
+  .fd-node { display: grid; gap: 2px; align-content: start; min-height: 56px; padding: 9px 11px; border-radius: 15px; border: 1px solid var(--hairline); background: var(--card); color: var(--text); text-align: left; cursor: pointer; min-width: 0; box-shadow: var(--elev-card); transition: border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease-out; }
+  .fd-node:hover { border-color: var(--indigo); }
+  .fd-node.active { border-color: var(--indigo); box-shadow: 0 0 0 1.5px var(--indigo), 0 8px 18px -10px rgba(88, 86, 214, 0.55); }
+  .fd-node:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32); }
+  .fd-node-k { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fd-node-k .dot { width: 6px; height: 6px; }
+  .fd-node-v { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fd-node-s { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fd-me-c { color: var(--green); }
+  .fd-hus-c { color: var(--indigo-text); }
+  .fd-link { display: block; width: 100%; height: 18px; }
+  .fd-link path { fill: none; stroke: var(--quiet); stroke-opacity: 0.55; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .fd-hint { margin: 8px 0 0; font-size: 11px; font-weight: 500; color: var(--quiet); text-align: center; }
   .formula-name { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
   .formula-eq { display: inline-block; justify-self: start; max-width: 100%; padding: 4px 8px; border-radius: 8px; background: var(--fill); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
   .formula-desc { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
@@ -1878,6 +1943,9 @@
     border-radius: 14px; font-size: 14px; font-weight: 600;
     letter-spacing: 0; text-transform: none;
   }
+  .tx-edit-owner { align-items: end; }
+  .tx-edit-owner[hidden] { display: none; }
+  .tx-edit-owner .tx-edit-hint { align-self: end; padding-bottom: 10px; text-align: left; }
   .tx-edit-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .tx-edit-actions .btn { min-height: 40px; padding: 0 18px; }
   .tx-edit-hint { margin-left: auto; font-size: 11.5px; color: var(--quiet); }
@@ -2195,6 +2263,8 @@
     html[data-cur="UZS"] .loan-amt { font-size: 13px; }
     html[data-cur="UZS"] .alloc-vals { font-size: 11.5px; }
     html[data-cur="UZS"] .cat-right { font-size: 11.5px; }
+    .hs-head { font-size: 11px; gap: 6px; }
+    html[data-cur="UZS"] .owner-badge { font-size: 10px; }
   }
 
   /* ===== Budget Caps: tap-to-type What-If values ===== */
@@ -2310,7 +2380,7 @@
           <svg class="glyph" data-glyph="download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           CSV
         </button>
-        <button class="island-btn" id="islandPdfBtn" type="button" title="Export Executive Monthly PDF">
+        <button class="island-btn" id="islandPdfBtn" type="button" title="Export the monthly statement as PDF">
           <svg class="glyph" data-glyph="receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
           PDF
         </button>
@@ -2320,8 +2390,8 @@
           <span class="cur-lab">Currency</span>
           <div class="seg cur-seg" role="group" aria-label="Display currency">
             <button class="seg-btn" data-cur-set="USD" type="button" aria-pressed="true" title="US dollar">USD <span class="cur-sym">$</span></button>
-            <button class="seg-btn" data-cur-set="KRW" type="button" aria-pressed="false" title="Korean won · ₩1,430 per USD">KRW <span class="cur-sym">₩</span></button>
-            <button class="seg-btn" data-cur-set="UZS" type="button" aria-pressed="false" title="Uzbek so'm · 13,050 so'm per USD">UZS <span class="cur-sym">so'm</span></button>
+            <button class="seg-btn" data-cur-set="KRW" type="button" aria-pressed="false" title="Korean won · ₩1,430 = $1">KRW <span class="cur-sym">₩</span></button>
+            <button class="seg-btn" data-cur-set="UZS" type="button" aria-pressed="false" title="Uzbek so'm · 13,050 so'm = $1">UZS <span class="cur-sym">so'm</span></button>
           </div>
         </div>
         <div class="seg" role="group" aria-label="Theme appearance">
@@ -2368,7 +2438,7 @@
         </div>
       </div>
     <div class="topbar-actions">
-      <button class="help-btn" id="helpBtn" type="button" aria-label="Keyboard shortcuts and tour" aria-haspopup="dialog" aria-controls="shortcutsModal" title="Shortcuts &amp; Tour (Shift + ?)">?</button>
+      <button class="help-btn" id="helpBtn" type="button" aria-label="Keyboard shortcuts and tour" aria-haspopup="dialog" aria-controls="shortcutsModal" title="Shortcuts, tour and formulas (Shift + ?)">?</button>
       <button class="cmd-btn" id="cmdBtn" type="button" aria-label="Open command palette (Ctrl+K)" aria-haspopup="dialog" aria-controls="cmdk">
         <svg class="glyph" data-glyph="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="cmd-btn-label">Search</span>
@@ -2440,6 +2510,17 @@
             <div class="k">Invested</div>
             <div class="v" id="kpiInvest">$0</div>
             <div class="spark-box" id="sparkInvest" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="hero-split" id="heroSplit" hidden aria-label="Income split between Hasanboi and Husanjon">
+          <div class="hs-head">
+            <span class="hs-side hs-me"><span class="hs-dot" aria-hidden="true"></span><span class="hs-name">Hasanboi</span><span class="hs-val" id="hsMeVal">$0</span><span class="hs-pct" id="hsMePct">0%</span></span>
+            <span class="hs-side hs-hus"><span class="hs-name">Husanjon</span><span class="hs-val" id="hsHusVal">$0</span><span class="hs-pct" id="hsHusPct">0%</span><span class="hs-dot" aria-hidden="true"></span></span>
+          </div>
+          <div class="hs-track" id="hsTrack" role="img" aria-label="Income split">
+            <div class="hs-fill hs-fill-me" id="hsMeBar"></div>
+            <div class="hs-fill hs-fill-hus" id="hsHusBar"></div>
           </div>
         </div>
 
@@ -2789,7 +2870,7 @@
           <div class="v" id="stmtSafe">$0</div>
         </div>
       </div>
-      <p class="hint">A wealth-management style monthly report: Net Cash Flow, Savings Rate, Net Worth, 50/30/20 allocation, Category Caps vs. Actuals, Stress Test summary, and Top Insights.</p>
+      <p class="hint">Monthly report: Net Cash Flow, Savings Rate, Net Worth, 50/30/20, Caps vs. Actuals, Stress Test and Top Insights.</p>
       <div class="stmt-actions">
         <button class="btn" id="printBtn" type="button">
           <svg class="glyph" data-glyph="printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -2800,7 +2881,7 @@
           Download Statement (.html)
         </button>
       </div>
-      <p class="hint">Print / Save PDF uses the browser print dialog (desktop and Vercel). On iPhone, Download Statement opens the share sheet so you can save or send the self-contained report.</p>
+      <p class="hint">Print / Save PDF opens the browser print dialog. On iPhone, Download Statement opens the share sheet. The report is one self-contained file.</p>
     </section>
 
     <!-- Loans & Qarz (Receivables & Payables) -->
@@ -2843,7 +2924,7 @@
       <div class="loan-list" id="loanList"></div>
 
       <div class="loan-foot">
-        <p class="hint">Lent and borrowed money stays out of your 50/30/20 budget, Savings Rate and ledger. Mark Repaid when settled to clear it from receivables.</p>
+        <p class="hint">Lent and borrowed money stays out of your 50/30/20 budget, Savings Rate and ledger. Tap Mark Repaid to clear it from receivables.</p>
         <button class="btn" id="loanBackupBtn" type="button">Backup JSON</button>
       </div>
     </section>
@@ -2854,7 +2935,7 @@
         <h2 class="card-title">Transaction Ledger</h2>
         <div class="ledger-head-right">
           <span class="card-sub" id="txCountSub">0 entries</span>
-          <button class="btn bills-btn" id="logBillsBtn" type="button" aria-label="Log recurring monthly fixed bills for this month" title="Clone your recurring monthly bills into this month">
+          <button class="btn bills-btn" id="logBillsBtn" type="button" aria-label="Log recurring monthly fixed bills for this month" title="Add my recurring bills to this month">
             <svg class="glyph" data-glyph="repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             Log Fixed Bills
           </button>
@@ -2866,6 +2947,12 @@
         <button class="chip" data-filter="expense" type="button">Expenses</button>
         <button class="chip" data-filter="income" type="button">Income</button>
         <button class="chip" data-filter="invest" type="button">Savings &amp; ETF</button>
+      </div>
+      <div class="chips owner-chips" id="ownerChips" role="group" aria-label="Filter by income owner" hidden>
+        <span class="owner-chips-lbl">Owner</span>
+        <button class="chip active" data-owner-filter="all" type="button">All</button>
+        <button class="chip" data-owner-filter="me" type="button">Mine</button>
+        <button class="chip chip-hus" data-owner-filter="husanjon" type="button">Husanjon</button>
       </div>
 
       <div class="search-row">
@@ -3013,6 +3100,13 @@
             <option value="Income">Salary / Stipend</option>
           </select>
         </label>
+      </div>
+      <div class="owner-field" id="fOwnerRow" hidden>
+        <span class="lbl">Owner</span>
+        <div class="owner-seg" id="fOwnerSeg" role="group" aria-label="Income owner">
+          <button class="owner-seg-btn active" type="button" data-owner="me" aria-pressed="true">Mine</button>
+          <button class="owner-seg-btn" type="button" data-owner="husanjon" aria-pressed="false">Husanjon</button>
+        </div>
       </div>
       <div class="form-row-2">
         <label class="lbl"><span id="fAmtLabel">Amount (USD $)</span>
@@ -3180,51 +3274,113 @@
     <div class="shortcuts-head">
       <div>
         <h3 id="shortcutsTitle">Shortcuts &amp; Tour</h3>
-        <p class="shortcuts-sub">Four ways to move faster, plus the formulas behind every number — everything stays on this device.</p>
+        <p class="shortcuts-sub">Use four shortcuts to move faster. Tap the live map for any formula. Data stays on this device.</p>
       </div>
       <button class="btn btn-icon" id="closeShortcuts" type="button" aria-label="Close shortcuts">
         <svg class="glyph" data-glyph="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
+    <div class="fdiagram" id="formulaDiagram" aria-label="Money-flow and formula diagram">
+      <div class="fd-head">
+        <span class="fd-title">Money-Flow &amp; Formula Map</span>
+        <span class="fd-live"><span class="fd-live-dot" aria-hidden="true"></span>Live · <span id="fdPeriod">December 2026</span></span>
+      </div>
+      <div class="fd-row single">
+        <button class="fd-node" type="button" id="fdNodeIncome" data-fd-target="alloc savings stress">
+          <span class="fd-node-k"><span class="dot" style="background:var(--green)"></span>Income</span>
+          <span class="fd-node-v" id="fdIncome">$0</span>
+          <span class="fd-node-s" id="fdIncomeSplit">Hasanboi $0</span>
+        </button>
+      </div>
+      <svg class="fd-link" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M50 0 V6 M25 6 H75 M25 6 V14 M75 6 V14"/>
+        <path d="M21 11 L25 15 L29 11 M71 11 L75 15 L79 11"/>
+      </svg>
+      <div class="fd-row">
+        <button class="fd-node" type="button" id="fdNodeAlloc" data-fd-target="alloc">
+          <span class="fd-node-k"><span class="dot" style="background:var(--blue)"></span>50 / 30 / 20</span>
+          <span class="fd-node-v" id="fdAlloc">—</span>
+          <span class="fd-node-s" id="fdAllocSub">Needs · Wants · Savings</span>
+        </button>
+        <button class="fd-node" type="button" id="fdNodeExpense" data-fd-target="savings runway">
+          <span class="fd-node-k"><span class="dot" style="background:var(--teal)"></span>Expenses</span>
+          <span class="fd-node-v" id="fdExpense">$0</span>
+          <span class="fd-node-s" id="fdExpenseSub">Outflows only</span>
+        </button>
+      </div>
+      <svg class="fd-link" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M25 0 V8 M75 0 V8 M25 8 H75 M50 8 V14"/>
+        <path d="M46 11 L50 15 L54 11"/>
+      </svg>
+      <div class="fd-row single">
+        <button class="fd-node" type="button" id="fdNodeNet" data-fd-target="savings stress">
+          <span class="fd-node-k"><span class="dot" style="background:var(--key)"></span>Monthly Net</span>
+          <span class="fd-node-v" id="fdNet">$0</span>
+          <span class="fd-node-s" id="fdNetSub">Income − Expenses</span>
+        </button>
+      </div>
+      <svg class="fd-link" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M50 0 V6 M25 6 H75 M25 6 V14 M75 6 V14"/>
+        <path d="M21 11 L25 15 L29 11 M71 11 L75 15 L79 11"/>
+      </svg>
+      <div class="fd-row">
+        <button class="fd-node" type="button" id="fdNodeRunway" data-fd-target="runway">
+          <span class="fd-node-k"><span class="dot" style="background:var(--amber)"></span>Runway</span>
+          <span class="fd-node-v" id="fdRunway">0 mo</span>
+          <span class="fd-node-s" id="fdRunwaySub">Cash ÷ Expenses</span>
+        </button>
+        <button class="fd-node" type="button" id="fdNodeNw" data-fd-target="nw">
+          <span class="fd-node-k"><span class="dot" style="background:var(--violet)"></span>Net Worth</span>
+          <span class="fd-node-v" id="fdNw">$0</span>
+          <span class="fd-node-s" id="fdNwSub">Assets − Debt</span>
+        </button>
+      </div>
+      <p class="fd-hint">Tap a node to highlight its formula below.</p>
+    </div>
     <div class="tour-grid">
       <button class="tour-card" type="button" data-tour="cmdk">
         <span class="tour-ic"><svg class="glyph" data-glyph="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-        <span class="tour-text"><span class="tour-title">⌘K Command Palette</span><span class="tour-desc">Jump to any section, switch theme, or run an action from the keyboard.</span></span>
+        <span class="tour-text"><span class="tour-title">⌘K Command Palette</span><span class="tour-desc">Jump to a section, switch theme or run an action from the keyboard.</span></span>
       </button>
       <button class="tour-card" type="button" data-tour="sankey">
         <span class="tour-ic"><svg class="glyph" data-glyph="filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></span>
-        <span class="tour-text"><span class="tour-title">Click-to-Filter Sankey &amp; 6M Chart</span><span class="tour-desc">Tap any flow or month to filter the ledger to exactly that slice.</span></span>
+        <span class="tour-text"><span class="tour-title">Click-to-Filter Sankey &amp; 6M Chart</span><span class="tour-desc">Tap a flow or a month. The ledger filters to that slice.</span></span>
       </button>
       <button class="tour-card" type="button" data-tour="whatif">
         <span class="tour-ic"><svg class="glyph" data-glyph="settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-        <span class="tour-text"><span class="tour-title">Live What-If Sliders</span><span class="tour-desc">Drag budget caps and the savings target to morph every chart live.</span></span>
+        <span class="tour-text"><span class="tour-title">Live What-If Sliders</span><span class="tour-desc">Drag a cap or the savings target. Every chart updates live.</span></span>
       </button>
       <button class="tour-card" type="button" data-tour="import">
         <span class="tour-ic"><svg class="glyph" data-glyph="upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
-        <span class="tour-text"><span class="tour-title">Drag-Drop CSV / JSON</span><span class="tour-desc">Drop a backup or CSV anywhere on the page to merge it on-device.</span></span>
+        <span class="tour-text"><span class="tour-title">Drag-Drop CSV / JSON</span><span class="tour-desc">Drop a backup or CSV on the page. It merges on this device.</span></span>
       </button>
     </div>
     <div class="formula-keys" aria-label="Formulas and methodology">
       <h4>Formulas &amp; Methodology</h4>
-      <div class="formula-row">
+      <div class="formula-row" data-formula="savings">
         <div class="formula-name">Savings Rate %</div>
         <code class="formula-eq">(Income − Expenses) ÷ Income × 100</code>
-        <p class="formula-desc">Net cash flow as a share of monthly income. Expenses are outflows only — ETF / savings contributions count as saving, not spending. Income of 0 shows a clean 0% instead of dividing by zero.</p>
+        <p class="formula-desc">Net cash flow as a share of income. Expenses are outflows only. ETF / savings count as saving, not spending. If income is 0, the rate shows 0%.</p>
       </div>
-      <div class="formula-row">
+      <div class="formula-row" data-formula="alloc">
         <div class="formula-name">50 / 30 / 20 Needs · Wants · Savings</div>
         <code class="formula-eq">Needs 50% · Wants 30% · Savings 20% of income</code>
-        <p class="formula-desc">Housing, Food, Transit and Study map to Needs; Lifestyle to Wants; ETF / Savings to Savings. Moving the What-If Savings Target S rebalances the remainder in the same 50:30 ratio: Needs = (100 − S) × 0.625, Wants = (100 − S) × 0.375.</p>
+        <p class="formula-desc">Housing, Food, Transit and Study go to Needs. Lifestyle goes to Wants. ETF / Savings goes to Savings. Change the What-If Savings Target S. Then Needs = (100 − S) × 0.625 and Wants = (100 − S) × 0.375.</p>
       </div>
-      <div class="formula-row">
+      <div class="formula-row" data-formula="runway">
         <div class="formula-name">Emergency Runway</div>
         <code class="formula-eq">Cash Reserve ÷ Monthly Expenses = months · Daily burn = Expenses ÷ 30</code>
-        <p class="formula-desc">Liquid cash divided by this month's outflows. Tiers: Fragile &lt; 3 mo, Solid 3–6 mo, Strong 6+ mo. With no expenses logged there is no burn, so runway reads ∞ (no burn).</p>
+        <p class="formula-desc">Liquid cash divided by this month's expenses. Tiers: Fragile below 3 mo, Solid 3–6 mo, Strong 6+ mo. With no expenses, runway shows ∞.</p>
       </div>
-      <div class="formula-row">
+      <div class="formula-row" data-formula="stress">
         <div class="formula-name">Income-Shock Stress Test</div>
         <code class="formula-eq">Stressed Net = Income × (1 − shock) − Expenses</code>
-        <p class="formula-desc">Applies a −15% / −20% / −30% income drop. Stressed Savings Rate = Stressed Net ÷ Stressed Income; Expense / Income = Expenses ÷ Stressed Income; Fixed vs Variable = Needs ÷ (Needs + Wants) and the remainder. A zero denominator shows 0% or —, never NaN.</p>
+        <p class="formula-desc">Test a −15%, −20% or −30% income drop. Stressed Savings Rate = Stressed Net ÷ Stressed Income. Expense / Income = Expenses ÷ Stressed Income. Fixed vs Variable = Needs ÷ (Needs + Wants). A zero denominator shows 0% or —, never NaN.</p>
+      </div>
+      <div class="formula-row" data-formula="nw">
+        <div class="formula-name">Net Worth &amp; Debt-to-Asset</div>
+        <code class="formula-eq">Net Worth = (Cash + ETF + Other) − (Cards + Loans) · Debt-to-Asset = Debt ÷ Assets</code>
+        <p class="formula-desc">Add Cash Reserve, ETF &amp; Investments and Other Assets. Subtract Credit Cards and Loans. Debt-to-Asset is Debt ÷ Assets. If assets are 0, the ratio shows 0%, or — when debt remains.</p>
       </div>
     </div>
     <div class="shortcut-keys" aria-label="Keyboard shortcuts">
@@ -3326,6 +3482,17 @@
     deficit: { name: 'Shortfall', color: 'var(--red)' }
   };
 
+  // ===== Income owner: Hasanboi (default "me") vs. Husanjon ("husanjon") =====
+  function ownerNorm(v) { return String(v == null ? '' : v).trim().toLowerCase() === 'husanjon' ? 'husanjon' : 'me'; }
+  function isHusanjonOwner(v) { return ownerNorm(v) === 'husanjon'; }
+  function txOwner(t) {
+    if (!t) return 'me';
+    if (isHusanjonOwner(t.owner)) return 'husanjon';
+    if (String(t.category == null ? '' : t.category).trim().toLowerCase() === 'husanjon') return 'husanjon';
+    return 'me';
+  }
+  function ownerLabel(o) { return o === 'husanjon' ? 'Husanjon' : 'Hasanboi'; }
+
   const NW_KEYS = {
     cash: 'bt_cash_reserve',
     etf: 'bt_nw_etf',
@@ -3413,6 +3580,7 @@
 
   let currency = normCurrency(localStorage.getItem('bt_currency') || 'USD');
   let activeFilter = 'all';
+  let ownerFilter = 'all';
   let loanFilter = 'all';
   let shockPct = 0;
   let editingCat = null;
@@ -3812,6 +3980,14 @@
           if (!isFinite(amt) || amt <= 0) continue;
           obj.amount = amt;
           if (obj.type !== 'income' && obj.type !== 'invest') obj.type = 'expense';
+          if (String(obj.category == null ? '' : obj.category).trim().toLowerCase() === 'husanjon') {
+            obj.owner = 'husanjon';
+            if (obj.type === 'income') obj.category = 'Income';
+          }
+          if (obj.owner != null) {
+            if (isHusanjonOwner(obj.owner)) obj.owner = 'husanjon';
+            else delete obj.owner;
+          }
           items.push(obj);
         } catch (_) {}
       }
@@ -3846,6 +4022,7 @@
   function txMatchesSankey(t, f) {
     if (!f) return true;
     if (f.kind === 'income') return t.type === 'income';
+    if (f.kind === 'owner') return txOwner(t) === f.key;
     if (f.kind === 'category') {
       if (f.key === 'ETF / Savings') return t.type === 'invest' || t.category === 'ETF / Savings';
       return t.category === f.key;
@@ -3968,8 +4145,8 @@
     if (!shown.length) {
       const loanEmptyTitle = loanFilter === 'open' ? 'No open loans' : (loanFilter === 'settled' ? 'No settled loans yet' : 'No loans here yet');
       const loanEmptySub = loanFilter === 'settled'
-        ? 'Loans marked Repaid will collect here.'
-        : 'Record money you lent (receivable) or borrowed (qarz). It stays out of your 50/30/20 budget.';
+        ? 'Loans you mark Repaid show here.'
+        : 'Log money you lent or borrowed (qarz). It stays out of your 50/30/20 budget.';
       const loanEmptyActions = [];
       if (loanFilter !== 'all') {
         loanEmptyActions.push({ label: 'Show all loans', primary: true, onClick: function() {
@@ -4322,6 +4499,7 @@
 
   function buildTxEditorHtml(t) {
     const type = t.type === 'income' || t.type === 'invest' ? t.type : 'expense';
+    const owner = txOwner(t);
     const cats = txCatOptions(type);
     const cat = cats.indexOf(t.category) >= 0 ? t.category : cats[0];
     const catOpts = cats.map(function(c) {
@@ -4340,6 +4518,13 @@
         '</select></label>' +
         '<label class="tx-edit-field">Category<select class="field tx-edit-input" data-edit="category"' + (cats.length <= 1 ? ' disabled' : '') + '>' + catOpts + '</select></label>' +
       '</div>' +
+      '<div class="tx-edit-row tx-edit-owner"' + (type === 'income' ? '' : ' hidden') + '>' +
+        '<label class="tx-edit-field">Owner<select class="field tx-edit-input" data-edit="owner">' +
+          '<option value="me"' + (owner === 'me' ? ' selected' : '') + '>Mine (Hasanboi)</option>' +
+          '<option value="husanjon"' + (owner === 'husanjon' ? ' selected' : '') + '>Husanjon</option>' +
+        '</select></label>' +
+        '<span class="tx-edit-hint">Tag income as Husanjon to split it from yours</span>' +
+      '</div>' +
       '<div class="tx-edit-actions">' +
         '<button class="btn btn-key" type="submit">Save</button>' +
         '<button class="btn" type="button" data-edit-cancel>Cancel</button>' +
@@ -4353,6 +4538,8 @@
     if (!form) return;
     const typeSel = form.querySelector('[data-edit="type"]');
     const catSel = form.querySelector('[data-edit="category"]');
+    const ownerSel = form.querySelector('[data-edit="owner"]');
+    const ownerRow = form.querySelector('.tx-edit-owner');
     const titleInp = form.querySelector('[data-edit="title"]');
     const amtInp = form.querySelector('[data-edit="amount"]');
     const syncCats = function() {
@@ -4362,6 +4549,7 @@
       catSel.innerHTML = cats.map(function(c) { return '<option value="' + esc(c) + '">' + esc(catLabel(c)) + '</option>'; }).join('');
       if (cats.indexOf(prev) >= 0) catSel.value = prev;
       catSel.disabled = cats.length <= 1;
+      if (ownerRow) ownerRow.hidden = type !== 'income';
     };
     typeSel.addEventListener('change', syncCats);
     form.querySelector('[data-edit-cancel]').addEventListener('click', function() { cancelEditTx(); });
@@ -4386,6 +4574,8 @@
       }
       const edited = { id: t.id, type: type, category: category, amount: Math.round(amount * 10000) / 10000, date: t.date, title: title };
       if (t.recurring === true) edited.recurring = true;
+      if (t.note) edited.note = t.note;
+      if (type === 'income' && ownerSel && ownerSel.value === 'husanjon') edited.owner = 'husanjon';
       saveTxRecord(edited);
       editingTxId = null;
       render();
@@ -4397,7 +4587,8 @@
     const scope = compact ? 'recent' : 'ledger';
     const row = document.createElement('div');
     const editing = editingTxId === t.id && editingScope === scope;
-    row.className = 'tx-row' + (compact ? ' compact' : '') + (editing ? ' editing' : '');
+    const isHus = txOwner(t) === 'husanjon';
+    row.className = 'tx-row' + (compact ? ' compact' : '') + (editing ? ' editing' : '') + (isHus ? ' tx-hus' : '');
     row.setAttribute('data-tx-id', t.id);
     if (editing) {
       row.innerHTML = buildTxEditorHtml(t);
@@ -4406,15 +4597,15 @@
     }
     row.setAttribute('role', 'button');
     row.setAttribute('tabindex', '0');
-    row.setAttribute('aria-label', t.title + ' — ' + txTypeName(t.type) + ', ' + fmt(t.amount) + '. Activate to edit.');
+    row.setAttribute('aria-label', t.title + ' — ' + (isHus ? 'Husanjon income' : txTypeName(t.type)) + ', ' + fmt(t.amount) + '. Activate to edit.');
     const sign = t.type === 'income' ? '+' : '-';
-    const amtClass = t.type === 'income' ? 'tx-amt amt-pos' : 'tx-amt';
+    const amtClass = isHus ? 'tx-amt amt-hus' : (t.type === 'income' ? 'tx-amt amt-pos' : 'tx-amt');
     const iconName = t.type === 'income' ? 'Income' : (t.type === 'invest' ? 'ETF / Savings' : t.category);
     row.innerHTML =
       '<div class="tx-left">' +
-        '<span class="tx-ic">' + catIconSvg(iconName) + '</span>' +
+        '<span class="tx-ic' + (isHus ? ' tx-ic-hus' : '') + '">' + catIconSvg(iconName) + '</span>' +
         '<div style="min-width:0">' +
-          '<div class="tx-title"></div>' +
+          '<div class="tx-title-row"><div class="tx-title"></div>' + (isHus ? '<span class="owner-badge" title="Husanjon income">Husanjon</span>' : '') + '</div>' +
           '<div class="tx-meta">' + esc(t.date) + ' · ' + esc(t.category) + (t.recurring ? ' · <span class="recurring-tag" title="Recurring monthly bill">↻ monthly</span>' : '') + '</div>' +
         '</div>' +
       '</div>' +
@@ -4492,7 +4683,10 @@
 
   function duplicateTx(t) {
     const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    saveTxRecord({ id: id, type: t.type, category: t.category, amount: t.amount, date: todayYmd(), title: t.title });
+    const copy = { id: id, type: t.type, category: t.category, amount: t.amount, date: todayYmd(), title: t.title };
+    if (t.note) copy.note = t.note;
+    if (txOwner(t) === 'husanjon') copy.owner = 'husanjon';
+    saveTxRecord(copy);
     render();
     showSyncToast('Duplicated “' + shortTitle(t.title) + '” · today');
   }
@@ -4555,7 +4749,7 @@
     if (sub) sub.textContent = recent.length ? ('Latest ' + recent.length + ' of ' + txs.length + ' entries') : 'No entries yet';
     listEl.innerHTML = '';
     if (!recent.length) {
-      listEl.innerHTML = '<div class="empty">No transactions yet — tap ＋ Add to log your first entry.</div>';
+      listEl.innerHTML = '<div class="empty">No transactions yet. Tap ＋ Add to log one.</div>';
     } else {
       for (const t of recent) listEl.appendChild(buildTxRow(t, true));
     }
@@ -4611,6 +4805,42 @@
     if (elV) { elV.style.setProperty('--spark-d', '360ms'); elV.innerHTML = buildSparkline(hist('sav').concat([invest]), '#BF5AF2', 'sparkGradInvest'); primeLineDraw(elV); }
   }
 
+  function renderHeroSplit(c) {
+    const box = document.getElementById('heroSplit');
+    if (!box) return;
+    const hus = (c && c.incomeHus) || 0;
+    const show = hus > 0;
+    if (box.hidden === show) box.hidden = !show;
+    if (!show) return;
+    const mine = (c && c.incomeMine) || 0;
+    const total = mine + hus;
+    const mePct = total > 0 ? Math.round((mine / total) * 1000) / 10 : 0;
+    const husPct = total > 0 ? Math.round((hus / total) * 1000) / 10 : 0;
+    const valTxt = function(v) { return (bigFigure(v) && isTightScreen()) ? fmtCompact(v) : fmt(v); };
+    const meVal = document.getElementById('hsMeVal');
+    const husVal = document.getElementById('hsHusVal');
+    const mePctEl = document.getElementById('hsMePct');
+    const husPctEl = document.getElementById('hsHusPct');
+    if (meVal) { meVal.textContent = valTxt(mine); meVal.setAttribute('title', fmt(mine)); }
+    if (husVal) { husVal.textContent = valTxt(hus); husVal.setAttribute('title', fmt(hus)); }
+    if (mePctEl) mePctEl.textContent = '· ' + mePct + '%'; 
+    if (husPctEl) husPctEl.textContent = '· ' + husPct + '%'; 
+    const meBar = document.getElementById('hsMeBar');
+    const husBar = document.getElementById('hsHusBar');
+    if (meBar) { meBar.hidden = !(mine > 0); meBar.style.flexGrow = mine > 0 ? String(Math.max(2, mePct)) : '0'; }
+    if (husBar) { husBar.hidden = !(hus > 0); husBar.style.flexGrow = hus > 0 ? String(Math.max(2, husPct)) : '0'; }
+    const track = document.getElementById('hsTrack');
+    if (track) track.setAttribute('aria-label', 'Income split — Hasanboi ' + fmt(mine) + ' (' + mePct + '%), Husanjon ' + fmt(hus) + ' (' + husPct + '%)');
+  }
+
+  function syncOwnerChips() {
+    const wrap = document.getElementById('ownerChips');
+    if (!wrap) return;
+    wrap.querySelectorAll('.chip').forEach(function(c) {
+      c.classList.toggle('active', (c.getAttribute('data-owner-filter') || 'all') === ownerFilter);
+    });
+  }
+
   function render() {
     const liveInput = (window.performance && performance.now ? performance.now() : Date.now()) < rapidInputUntil;
     if (!pendingChartAnim) endChartEntrance();
@@ -4622,12 +4852,16 @@
     const wantsTargetPct = Math.round(((100 - savTargetPct) - needsTargetPct) * 10) / 10;
 
     let income = 0, expense = 0, invest = 0;
+    let incomeMine = 0, incomeHus = 0;
     const catTotals = {};
     for (const c of Object.keys(CATEGORIES)) catTotals[c] = 0;
 
     let needs = 0, wants = 0, savings = 0;
     for (const t of txs) {
-      if (t.type === 'income') income += t.amount;
+      if (t.type === 'income') {
+        income += t.amount;
+        if (txOwner(t) === 'husanjon') incomeHus += t.amount; else incomeMine += t.amount;
+      }
       else if (t.type === 'invest') {
         invest += t.amount;
         savings += t.amount;
@@ -4777,13 +5011,16 @@
       safeDaily: safeDaily, spentPct: spentPct, pace: pace,
       noData: !(income > 0 || expense > 0 || invest > 0),
       savTargetPct: savTargetPct,
+      incomeMine: incomeMine, incomeHus: incomeHus, hasHus: incomeHus > 0,
       allocTargets: { needs: needsTargetPct, wants: wantsTargetPct, savings: savTargetPct }
     };
     const tgtLbl = document.getElementById('safeTargetLbl');
     if (tgtLbl) tgtLbl.textContent = savTargetPct + '% Savings Target';
     ctx.insights = computeInsights(ctx);
     lastCtx = ctx;
+    if (shortcutsIsOpen()) renderFormulaDiagram(ctx);
 
+    renderHeroSplit(ctx);
     renderSafe(ctx);
     renderNetWorth(ctx);
     renderSankey(ctx);
@@ -4798,10 +5035,17 @@
     if (editingCat) renderCapSheet();
     syncPersonaUI();
 
-    // Ledger (type chip + Sankey filter + chart-month filter + search)
+    // Ledger (type chip + owner chip + Sankey filter + chart-month filter + search)
+    const hasHusTx = txs.some(function(t) { return txOwner(t) === 'husanjon'; });
+    if (!hasHusTx && ownerFilter !== 'all') ownerFilter = 'all';
+    const ownerChipsEl = document.getElementById('ownerChips');
+    if (ownerChipsEl) ownerChipsEl.hidden = !hasHusTx;
+    syncOwnerChips();
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const filtered = txs.filter(t => {
       if (activeFilter !== 'all' && t.type !== activeFilter) return false;
+      if (ownerFilter === 'me' && txOwner(t) === 'husanjon') return false;
+      if (ownerFilter === 'husanjon' && txOwner(t) !== 'husanjon') return false;
       if (sankeyFilter && !txMatchesSankey(t, sankeyFilter)) return false;
       if (chartMonthFilter && String(t.date || '').slice(0, 7) !== chartMonthFilter.key) return false;
       if (q && !t.title.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
@@ -4813,7 +5057,7 @@
     destroyHairline('riffleLedger');
     txEl.innerHTML = '';
     if (!filtered.length) {
-      const hasQuery = !!q || activeFilter !== 'all' || !!sankeyFilter || !!chartMonthFilter;
+      const hasQuery = !!q || activeFilter !== 'all' || ownerFilter !== 'all' || !!sankeyFilter || !!chartMonthFilter;
       const rawQuery = document.getElementById('searchInput').value.trim();
       const monthHasTx = chartMonthFilter ? txs.some(function(t) { return String(t.date || '').slice(0, 7) === chartMonthFilter.key; }) : true;
       const ledgerEmptyActions = [];
@@ -4823,9 +5067,9 @@
         title: hasQuery ? 'No matching transactions' : 'No transactions yet',
         sub: hasQuery
           ? (chartMonthFilter && !monthHasTx
-              ? chartMonthFilter.label + ' is a historical summary month — no ledger entries are stored for it. Clear the filters to see every entry.'
-              : ((rawQuery ? 'Nothing matches “' + rawQuery + '”' : 'No entries in this filter yet') + '. Clear the filters or log a new entry.'))
-          : 'Tap Add entry to log your first income, expense or ETF purchase.',
+              ? chartMonthFilter.label + ' is a summary month. It has no ledger entries. Clear the filters to see all entries.'
+              : ((rawQuery ? 'Nothing matches “' + rawQuery + '”.' : 'No entries in this filter.') + ' Clear the filters or add an entry.'))
+          : 'Tap Add entry to log income, an expense or an ETF purchase.',
         actions: ledgerEmptyActions
       });
       txEl.appendChild(ledgerEmpty.wrap);
@@ -5320,7 +5564,7 @@
       countTo(runwayEl, runway, function(v) { return v.toFixed(1) + ' mo'; }, forceZero);
     } else {
       runwayEl.textContent = '∞ (no burn)';
-      runwayEl.setAttribute('title', 'No expenses logged this month — nothing is burning, so runway is unlimited');
+      runwayEl.setAttribute('title', 'No expenses this month. Runway is unlimited.');
     }
     document.getElementById('burnRate').textContent = fmt(burnDaily) + ' / day';
 
@@ -5620,7 +5864,7 @@
     } else if (leftover < -0.005) {
       buckets.push({ id: 'deficit', name: BUCKETS.deficit.name, value: -leftover, color: BUCKETS.deficit.color, children: [] });
     }
-    return { income: c.income, out: outTotal, buckets: buckets };
+    return { income: c.income, out: outTotal, buckets: buckets, mine: c.incomeMine || 0, hus: c.incomeHus || 0 };
   }
 
   function ribbonPath(x1, y1a, y1b, x2, y2a, y2b) {
@@ -5651,7 +5895,14 @@
     const W = 420, PAD_T = 40, PAD_B = 8, GAP = 32;
     // UZS amounts carry 2-3 more digits: shift the columns left and tighten labels so nothing clips at x=420.
     const uzsLabels = currency === 'UZS';
-    const X_LEFT = 6, W_LEFT = 9, X_MID = uzsLabels ? 132 : 166, W_MID = 9, X_RIGHT = uzsLabels ? 240 : 306, W_RIGHT = 8;
+    // When Husanjon income is present, add a source column (Hasanboi | Husanjon) feeding Total Income.
+    const split = m.hus > 0;
+    const X_SRC = 4, W_SRC = 8, SRC_GAP = 36;
+    const X_LEFT = split ? (uzsLabels ? 94 : 92) : 6, W_LEFT = 9;
+    const X_MID = split ? (uzsLabels ? 140 : 170) : (uzsLabels ? 132 : 166), W_MID = 9;
+    const X_RIGHT = split ? (uzsLabels ? 244 : 306) : (uzsLabels ? 240 : 306), W_RIGHT = 8;
+    const srcFmt = function(v) { return uzsLabels ? fmtCompact(v) : fmt(v); };
+    const tiFmt = function(v) { return (split && uzsLabels) ? fmtCompact(v) : fmt(v); };
 
     const rightNodes = [];
     m.buckets.forEach(function(b) {
@@ -5699,8 +5950,30 @@
     const leftH = Math.max(6, Math.min(sumBucketH, c.income * scale));
     const leftTop = gridTop + (gridBottom - gridTop - leftH) / 2;
 
+    // Income source nodes: Hasanboi + Husanjon (split) feeding the Total Income node.
+    const sourceNodes = [];
+    if (split) {
+      if (m.mine > 0) {
+        const avail = Math.max(16, leftH - SRC_GAP);
+        const meH = Math.max(8, Math.min(avail - 8, avail * (m.mine / c.income)));
+        const husH = Math.max(8, avail - meH);
+        sourceNodes.push({ id: 'owner:me', label: 'Hasanboi', value: m.mine, color: 'var(--green)', y: leftTop, h: meH });
+        sourceNodes.push({ id: 'owner:husanjon', label: 'Husanjon', value: m.hus, color: 'var(--indigo)', y: leftTop + meH + SRC_GAP, h: husH });
+      } else {
+        sourceNodes.push({ id: 'owner:husanjon', label: 'Husanjon', value: m.hus, color: 'var(--indigo)', y: leftTop, h: leftH });
+      }
+    }
+
     const flows = [];
     const comp = sumBucketH > 0 ? leftH / sumBucketH : 1;
+    if (split) {
+      let srcSlot = leftTop;
+      sourceNodes.forEach(function(sn) {
+        const th = leftH * (sn.value / c.income);
+        flows.push({ from: sn.id, to: 'income', value: sn.value, x1: X_SRC + W_SRC, y1a: sn.y, y1b: sn.y + sn.h, x2: X_LEFT, y2a: srcSlot, y2b: srcSlot + th, color: sn.color });
+        srcSlot += th;
+      });
+    }
     let slot = leftTop;
     grid.forEach(function(g) {
       const th = g.h * comp;
@@ -5717,6 +5990,7 @@
     });
 
     skNames['income'] = { label: 'Total Income', color: 'var(--key)', value: c.income };
+    sourceNodes.forEach(function(sn) { skNames[sn.id] = { label: sn.label, color: sn.color, value: sn.value }; });
     grid.forEach(function(g) { skNames[g.b.id] = { label: g.b.name, color: g.b.color, value: g.b.value }; });
     rightNodes.forEach(function(n) { skNames[n.id] = { label: n.label, color: n.color, value: n.value }; });
 
@@ -5728,7 +6002,7 @@
     flows.forEach(function(f) {
       const key = 'flow|' + f.from + '>' + f.to;
       skIndex[key] = { kind: 'flow', id: key, from: f.from, to: f.to, value: f.value };
-      const dly = f.from === 'income' ? (60 + (lf++) * 70) : (250 + (rf++) * 55);
+      const dly = (f.from === 'income' || f.to === 'income') ? (60 + (lf++) * 70) : (250 + (rf++) * 55);
       out += '<path class="sk-el sk-flow" data-sk="' + esc(key) + '" style="--sk:' + f.color + ';--d:' + dly + 'ms" d="' + ribbonPath(f.x1, f.y1a, f.y1b, f.x2, f.y2a, f.y2b) + '"/>';
     });
 
@@ -5738,8 +6012,8 @@
       let s = '<g class="sk-el" data-sk="' + esc(key) + '" style="--d:' + (dly || 0) + 'ms">';
       const hitH = Math.max(h + 8, 20);
       const hitY = y - (hitH - h) / 2;
-      if (pos === 'left') {
-        s += '<rect class="sk-hit" x="0" y="' + (y - 28).toFixed(1) + '" width="88" height="' + (28 + h).toFixed(1) + '" rx="6"/>';
+      if (pos === 'left' || pos === 'src') {
+        s += '<rect class="sk-hit" x="0" y="' + (y - 28).toFixed(1) + '" width="' + (pos === 'src' ? 86 : 88) + '" height="' + (28 + h).toFixed(1) + '" rx="6"/>';
       } else if (pos === 'mid') {
         s += '<rect class="sk-hit" x="' + (x - 4) + '" y="' + hitY.toFixed(1) + '" width="' + (w + 8) + '" height="' + hitH.toFixed(1) + '" rx="6"/>';
         s += '<rect class="sk-hit" x="' + (x - 2) + '" y="' + (y - 29).toFixed(1) + '" width="112" height="27" rx="6"/>';
@@ -5749,8 +6023,11 @@
       }
       s += '<rect class="sk-node" x="' + x + '" y="' + y.toFixed(1) + '" width="' + w + '" height="' + Math.max(2, h).toFixed(1) + '" rx="' + Math.min(4, Math.max(1, h / 2)).toFixed(1) + '" style="--sk:' + color + '"/>';
       if (pos === 'left') {
-        s += '<text class="sk-sub" x="' + x + '" y="' + (y - 22).toFixed(1) + '" font-size="11">Total Income</text>';
-        s += '<text class="sk-label" x="' + x + '" y="' + (y - 6).toFixed(1) + '" font-size="14">' + esc(fmt(value)) + '</text>';
+        s += '<text class="sk-sub" x="' + x + '" y="' + (y - 22).toFixed(1) + '" font-size="' + (split ? 10.5 : 11) + '">Total Income</text>';
+        s += '<text class="sk-label" x="' + x + '" y="' + (y - 6).toFixed(1) + '" font-size="' + (split ? (uzsLabels ? 12 : 12.5) : 14) + '">' + esc(tiFmt(value)) + '</text>';
+      } else if (pos === 'src') {
+        s += '<text class="sk-sub" x="' + x + '" y="' + (y - 21).toFixed(1) + '" font-size="' + (uzsLabels ? 10 : 11) + '">' + esc(label) + '</text>';
+        s += '<text class="sk-label" x="' + x + '" y="' + (y - 6).toFixed(1) + '" font-size="' + (uzsLabels ? 10.5 : 12) + '">' + esc(srcFmt(value)) + '</text>';
       } else if (pos === 'mid') {
         s += '<text class="sk-label" x="' + (x + 2) + '" y="' + (y - 17).toFixed(1) + '" font-size="' + (uzsLabels ? 11.5 : 12) + '">' + esc(label) + '</text>';
         s += '<text class="sk-sub" x="' + (x + 2) + '" y="' + (y - 4).toFixed(1) + '" font-size="' + (uzsLabels ? 9.5 : 11) + '">' + esc(fmt(value)) + ' · ' + pctStr(value) + '%</text>';
@@ -5765,10 +6042,14 @@
       return s;
     }
 
-    out += nodeSvg('income', 'Total Income', c.income, 'var(--key)', X_LEFT, leftTop, W_LEFT, leftH, 'left', 0);
-    grid.forEach(function(g, gi) { out += nodeSvg(g.b.id, g.b.name, g.b.value, g.b.color, X_MID, g.y, W_MID, g.h, 'mid', 110 + gi * 60); });
+    if (split) sourceNodes.forEach(function(sn, si) { out += nodeSvg(sn.id, sn.label, sn.value, sn.color, X_SRC, sn.y, W_SRC, sn.h, 'src', 40 + si * 50); });
+    out += nodeSvg('income', 'Total Income', c.income, 'var(--key)', X_LEFT, leftTop, W_LEFT, leftH, 'left', split ? 70 : 0);
+    grid.forEach(function(g, gi) { out += nodeSvg(g.b.id, g.b.name, g.b.value, g.b.color, X_MID, g.y, W_MID, g.h, 'mid', (split ? 140 : 110) + gi * 60); });
     rightNodes.forEach(function(n, ni) { out += nodeSvg(n.id, n.label, n.value, n.color, X_RIGHT, n.y, W_RIGHT, n.h, 'right', 320 + ni * 35); });
 
+    svg.setAttribute('aria-label', split
+      ? 'Sankey diagram of Hasanboi and Husanjon income flowing into total income, then needs, wants, savings and categories'
+      : 'Sankey diagram of income flowing to needs, wants, savings and categories');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', String(W));
     svg.setAttribute('height', String(H));
@@ -5832,6 +6113,8 @@
       titleEl.textContent = n.label;
       let extra = '';
       if (e.id === 'income') {
+        extra = ' · total'; 
+      } else if (e.id.indexOf('owner:') === 0) {
         extra = ' · source';
       } else if (e.id.indexOf('cat:') === 0) {
         for (const k in skIndex) {
@@ -5881,23 +6164,23 @@
       out.push({
         sev: 'alert', score: 100,
         title: t.cat + ' is ' + fmt(t.over) + ' over its ' + fmt(t.cap) + ' cap',
-        body: 'You\'ve spent ' + fmt(t.spent) + ' (' + Math.round(t.r * 100) + '% of cap) with ' + c.daysLeft + ' days left' + (over.length > 1 ? ' — ' + over.length + ' categories are over cap, ' + fmt(totalOver) + ' in total.' : '.'),
-        action: 'Trim ' + fmt(totalOver) + ' to bring every category back under its cap.'
+        body: 'Spent ' + fmt(t.spent) + ' (' + Math.round(t.r * 100) + '% of cap). ' + c.daysLeft + ' days left.' + (over.length > 1 ? ' ' + over.length + ' categories are over cap by ' + fmt(totalOver) + ' in total.' : ''),
+        action: 'Cut ' + fmt(totalOver) + ' to bring every category back under its cap.'
       });
     } else if (near.length) {
       const t = near[0];
       out.push({
         sev: 'warn', score: 70,
         title: t.cat + ' is at ' + Math.round(t.r * 100) + '% of its cap',
-        body: 'You\'ve spent ' + fmt(t.spent) + ' of ' + fmt(t.cap) + ' — ' + fmt(t.left) + ' left' + (near.length > 1 ? ', and ' + (near.length - 1) + ' other categor' + (near.length > 2 ? 'ies are' : 'y is') + ' also at 85%+.' : ' with ' + c.daysLeft + ' days to go.'),
+        body: 'Spent ' + fmt(t.spent) + ' of ' + fmt(t.cap) + '. ' + fmt(t.left) + ' left' + (near.length > 1 ? '. ' + (near.length - 1) + ' more ' + (near.length > 2 ? 'categories are' : 'category is') + ' at 85%+.' : ' with ' + c.daysLeft + ' days to go.'),
         action: 'Keep ' + t.cat + ' under ' + fmt(t.left / Math.max(1, c.daysLeft)) + ' a day for the rest of the month.'
       });
     } else if (c.expense > 0 && c.totalCap > 0) {
       out.push({
         sev: 'good', score: 50,
-        title: 'All categories are sitting inside their caps',
-        body: 'You\'ve used ' + c.utilPct + '% of your ' + fmt(c.totalCap) + ' cap budget, so ' + fmt(Math.max(0, c.totalCap - c.expense)) + ' is still free.',
-        action: 'You\'ve got room to spend up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' days left.'
+        title: 'All categories are inside their caps',
+        body: 'You used ' + c.utilPct + '% of your ' + fmt(c.totalCap) + ' cap budget. ' + fmt(Math.max(0, c.totalCap - c.expense)) + ' is still free.',
+        action: 'Spend up to ' + fmt(c.safeDaily) + ' a day for the ' + c.daysLeft + ' days left.'
       });
     }
 
@@ -5924,9 +6207,9 @@
     if (anomaly) {
       out.push({
         sev: 'warn', score: 80,
-        title: 'Heads up: ' + anomaly.cat + ' charge is ' + (Math.round(anomaly.ratio * 10) / 10) + '× your usual',
-        body: anomaly.t.title + ' on ' + anomaly.t.date + ' was ' + fmt(anomaly.t.amount) + ' against your ' + fmt(anomaly.avg) + ' average ' + anomaly.cat + ' entry (' + pct(anomaly.t.amount) + '% of income).',
-        action: 'Double-check it\'s a one-off before trusting this month\'s forecast.'
+        title: 'Check: ' + anomaly.cat + ' charge is ' + (Math.round(anomaly.ratio * 10) / 10) + '× your usual',
+        body: anomaly.t.title + ' on ' + anomaly.t.date + ' cost ' + fmt(anomaly.t.amount) + '. Your ' + anomaly.cat + ' average is ' + fmt(anomaly.avg) + ' (' + pct(anomaly.t.amount) + '% of income).',
+        action: 'Confirm it is a one-off before you trust this month\'s forecast.'
       });
     }
 
@@ -5942,9 +6225,9 @@
       const cap = c.caps[topCat];
       out.push({
         sev: 'info', score: 45,
-        title: topCat + ' is your biggest line — ' + share + '% of spending',
-        body: fmt(topVal) + ' of ' + fmt(c.expense) + ' total expenses (' + pct(topVal) + '% of income), using ' + (cap > 0 ? Math.round((topVal / cap) * 100) + '% of its cap' : 'no cap set') + '.',
-        action: 'A 10% trim here frees ' + fmt(topVal * 0.1) + ' a month.'
+        title: topCat + ' is your top expense — ' + share + '% of spending',
+        body: fmt(topVal) + ' of ' + fmt(c.expense) + ' in expenses (' + pct(topVal) + '% of income). ' + (cap > 0 ? 'It uses ' + Math.round((topVal / cap) * 100) + '% of its cap.' : 'No cap is set.'),
+        action: 'Cut 10% here to free ' + fmt(topVal * 0.1) + ' a month.'
       });
     }
 
@@ -5956,16 +6239,16 @@
       if (c.savingsRate >= tgt) {
         out.push({
           sev: 'good', score: 60,
-          title: 'Savings rate ' + c.savingsRate + '% is ahead of your ' + tgt + '% target',
-          body: 'Net cash flow of ' + fmt(c.netCashFlow) + ' is ' + fmt(diff) + ' ahead of the ' + tgt + '% benchmark (' + fmt(bench) + '). You\'ve invested ' + fmt(c.invest) + ' this month.',
-          action: c.invest < bench ? 'Move ' + fmt(bench - c.invest) + ' more into ETF / savings to fund the target for real.' : 'Nice — consider sending the surplus to your ETF or cash reserve.'
+          title: 'Savings rate ' + c.savingsRate + '% beats your ' + tgt + '% target',
+          body: 'Net cash flow is ' + fmt(c.netCashFlow) + '. That is ' + fmt(diff) + ' above the ' + tgt + '% target (' + fmt(bench) + '). You invested ' + fmt(c.invest) + ' this month.',
+          action: c.invest < bench ? 'Move ' + fmt(bench - c.invest) + ' more into ETF / savings to fund the target.' : 'Move the surplus to your ETF or cash reserve.'
         });
       } else {
         out.push({
           sev: c.savingsRate < 0 ? 'alert' : 'warn', score: 90,
-          title: 'Savings rate ' + c.savingsRate + '% is ' + (Math.round((tgt - c.savingsRate) * 10) / 10) + ' pts shy of your ' + tgt + '% target',
-          body: 'Net cash flow is ' + fmt(c.netCashFlow) + ' against a ' + tgt + '% benchmark of ' + fmt(bench) + '.',
-          action: 'Free up ' + fmt(bench - c.netCashFlow) + ' this month — Wants of ' + fmt(c.wants) + ' is your easiest lever.'
+          title: 'Savings rate ' + c.savingsRate + '% is ' + (Math.round((tgt - c.savingsRate) * 10) / 10) + ' pts below your ' + tgt + '% target',
+          body: 'Net cash flow is ' + fmt(c.netCashFlow) + '. The ' + tgt + '% target needs ' + fmt(bench) + '.',
+          action: 'Free up ' + fmt(bench - c.netCashFlow) + ' this month. Wants of ' + fmt(c.wants) + ' is your easiest cut.'
         });
       }
     }
@@ -5976,9 +6259,9 @@
       const fixPct = totalExp > 0 ? Math.round((c.needs / totalExp) * 100) : 0;
       out.push({
         sev: 'info', score: 40,
-        title: 'Fixed costs make up ' + fixPct + '% of your spending',
-        body: 'Needs ' + fmt(c.needs) + ' (' + pct(c.needs) + '% of income) vs. Wants ' + fmt(c.wants) + ' (' + pct(c.wants) + '%). Wants are where you have the most wiggle room.',
-        action: 'Trimming Wants by 25% frees ' + fmt(c.wants * 0.25) + ' a month (' + fmt(c.wants * 0.25 * 12) + ' a year).'
+        title: 'Fixed costs are ' + fixPct + '% of your spending',
+        body: 'Needs ' + fmt(c.needs) + ' (' + pct(c.needs) + '% of income) vs. Wants ' + fmt(c.wants) + ' (' + pct(c.wants) + '%). Wants give you the most room to cut.',
+        action: 'Cut Wants by 25% to free ' + fmt(c.wants * 0.25) + ' a month (' + fmt(c.wants * 0.25 * 12) + ' a year).'
       });
     }
 
@@ -5996,7 +6279,7 @@
     lastInsightsSig = sig;
     if (!list.length) {
       el.classList.remove('ins-reveal');
-      el.innerHTML = '<div class="empty">Add income and expenses to generate insights.</div>';
+      el.innerHTML = '<div class="empty">Add income and expenses. Insights show here.</div>';
       return;
     }
     const sevColor = { alert: 'var(--red)', warn: 'var(--amber)', good: 'var(--green)', info: 'var(--blue)' };
@@ -6104,7 +6387,16 @@
       h += '<tr><td>' + a.name + '</td><td class="num">' + a.target + '%</td><td class="num">' + esc(fmt(targetAmt)) + '</td><td class="num">' + esc(fmt(a.val)) + '</td><td class="num">' + actualPct + '%</td><td class="' + cls + '">' + status + '</td></tr>';
     });
     h += '<tr class="st-total"><td>Total Income</td><td class="num">100%</td><td class="num">' + esc(fmt(c.income)) + '</td><td class="num">' + esc(fmt(c.needs + c.wants + c.savings)) + '</td><td class="num">' + (c.income > 0 ? Math.round(((c.needs + c.wants + c.savings) / c.income) * 1000) / 10 : 0) + '%</td><td>' + (c.income - c.needs - c.wants - c.savings >= 0 ? 'Surplus ' + esc(fmt(c.income - c.needs - c.wants - c.savings)) : 'Shortfall ' + esc(fmt(c.needs + c.wants + c.savings - c.income))) + '</td></tr>';
-    h += '</table></section>';
+    h += '</table>';
+    if (c.incomeHus > 0) {
+      const meP = c.income > 0 ? Math.round((c.incomeMine / c.income) * 1000) / 10 : 0;
+      const husP = c.income > 0 ? Math.round((c.incomeHus / c.income) * 1000) / 10 : 0;
+      h += '<div class="st-two" style="margin-top:10px;">';
+      h += '<div class="st-box"><h3>Income · Hasanboi</h3><div class="st-big">' + esc(fmt(c.incomeMine)) + '</div><div class="st-muted">' + meP + '% of total income</div></div>';
+      h += '<div class="st-box"><h3>Income · Husanjon</h3><div class="st-big">' + esc(fmt(c.incomeHus)) + '</div><div class="st-muted">' + husP + '% of total income</div></div>';
+      h += '</div>';
+    }
+    h += '</section>';
 
     // 03 Category caps vs actuals
     h += '<section class="st-section"><h2>03 · Category Caps vs. Actuals</h2>';
@@ -6295,7 +6587,7 @@
     if (!list.length) {
       const empty = document.createElement('div');
       empty.className = 'cap-empty';
-      empty.innerHTML = catIconSvg(cat) + '<span>No entries in this category this month</span>';
+      empty.innerHTML = catIconSvg(cat) + '<span>No entries for this category this month</span>';
       tl.appendChild(empty);
       return;
     }
@@ -6444,13 +6736,15 @@
       return;
     }
     const ym = todayYmd().slice(0, 7);
-    const sig = function(t) { return [String(t.title || '').trim().toLowerCase(), t.type, t.category, Number(t.amount).toFixed(2)].join('|'); };
+    const sig = function(t) { return [String(t.title || '').trim().toLowerCase(), t.type, t.category, Number(t.amount).toFixed(2), txOwner(t)].join('|'); };
     const seen = new Set(all.filter(function(t) { return String(t.date || '').slice(0, 7) === ym; }).map(sig));
     const created = [];
     templates.forEach(function(tpl) {
       const k = sig(tpl);
       if (seen.has(k)) return;
       const copy = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type: tpl.type, category: tpl.category, amount: tpl.amount, date: todayYmd(), title: tpl.title, recurringFrom: tpl.id };
+      if (tpl.note) copy.note = tpl.note;
+      if (txOwner(tpl) === 'husanjon') copy.owner = 'husanjon';
       try { localStorage.setItem('bt_tx_' + copy.id, JSON.stringify(copy)); localStorage.removeItem('bt_del_' + copy.id); } catch (_) {}
       seen.add(k);
       created.push(copy);
@@ -6463,6 +6757,23 @@
     showSyncToast('Logged ' + created.length + ' fixed bill' + (created.length === 1 ? '' : 's') + ' for ' + new Date().toLocaleDateString('en-US', { month: 'long' }));
   }
 
+  let txFormOwner = 'me';
+  function syncOwnerForm(reset) {
+    const ty = document.getElementById('fType');
+    const row = document.getElementById('fOwnerRow');
+    const seg = document.getElementById('fOwnerSeg');
+    if (reset) txFormOwner = 'me';
+    const isIncome = !!(ty && ty.value === 'income');
+    if (!isIncome) txFormOwner = 'me';
+    if (row) row.hidden = !isIncome;
+    if (seg) {
+      seg.querySelectorAll('.owner-seg-btn').forEach(function(b) {
+        const on = b.getAttribute('data-owner') === txFormOwner;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+  }
   function openTxSheet() {
     document.getElementById('fDate').value = todayYmd();
     const ty = document.getElementById('fType');
@@ -6470,10 +6781,13 @@
     if (ty && cat && ty.value === 'expense') cat.value = lastUsedCat();
     syncQuickAddLabels();
     syncTxAmtField();
+    syncOwnerForm(true);
     setSheetOpen('txSheet', true);
   }
   function clearLedgerFilters(noRender) {
     activeFilter = 'all';
+    ownerFilter = 'all';
+    syncOwnerChips();
     sankeyFilter = null;
     chartMonthFilter = null;
     skPinned = null;
@@ -6506,13 +6820,16 @@
     if (!isFinite(amount) || amount <= 0 || !title) return;
     const recurring = !!(document.getElementById('fRecurring') && document.getElementById('fRecurring').checked);
     const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const owner = type === 'income' && txFormOwner === 'husanjon' ? 'husanjon' : 'me';
     const obj = { id: id, type: type, category: category, amount: amount, date: date, title: title };
     if (recurring) obj.recurring = true;
+    if (owner === 'husanjon') obj.owner = 'husanjon';
     saveTxRecord(obj);
     if (type === 'expense') rememberCat(category);
     document.getElementById('txForm').reset();
     setSheetOpen('txSheet', false);
     syncTxAmtField();
+    syncOwnerForm(true);
     render();
     showSyncToast((recurring ? 'Saved recurring bill “' : 'Added “') + shortTitle(title) + '”');
   });
@@ -6532,6 +6849,14 @@
     if (ty) ty.addEventListener('change', function() {
       const cat = document.getElementById('fCat');
       if (cat && ty.value === 'expense') cat.value = lastUsedCat();
+      syncOwnerForm(false);
+    });
+    const ownerSeg = document.getElementById('fOwnerSeg');
+    if (ownerSeg) ownerSeg.addEventListener('click', function(e) {
+      const btn = e.target && e.target.closest ? e.target.closest('.owner-seg-btn') : null;
+      if (!btn) return;
+      txFormOwner = btn.getAttribute('data-owner') === 'husanjon' ? 'husanjon' : 'me';
+      syncOwnerForm(false);
     });
     const billsBtn = document.getElementById('logBillsBtn');
     if (billsBtn) billsBtn.addEventListener('click', logFixedBills);
@@ -6632,6 +6957,7 @@
         const o = { id: t.id, date: t.date, type: t.type, cat: t.category, name: t.title, amount: t.amount };
         if (t.note) o.note = t.note;
         if (t.recurring === true) o.recurring = true;
+        if (txOwner(t) === 'husanjon') o.owner = 'husanjon';
         return o;
       }),
       loans: loadLoans().map(function(l) {
@@ -6666,6 +6992,15 @@
     render();
   });
 
+  const ownerChipsWrap = document.getElementById('ownerChips');
+  if (ownerChipsWrap) ownerChipsWrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    ownerFilter = btn.dataset.ownerFilter || 'all';
+    syncOwnerChips();
+    render();
+  });
+
   document.getElementById('searchInput').addEventListener('input', render);
 
   document.getElementById('reserveInput').addEventListener('input', (e) => {
@@ -6692,9 +7027,9 @@
   function exportCSV() {
     const txs = loadTxs();
     const loans = loadLoans();
-    const lines = ['Date,Type,Category,Title,Amount_USD'];
+    const lines = ['Date,Type,Category,Title,Amount_USD,Owner'];
     for (const t of txs) {
-      lines.push([t.date, t.type, t.category, '"' + t.title.replace(/"/g, '""') + '"', t.amount].join(','));
+      lines.push([t.date, t.type, t.category, '"' + t.title.replace(/"/g, '""') + '"', t.amount, txOwner(t) === 'husanjon' ? 'Husanjon' : 'Mine'].join(','));
     }
     if (loans.length) {
       lines.push('');
@@ -7011,9 +7346,13 @@
   function syncNormalizeTxn(raw, scale) {
     if (!raw || typeof raw !== 'object') return null;
     const rawType = String(raw.type == null ? '' : raw.type).trim().toLowerCase();
+    const rawCatStr = String(raw.cat != null ? raw.cat : (raw.category != null ? raw.category : '')).trim();
+    const catIsHus = rawCatStr.toLowerCase() === 'husanjon';
+    const owner = (isHusanjonOwner(raw.owner) || catIsHus) ? 'husanjon' : 'me';
     let type = 'expense';
     if (rawType === 'income' || rawType === 'in' || rawType === 'credit') type = 'income';
     else if (rawType === 'invest' || rawType === 'investment' || rawType === 'saving' || rawType === 'savings' || rawType === 'etf') type = 'invest';
+    else if (!rawType && (owner === 'husanjon' || catIsHus)) type = 'income';
 
     let amountRaw;
     if (typeof raw.amount === 'number') amountRaw = raw.amount;
@@ -7028,7 +7367,7 @@
       date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     }
 
-    let category = syncNormalizeCat(raw.cat != null ? raw.cat : raw.category, type);
+    let category = syncNormalizeCat(rawCatStr, type);
     if (type !== 'income' && category === 'ETF / Savings') type = 'invest';
     if (type === 'income') category = 'Income';
 
@@ -7036,6 +7375,7 @@
     if (!title) title = type === 'income' ? 'Imported income' : (type === 'invest' ? 'Imported savings' : 'Imported expense');
 
     const txn = { id: '', type: type, category: category, amount: amount, date: date, title: title.slice(0, 120) };
+    if (owner === 'husanjon') txn.owner = 'husanjon';
     const note = raw.note == null ? '' : String(raw.note).trim();
     if (note) txn.note = note.slice(0, 240);
     if (raw.recurring === true) txn.recurring = true;
@@ -7044,7 +7384,7 @@
   }
 
   function syncFingerprint(t) {
-    return [t.date, String(t.title || '').trim().toLowerCase(), t.type, Number(t.amount).toFixed(2)].join('|');
+    return [t.date, String(t.title || '').trim().toLowerCase(), t.type, Number(t.amount).toFixed(2), txOwner(t)].join('|');
   }
 
 
@@ -7478,6 +7818,8 @@
     if (k.indexOf('node|') === 0) {
       const id = k.slice(5);
       if (id === 'income') return { kind: 'income', key: 'income', label: 'Income' };
+      if (id === 'owner:me') return { kind: 'owner', key: 'me', label: 'Hasanboi' };
+      if (id === 'owner:husanjon') return { kind: 'owner', key: 'husanjon', label: 'Husanjon' };
       if (id === 'needs' || id === 'wants' || id === 'savings') return { kind: 'bucket', key: id, label: BUCKETS[id].name };
       if (id.indexOf('cat:') === 0) { const cat = id.slice(4); return { kind: 'category', key: cat, label: cat }; }
       return null;
@@ -7485,7 +7827,10 @@
     if (k.indexOf('flow|') === 0) {
       const body = k.slice(5);
       const parts = body.split('>');
+      const from = parts[0] || '';
       const to = parts[1] || '';
+      if (from === 'owner:me') return { kind: 'owner', key: 'me', label: 'Hasanboi' };
+      if (from === 'owner:husanjon') return { kind: 'owner', key: 'husanjon', label: 'Husanjon' };
       if (to.indexOf('cat:') === 0) { const cat = to.slice(4); return { kind: 'category', key: cat, label: cat }; }
       if (to === 'needs' || to === 'wants' || to === 'savings') return { kind: 'bucket', key: to, label: BUCKETS[to].name };
       if (to === 'income') return { kind: 'income', key: 'income', label: 'Income' };
@@ -7504,6 +7849,13 @@
     }
     if (chartMonthFilter) {
       pills.push({ t: 'Chart month: ' + chartMonthFilter.label, clear: function() { chartMonthFilter = null; render(); } });
+    }
+    if (ownerFilter !== 'all') {
+      pills.push({ t: 'Owner: ' + (ownerFilter === 'husanjon' ? 'Husanjon' : 'Mine'), clear: function() {
+        ownerFilter = 'all';
+        syncOwnerChips();
+        render();
+      } });
     }
     if (activeFilter !== 'all') {
       const nm = { expense: 'Expenses', income: 'Income', invest: 'Savings & ETF' }[activeFilter] || activeFilter;
@@ -7727,7 +8079,7 @@
   function hasCustomData() {
     const txns = loadTxs();
     const loans = loadLoans();
-    const sigT = function(t) { return [t.id, t.type, t.category, t.amount, t.date, t.title].join('~'); };
+    const sigT = function(t) { return [t.id, t.type, t.category, t.amount, t.date, t.title, txOwner(t)].join('~'); };
     const sigL = function(l) { return [l.id, l.person, l.direction, l.amount, l.date, l.status].join('~'); };
     const defT = DEFAULT_TXS.map(sigT).sort().join(',');
     const liveT = txns.map(sigT).sort().join(',');
@@ -7949,6 +8301,7 @@
     let iCat = find(['category', 'cat', '카테고리', '분류']);
     let iType = find(['type', 'kind', '유형', '구분']);
     let iAmt = find(['amount', 'amountusd', 'amountkrw', '금액', 'value', 'amount원']);
+    let iOwner = find(['owner', 'owner_name', 'incomeowner']);
     let scale = 1;
     let csvCur = '';
     if (iAmt >= 0 && /krw|원/.test(head[iAmt])) { scale = 1 / KRW_RATE; csvCur = 'KRW'; }
@@ -7987,13 +8340,16 @@
       }
       const date = csvParseDate(cells[iDate]) || todayYmd();
       const name = iName >= 0 ? String(cells[iName] || '').trim() : '';
-      txns.push({
+      const ownerRaw = iOwner >= 0 ? String(cells[iOwner] || '').trim().toLowerCase() : '';
+      const rowTxn = {
         date: date,
         name: name || (typeNorm === 'income' ? 'Imported income' : (typeNorm === 'invest' ? 'Imported savings' : 'Imported expense')),
         cat: cat || (typeNorm === 'income' ? 'Income' : (typeNorm === 'invest' ? 'ETF / Savings' : 'Lifestyle')),
         type: typeNorm,
         amount: absAmt
-      });
+      };
+      if (ownerRaw === 'husanjon') rowTxn.owner = 'husanjon';
+      txns.push(rowTxn);
     }
     if (!txns.length) throw new Error('no-rows');
     const payload = { txns: txns, mode: 'merge' };
@@ -8253,6 +8609,91 @@
     bk.setAttribute('aria-hidden', 'true');
   }
 
+  // ===== `?` Money-Flow & Formula Diagram: live values + tap-to-highlight =====
+  function clearFormulaHighlight() {
+    const modal = document.getElementById('shortcutsModal');
+    if (!modal) return;
+    modal.querySelectorAll('.formula-row.formula-hit').forEach(function(r) { r.classList.remove('formula-hit'); });
+    modal.querySelectorAll('.fd-node.active').forEach(function(n) { n.classList.remove('active'); });
+  }
+  function highlightFormulaNode(node) {
+    const modal = document.getElementById('shortcutsModal');
+    if (!modal || !node) return;
+    const wasActive = node.classList.contains('active');
+    clearFormulaHighlight();
+    if (wasActive) return;
+    const targets = String(node.getAttribute('data-fd-target') || '').split(/\s+/).filter(Boolean);
+    node.classList.add('active');
+    const hitRows = [];
+    modal.querySelectorAll('.formula-row').forEach(function(row) {
+      if (targets.indexOf(row.getAttribute('data-formula')) >= 0) { row.classList.add('formula-hit'); hitRows.push(row); }
+    });
+    if (hitRows.length && hitRows[0].scrollIntoView) {
+      try { hitRows[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+    }
+  }
+  function highlightFormulaRow(row) {
+    const modal = document.getElementById('shortcutsModal');
+    if (!modal || !row) return;
+    const key = row.getAttribute('data-formula');
+    const wasHit = row.classList.contains('formula-hit') && modal.querySelectorAll('.fd-node.active').length > 0;
+    clearFormulaHighlight();
+    if (wasHit) return;
+    row.classList.add('formula-hit');
+    modal.querySelectorAll('.fd-node').forEach(function(n) {
+      if (String(n.getAttribute('data-fd-target') || '').split(/\s+/).indexOf(key) >= 0) n.classList.add('active');
+    });
+  }
+  function initFormulaDiagram() {
+    const modal = document.getElementById('shortcutsModal');
+    if (!modal) return;
+    modal.querySelectorAll('.fd-node').forEach(function(n) {
+      n.addEventListener('click', function() { highlightFormulaNode(n); });
+    });
+    modal.querySelectorAll('.formula-row').forEach(function(row) {
+      row.addEventListener('click', function() { highlightFormulaRow(row); });
+    });
+  }
+  function renderFormulaDiagram(c) {
+    const box = document.getElementById('formulaDiagram');
+    if (!box) return;
+    const ctx = c || lastCtx;
+    const nw = netWorthTotals();
+    const income = ctx ? ctx.income : 0;
+    const expense = ctx ? ctx.expense : 0;
+    const net = ctx ? ctx.netCashFlow : 0;
+    const mine = ctx ? (ctx.incomeMine || 0) : 0;
+    const hus = ctx ? (ctx.incomeHus || 0) : 0;
+    const pctOf = function(v) { return income > 0 ? Math.round((v / income) * 100) : 0; };
+    const setTxt = function(id, txt, title) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = txt;
+      if (title) el.setAttribute('title', title); else el.removeAttribute('title');
+    };
+    setTxt('fdPeriod', periodLabel());
+    setTxt('fdIncome', fmtTile(income), fmt(income));
+    const splitEl = document.getElementById('fdIncomeSplit');
+    if (splitEl) {
+      if (hus > 0) {
+        splitEl.innerHTML = '<span class="fd-me-c">Hasanboi ' + esc(fmtTile(mine)) + '</span> · <span class="fd-hus-c">Husanjon ' + esc(fmtTile(hus)) + '</span>';
+        splitEl.setAttribute('title', 'Hasanboi ' + fmt(mine) + ' · Husanjon ' + fmt(hus));
+      } else {
+        splitEl.textContent = 'Hasanboi ' + fmtTile(mine);
+        splitEl.setAttribute('title', fmt(mine));
+      }
+    }
+    setTxt('fdAlloc', income > 0 ? (pctOf(ctx.needs) + '% · ' + pctOf(ctx.wants) + '% · ' + pctOf(ctx.savings) + '%') : '—', 'Needs · Wants · Savings as % of income');
+    setTxt('fdExpense', fmtTile(expense), fmt(expense));
+    setTxt('fdNet', fmtTile(net), fmt(net));
+    setTxt('fdNetSub', 'Savings rate ' + (ctx ? ctx.savingsRate : 0) + '%');
+    const hasBurn = expense > 0.005;
+    setTxt('fdRunway', hasBurn ? (nw.cash / expense).toFixed(1) + ' mo' : '∞', hasBurn ? fmt(nw.cash) + ' ÷ ' + fmt(expense) : 'No expenses this month');
+    setTxt('fdNw', fmtTile(nw.net), fmt(nw.net));
+    const ratioTxt = nw.assets > 0 ? (Math.round((nw.debt / nw.assets) * 1000) / 10) + '%' : (nw.debt > 0 ? '—' : '0%');
+    setTxt('fdRunwaySub', 'Cash ' + fmtTile(nw.cash) + ' ÷ Expenses');
+    setTxt('fdNwSub', 'Debt-to-Asset ' + ratioTxt);
+  }
   function shortcutsIsOpen() {
     const bk = document.getElementById('shortcutsModal');
     return !!(bk && bk.classList.contains('open'));
@@ -8264,6 +8705,8 @@
     setPrivacy(false);
     closeTxMenu();
     closePersonaPop();
+    clearFormulaHighlight();
+    renderFormulaDiagram(lastCtx);
     bk.classList.add('open');
     bk.setAttribute('aria-hidden', 'false');
     setTimeout(function() { const c = document.getElementById('closeShortcuts'); if (c) { try { c.focus(); } catch (_) {} } }, 40);
@@ -8273,6 +8716,7 @@
     if (!bk || !bk.classList.contains('open')) return;
     bk.classList.remove('open');
     bk.setAttribute('aria-hidden', 'true');
+    clearFormulaHighlight();
   }
   function jumpToSection(selector, mode) {
     const sec = document.querySelector(selector);
@@ -8304,6 +8748,7 @@
 
   function initUpgrades() {
     buildCapTuner();
+    initFormulaDiagram();
     initPersonaState();
     const mobileAddBtn = document.getElementById('mobileAddBtn');
     if (mobileAddBtn) mobileAddBtn.addEventListener('click', openTxSheet);
