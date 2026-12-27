@@ -6018,7 +6018,7 @@
       const hitH = Math.max(h + 8, 20);
       const hitY = y - (hitH - h) / 2;
       if (pos === 'left' || pos === 'src') {
-        s += '<rect class="sk-hit" x="0" y="' + (y - 28).toFixed(1) + '" width="' + (pos === 'src' ? 86 : 88) + '" height="' + (28 + h).toFixed(1) + '" rx="6"/>';
+        s += '<rect class="sk-hit" x="' + (pos === 'src' ? 0 : (x - 2)) + '" y="' + (y - 28).toFixed(1) + '" width="' + (pos === 'src' ? 86 : 92) + '" height="' + (28 + h).toFixed(1) + '" rx="6"/>';
       } else if (pos === 'mid') {
         s += '<rect class="sk-hit" x="' + (x - 4) + '" y="' + hitY.toFixed(1) + '" width="' + (w + 8) + '" height="' + hitH.toFixed(1) + '" rx="6"/>';
         s += '<rect class="sk-hit" x="' + (x - 2) + '" y="' + (y - 29).toFixed(1) + '" width="112" height="27" rx="6"/>';
