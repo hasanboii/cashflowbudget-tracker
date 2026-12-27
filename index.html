@@ -90,7 +90,8 @@
     --hairline-mid: #BABAC3;
     --hairline-lo: #DCDCE2;
     --hairline-stroke: 1;
-    --card-spot: rgba(10, 132, 255, 0.42);
+    --card-spot: rgba(10, 132, 255, 0.46);
+    --card-glow: rgba(10, 132, 255, 0.05);
     --edge-beam-hero: rgba(255, 255, 255, 0.62);
     --edge-beam-hero-glow: rgba(255, 255, 255, 0.24);
     --edge-beam-card: rgba(10, 132, 255, 0.55);
@@ -142,7 +143,8 @@
     --hairline-mid: #575961;
     --hairline-lo: #313137;
     --hairline-stroke: 1;
-    --card-spot: rgba(168, 204, 255, 0.70);
+    --card-spot: rgba(190, 220, 255, 0.92);
+    --card-glow: rgba(120, 170, 255, 0.15);
     --edge-beam-card: rgba(255, 255, 255, 0.55);
     --edge-beam-card-glow: rgba(120, 170, 255, 0.32);
   }
@@ -193,7 +195,8 @@
       --hairline-mid: #575961;
       --hairline-lo: #313137;
       --hairline-stroke: 1;
-      --card-spot: rgba(168, 204, 255, 0.70);
+      --card-spot: rgba(190, 220, 255, 0.92);
+      --card-glow: rgba(120, 170, 255, 0.15);
       --edge-beam-card: rgba(255, 255, 255, 0.55);
       --edge-beam-card-glow: rgba(120, 170, 255, 0.32);
     }
@@ -1356,8 +1359,8 @@
   /* Phosphor figure in the Smart Insights header */
   .card-head.ins-head { align-items: flex-start; gap: 10px; margin-bottom: 8px; }
   .ins-head-left { display: grid; gap: 7px; justify-items: start; min-width: 0; }
-  .ins-phos-box { flex: 0 0 auto; width: 136px; max-width: 42%; margin: -4px -2px -8px 0; }
-  .ins-phos-stage { width: 136px; }
+  .ins-phos-box { flex: 0 0 auto; width: 136px; max-width: 44%; margin: -4px 0 -8px 0; }
+  .ins-phos-stage { width: 100%; }
   .ins-phos-fig { width: 100%; }
   @media (max-width: 380px) { .ins-phos-box { width: 124px; } }
 
@@ -2124,7 +2127,7 @@
   /* Cursor border-spotlight — Bento / Linear style edge light on every .card (fine pointers only) */
   .card { position: relative; }
   .card-spot {
-    position: absolute; inset: 0; border-radius: inherit; padding: 1.25px;
+    position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
     background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--card-spot, transparent), transparent 68%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
@@ -2134,7 +2137,14 @@
     transition: opacity 220ms ease;
     pointer-events: none; z-index: 5;
   }
-  @media (hover: none), (prefers-reduced-motion: reduce) { .card-spot { display: none !important; } }
+  .card-glow {
+    position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--card-glow, transparent), transparent 70%);
+    opacity: var(--spot, 0);
+    transition: opacity 220ms ease;
+    pointer-events: none; z-index: 4;
+  }
+  @media (hover: none), (prefers-reduced-motion: reduce) { .card-spot, .card-glow { display: none !important; } }
 
   /* Restrained ambient top-edge light sweep — Hero CashFlow card & Design Lab header (8s specular shimmer) */
   .edge-beam {
@@ -2652,7 +2662,7 @@
             <div class="hl-fig" id="stressTerrain"></div>
             <span class="hl-hint">Hover to raise dune</span>
           </div>
-          <p class="hl-caption hl-pill" id="stressTerrainCaption">Base Case (0%) · intensity 0.25</p>
+          <p class="hl-caption hl-pill" id="stressTerrainCaption">Base Case (0%) · 0.25</p>
         </div>
       </div>
     </section>
@@ -3409,9 +3419,9 @@
     const cap = document.getElementById('stressTerrainCaption');
     if (!cap) return;
     const pct = Math.round((Number(shockPct) || 0) * 100);
-    const label = pct > 0 ? '−' + pct + '% income shock' : 'Base Case (0%)';
+    const label = pct > 0 ? '−' + pct + '% shock' : 'Base Case (0%)';
     const probe = (terrainLastRead && terrainLastRead !== 'rest') ? ' · pillar ' + terrainLastRead.replace(/^cell\s*/, '') : '';
-    cap.textContent = label + ' · intensity ' + shockIntensity(shockPct).toFixed(2) + probe;
+    cap.textContent = label + ' · ' + shockIntensity(shockPct).toFixed(2) + probe;
   }
   function syncStressTerrain() {
     const el = document.getElementById('stressTerrain');
@@ -4724,6 +4734,10 @@
     function ensureSpots() {
       document.querySelectorAll('.card').forEach(function(card) {
         if (!card.querySelector(':scope > .card-spot')) {
+          const glow = document.createElement('span');
+          glow.className = 'card-glow';
+          glow.setAttribute('aria-hidden', 'true');
+          card.appendChild(glow);
           const spot = document.createElement('span');
           spot.className = 'card-spot';
           spot.setAttribute('aria-hidden', 'true');
