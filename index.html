@@ -1435,7 +1435,7 @@
   .persona-chips { padding-bottom: 0; }
 
   /* ===== Ship #1–#4: header Demo pill · maker badge · quick-add · recurring · formulas ===== */
-  .persona-wrap { position: relative; flex-shrink: 0; }
+  .persona-wrap { position: relative; flex-shrink: 0; margin-right: auto; }
   .demo-pill {
     min-height: 44px; height: 44px; padding: 0 12px; border-radius: 999px;
     display: inline-flex; align-items: center; gap: 6px;
@@ -1460,10 +1460,10 @@
     -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
     border: 1px solid var(--glass-border);
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    z-index: 85; transform-origin: top right; transform: scale(0.94); opacity: 0; pointer-events: none;
-    transition: transform 260ms cubic-bezier(0.2, 1.2, 0.3, 1), opacity 180ms ease;
+    z-index: 85; transform-origin: top left; transform: scale(0.94); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform 260ms cubic-bezier(0.2, 1.2, 0.3, 1), opacity 180ms ease, visibility 0s linear 180ms;
   }
-  .demo-pop.open { transform: scale(1); opacity: 1; pointer-events: auto; }
+  .demo-pop.open { transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: transform 260ms cubic-bezier(0.2, 1.2, 0.3, 1), opacity 180ms ease, visibility 0s; }
   .demo-pop-head { padding: 6px 10px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--quiet); }
   .demo-pop-item {
     width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 12px;
@@ -1889,6 +1889,23 @@
       <h1>CashFlow</h1>
       <span class="brand-sub">Budget Tracker</span>
     </div>
+      <div class="persona-wrap">
+        <button class="demo-pill" id="personaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="personaPop" aria-label="Preview demo scenarios">
+          <span class="demo-dot" aria-hidden="true"></span>
+          <span class="demo-lbl">Demo</span>
+          <span class="demo-name" id="personaBadge">Default Demo</span>
+          <span class="demo-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="demo-pop" id="personaPop" role="menu" aria-label="Preview demo scenarios">
+          <div class="demo-pop-head">Preview a demo persona</div>
+          <button class="demo-pop-item" data-persona="default" type="button" role="menuitemradio" aria-checked="false"><span>Default Demo</span><span class="dp-check" aria-hidden="true">✓</span></button>
+          <button class="demo-pop-item" data-persona="student" type="button" role="menuitemradio" aria-checked="false"><span>🎓 Student Part-Time</span><span class="dp-check" aria-hidden="true">✓</span></button>
+          <button class="demo-pop-item" data-persona="intern" type="button" role="menuitemradio" aria-checked="false"><span>💼 Tech Intern</span><span class="dp-check" aria-hidden="true">✓</span></button>
+          <button class="demo-pop-item" data-persona="hustle" type="button" role="menuitemradio" aria-checked="false"><span>🚀 Side-Hustle</span><span class="dp-check" aria-hidden="true">✓</span></button>
+          <div class="demo-pop-sep" role="separator"></div>
+          <button class="demo-pop-item demo-pop-restore" id="personaRestoreBtn" type="button" role="menuitem" hidden><span class="dpr-ic" aria-hidden="true">↺</span><span id="personaRestoreLbl">Restore My Data</span></button>
+        </div>
+      </div>
     <div class="topbar-actions">
       <button class="help-btn" id="helpBtn" type="button" aria-label="Keyboard shortcuts and tour" aria-haspopup="dialog" aria-controls="shortcutsModal" title="Shortcuts &amp; Tour (Shift + ?)">?</button>
       <button class="cmd-btn" id="cmdBtn" type="button" aria-label="Open command palette (Ctrl+K)" aria-haspopup="dialog" aria-controls="cmdk">
@@ -1916,23 +1933,6 @@
             <span>03 Stress &amp; Runway Math</span>
             <span>04 Liquid Glass UI</span>
           </div>
-        </div>
-      </div>
-      <div class="persona-wrap">
-        <button class="demo-pill" id="personaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="personaPop" aria-label="Preview demo scenarios">
-          <span class="demo-dot" aria-hidden="true"></span>
-          <span class="demo-lbl">Demo</span>
-          <span class="demo-name" id="personaBadge">Default Demo</span>
-          <span class="demo-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="demo-pop" id="personaPop" role="menu" aria-label="Preview demo scenarios">
-          <div class="demo-pop-head">Preview a demo persona</div>
-          <button class="demo-pop-item" data-persona="default" type="button" role="menuitemradio" aria-checked="false"><span>Default Demo</span><span class="dp-check" aria-hidden="true">✓</span></button>
-          <button class="demo-pop-item" data-persona="student" type="button" role="menuitemradio" aria-checked="false"><span>🎓 Student Part-Time</span><span class="dp-check" aria-hidden="true">✓</span></button>
-          <button class="demo-pop-item" data-persona="intern" type="button" role="menuitemradio" aria-checked="false"><span>💼 Tech Intern</span><span class="dp-check" aria-hidden="true">✓</span></button>
-          <button class="demo-pop-item" data-persona="hustle" type="button" role="menuitemradio" aria-checked="false"><span>🚀 Side-Hustle</span><span class="dp-check" aria-hidden="true">✓</span></button>
-          <div class="demo-pop-sep" role="separator"></div>
-          <button class="demo-pop-item demo-pop-restore" id="personaRestoreBtn" type="button" role="menuitem" hidden><span class="dpr-ic" aria-hidden="true">↺</span><span id="personaRestoreLbl">Restore My Data</span></button>
         </div>
       </div>
       </div>
@@ -3707,7 +3707,9 @@
         if (bad) { try { bad.focus(); } catch (_) {} }
         return;
       }
-      saveTxRecord({ id: t.id, type: type, category: category, amount: Math.round(amount * 100) / 100, date: t.date, title: title });
+      const edited = { id: t.id, type: type, category: category, amount: Math.round(amount * 100) / 100, date: t.date, title: title };
+      if (t.recurring === true) edited.recurring = true;
+      saveTxRecord(edited);
       editingTxId = null;
       render();
       showSyncToast('Updated “' + shortTitle(title) + '”');
@@ -5392,7 +5394,8 @@
     let amount = Number(document.getElementById('fAmt').value);
     if (currency === 'KRW') amount = amount / KRW_RATE;
     amount = Math.round(amount * 10000) / 10000;
-    const date = document.getElementById('fDate').value || todayYmd();
+    const dateRaw = document.getElementById('fDate').value;
+    const date = syncIsValidYmd(dateRaw) ? dateRaw : todayYmd();
     const title = document.getElementById('fTitle').value.trim();
     if (!isFinite(amount) || amount <= 0 || !title) return;
     const recurring = !!(document.getElementById('fRecurring') && document.getElementById('fRecurring').checked);
