@@ -4711,8 +4711,12 @@
 
     // Category Budget Caps
     const catEl = document.getElementById('catList');
-    catEl.innerHTML = '';
-    Object.keys(CATEGORIES).forEach(function(cat, ci) {
+    const catKeys = Object.keys(CATEGORIES);
+    // Reuse the existing rows so a render (e.g. a cap commit on blur) never swaps a row
+    // out from under a tap that is still in progress.
+    const reuseCats = catEl.children.length === catKeys.length && !!catEl.firstElementChild && catEl.firstElementChild.classList.contains('cat-row');
+    if (!reuseCats) catEl.innerHTML = '';
+    catKeys.forEach(function(cat, ci) {
       const spent = catTotals[cat] || 0;
       const cap = caps[cat];
       const ratio = cap > 0 ? Math.round((spent / cap) * 100) : 0;
@@ -4725,22 +4729,31 @@
       } else if (ratio >= 85) {
         tagClass = 'tag-warn'; tagText = ratio + '% used';
       }
-      const row = document.createElement('div');
-      row.className = 'cat-row';
-      row.innerHTML =
-        '<div class="cat-top">' +
-          '<span class="cat-left">' + catIconSvg(cat) + cat + '</span>' +
-          '<span class="cat-right">' + fmtTile(spent) + ' / ' + fmtTile(cap) + ' <span class="tag ' + tagClass + '">' + tagText + '</span></span>' +
-        '</div>' +
-        '<div class="track"><div class="bar-fill bar-grow" style="width:' + Math.min(100, ratio) + '%;background:' + (ratio > 100 && cat !== 'ETF / Savings' ? 'var(--red)' : CATEGORIES[cat].color) + ';--d:' + (110 + ci * 45) + 'ms"></div></div>';
-      row.setAttribute('role', 'button');
-      row.setAttribute('tabindex', '0');
+      let row;
+      if (reuseCats) {
+        row = catEl.children[ci];
+      } else {
+        row = document.createElement('div');
+        row.className = 'cat-row';
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+        row.addEventListener('click', function() { openCapSheet(cat); });
+        row.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCapSheet(cat); }
+        });
+        catEl.appendChild(row);
+      }
+      const sig = [spent, cap, ratio, tagClass, tagText, currency].join('|');
+      if (row.dataset.capSig !== sig) {
+        row.dataset.capSig = sig;
+        row.innerHTML =
+          '<div class="cat-top">' +
+            '<span class="cat-left">' + catIconSvg(cat) + cat + '</span>' +
+            '<span class="cat-right">' + fmtTile(spent) + ' / ' + fmtTile(cap) + ' <span class="tag ' + tagClass + '">' + tagText + '</span></span>' +
+          '</div>' +
+          '<div class="track"><div class="bar-fill bar-grow" style="width:' + Math.min(100, ratio) + '%;background:' + (ratio > 100 && cat !== 'ETF / Savings' ? 'var(--red)' : CATEGORIES[cat].color) + ';--d:' + (110 + ci * 45) + 'ms"></div></div>';
+      }
       row.setAttribute('aria-label', cat + ' — ' + fmt(spent) + ' of ' + fmt(cap) + '. Open category details.');
-      row.addEventListener('click', () => openCapSheet(cat, cap));
-      row.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCapSheet(cat, cap); }
-      });
-      catEl.appendChild(row);
     });
 
     // --- Derived context for Safe-to-Spend, Net Worth, Sankey, Insights, Statement ---
