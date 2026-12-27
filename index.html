@@ -876,7 +876,7 @@
   .field:focus { box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32); }
   .field::placeholder { color: var(--faint); }
 
-  .tx-list { display: grid; gap: 8px; }
+  .tx-list { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
   .tx-row {
     display: flex;
     align-items: center;
@@ -888,9 +888,9 @@
     transition: background 160ms ease;
   }
   .tx-row:hover { background: var(--fill-2); }
-  .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
   .tx-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tx-meta { font-size: 12px; color: var(--quiet); }
+  .tx-meta { font-size: 12px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .tx-amt { font-size: 14px; font-weight: 700; text-align: right; }
   .amt-pos { color: var(--green); }
@@ -2183,6 +2183,18 @@
   button:active {
     transform: scale(0.97);
     transition: transform 90ms ease-out;
+  }
+  /* 3-currency: UZS figures carry more digits — keep every tile clean on tight screens */
+  @media (max-width: 480px) {
+    html[data-cur="UZS"] .hero-kpi { padding: 10px 9px; }
+    html[data-cur="UZS"] .hero-kpi .v { font-size: 12.5px; letter-spacing: -0.035em; }
+    html[data-cur="UZS"] .stat-tile { padding: 10px 10px; }
+    html[data-cur="UZS"] .stat-tile .v { font-size: 13.5px; letter-spacing: -0.03em; }
+    html[data-cur="UZS"] .loan-tile .v { font-size: 15.5px; }
+    html[data-cur="UZS"] .tx-amt { font-size: 12.5px; }
+    html[data-cur="UZS"] .loan-amt { font-size: 13px; }
+    html[data-cur="UZS"] .alloc-vals { font-size: 11.5px; }
+    html[data-cur="UZS"] .cat-right { font-size: 11.5px; }
   }
 </style>
 </head>
@@ -5391,7 +5403,9 @@
     out += '<text x="120" y="88" text-anchor="middle" fill="var(--text)" font-size="' + fs + '" font-weight="700" letter-spacing="-0.5">' + esc(dailyTxt) + '</text>';
     out += '<text x="120" y="106" text-anchor="middle" fill="var(--quiet)" font-size="11" font-weight="600">' + (c.noData ? 'no entries yet · ' : 'per day · ') + c.daysLeft + (c.daysLeft === 1 ? ' day left' : ' days left') + '</text>';
     out += '<text x="34" y="134" text-anchor="start" fill="var(--quiet)" font-size="11" font-weight="600">Spent ' + Math.round(c.spentPct * 100) + '%</text>';
-    out += '<text x="206" y="134" text-anchor="end" fill="var(--quiet)" font-size="11" font-weight="600">Budget ' + esc(fmt(c.ceiling)) + '</text>';
+    const gaugeBudgetFull = fmt(c.ceiling);
+    const gaugeBudgetTxt = gaugeBudgetFull.length > 12 ? fmtCompact(c.ceiling) : gaugeBudgetFull;
+    out += '<text x="206" y="134" text-anchor="end" fill="var(--quiet)" font-size="11" font-weight="600">Budget ' + esc(gaugeBudgetTxt) + '</text>';
     document.getElementById('safeGauge').innerHTML = out;
 
     const remEl = document.getElementById('safeRemaining');
