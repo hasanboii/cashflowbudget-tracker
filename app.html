@@ -881,9 +881,20 @@
   }
   #allocRings { width: 100%; max-width: 176px; height: auto; display: block; margin: 0 auto 14px; }
 
-  /* 50/30/20 allocation rows */
-  .alloc-list { display: grid; gap: 16px; }
-  .alloc-row { display: grid; gap: 6px; }
+  /* 50/30/20 allocation rows — tap-to-spotlight */
+  .alloc-list { display: grid; gap: 2px; margin: 0 -10px; }
+  .alloc-row {
+    display: grid; gap: 6px; width: 100%; padding: 8px 10px; border-radius: 14px;
+    background: transparent; color: inherit; font: inherit; text-align: left;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: opacity 240ms ease, background 160ms ease, transform 90ms ease-out;
+  }
+  .alloc-row .track, .alloc-row .bar-fill { display: block; }
+  .alloc-row:hover { background: var(--fill); }
+  .alloc-row.is-active { background: var(--fill); }
+  .alloc-row.is-dim { opacity: 0.25; }
+  .alloc-row .alloc-target { transition: background 220ms ease, opacity 220ms ease; }
+  .alloc-row.is-active .alloc-target { background: var(--ring-color, var(--text)); opacity: 1; }
   .alloc-top {
     display: flex;
     justify-content: space-between;
@@ -895,6 +906,30 @@
   .dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
   .alloc-vals { font-size: 12.5px; color: var(--quiet); white-space: nowrap; }
   .alloc-vals strong { color: var(--text); }
+  .alloc-ring { cursor: pointer; transition: opacity 240ms ease; }
+  .alloc-ring .ring-tick { transition: stroke 220ms ease, stroke-opacity 220ms ease, stroke-width 220ms ease; }
+  .alloc-ring.is-dim { opacity: 0.25; }
+  .alloc-ring.is-active .ring-tick { stroke: var(--ring-color); stroke-opacity: 1; stroke-width: 3.2; }
+  .alloc-ring.is-active .ring-arc { filter: drop-shadow(0 0 4px var(--ring-color)); }
+  .alloc-ring:focus-visible .ring-tick { stroke: var(--ring-color); stroke-opacity: 1; }
+  .ring-pill {
+    max-height: 0; opacity: 0; overflow: hidden; margin: 0; transform: translateY(-4px);
+    transition: max-height 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1), margin 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ring-pill.is-open { max-height: 160px; opacity: 1; transform: none; margin: 0 0 10px; }
+  .ring-pill-in {
+    display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 16px;
+    background: var(--fill); border: 1px solid var(--hairline);
+    font-size: 12.5px; font-weight: 500; line-height: 1.45; color: var(--text);
+  }
+  .ring-pill-dot { width: 8px; height: 8px; border-radius: 999px; margin-top: 5.5px; flex-shrink: 0; background: var(--blue); }
+  .ring-pill-text { min-width: 0; }
+  .ring-pill-name, .ring-pill-in strong { font-weight: 700; }
+  .ring-pill-in.tone-over { background: var(--red-bg); border-color: transparent; color: var(--red); }
+  .ring-pill-in.tone-over .ring-pill-dot { background: var(--red) !important; }
+  .ring-pill-in.tone-good { background: var(--green-bg); border-color: transparent; color: var(--green); }
+  .ring-pill-in.tone-good .ring-pill-dot { background: var(--green) !important; }
+
 
   /* Chart */
   .chart-wrap { width: 100%; overflow: hidden; }
@@ -2825,7 +2860,8 @@
           <h2 class="card-title">50 / 30 / 20 Rings</h2>
           <span class="card-sub">vs. monthly income</span>
         </div>
-        <svg id="allocRings" viewBox="0 0 200 200" role="img" aria-label="Activity rings for Needs, Wants and Savings"></svg>
+        <svg id="allocRings" viewBox="0 0 200 200" role="group" aria-label="Activity rings for Needs, Wants and Savings — tap a ring to spotlight it"></svg>
+        <div class="ring-pill" id="ringInsight" aria-live="polite"><div class="ring-pill-in" id="ringPillIn"></div></div>
         <div class="alloc-list" id="allocList"></div>
       </article>
 
@@ -3840,6 +3876,7 @@
   let skIndex = {};
   let skNames = {};
   let lastCtx = null;
+  let ringSpotlight = null;     // 'needs' | 'wants' | 'savings' | null — tap-to-spotlight on the 50/30/20 rings
   let sankeyFilter = null;      // { kind: 'income'|'bucket'|'category', key, label }
   let chartMonthFilter = null;  // { key: 'YYYY-MM', label: 'Mon YYYY' }
   let showCapTuner = false;
@@ -5169,25 +5206,30 @@
     document.getElementById('budgetUsedPct').textContent = utilPct + '%';
     document.getElementById('heroBudgetBar').style.width = Math.min(100, utilPct) + '%';
 
-    // 50/30/20 allocation (targets morph with the What-If Savings Rate Target slider)
+    // 50/30/20 allocation (targets morph with the What-If Savings Rate Target slider) — each row spotlights its ring
     const allocData = [
-      { name: 'Needs', val: needs, target: needsTargetPct, color: 'var(--blue)' },
-      { name: 'Wants', val: wants, target: wantsTargetPct, color: 'var(--orange)' },
-      { name: 'Savings & ETF', val: savings, target: savTargetPct, color: 'var(--violet)' }
+      { key: 'needs', name: 'Needs', val: needs, target: needsTargetPct, color: 'var(--blue)' },
+      { key: 'wants', name: 'Wants', val: wants, target: wantsTargetPct, color: 'var(--orange)' },
+      { key: 'savings', name: 'Savings & ETF', val: savings, target: savTargetPct, color: 'var(--violet)' }
     ];
     const allocEl = document.getElementById('allocList');
     allocEl.innerHTML = '';
     allocData.forEach(function(a, ai) {
       const pct = income > 0 ? Math.round((a.val / income) * 100) : 0;
       const tgtTxt = (Math.round(a.target * 10) / 10) + '%';
-      const row = document.createElement('div');
+      const row = document.createElement('button');
+      row.type = 'button';
       row.className = 'alloc-row';
+      row.setAttribute('data-ring', a.key);
+      row.setAttribute('aria-pressed', 'false');
+      row.style.setProperty('--ring-color', a.color);
+      row.setAttribute('aria-label', a.name + ' — ' + pct + '% of income, target ' + tgtTxt + '. Spotlight this ring.');
       row.innerHTML =
-        '<div class="alloc-top">' +
+        '<span class="alloc-top">' +
           '<span class="alloc-name"><span class="dot" style="background:' + a.color + '"></span>' + a.name + ' <span class="alloc-vals">(Target ' + tgtTxt + ')</span></span>' +
           '<span class="alloc-vals"><strong>' + pct + '%</strong> · ' + fmtTile(a.val) + '</span>' +
-        '</div>' +
-        '<div class="track alloc-track"><div class="bar-fill bar-grow" style="width:' + Math.min(100, pct) + '%;background:' + a.color + ';--d:' + (130 + ai * 70) + 'ms"></div><span class="alloc-target" style="left:' + Math.min(100, a.target) + '%"></span></div>';
+        '</span>' +
+        '<span class="track alloc-track"><span class="bar-fill bar-grow" style="width:' + Math.min(100, pct) + '%;background:' + a.color + ';--d:' + (130 + ai * 70) + 'ms"></span><span class="alloc-target" style="left:' + Math.min(100, a.target) + '%"></span></span>';
       allocEl.appendChild(row);
     });
 
@@ -5350,31 +5392,129 @@
   // ===== Apple-grade UI: Health rings · adaptive gradient · Live Activity · Focus · Theme · Glass =====
   function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+  // ===== Tap-to-Spotlight on the 50 / 30 / 20 rings =====
+  const RING_KEYS = ['needs', 'wants', 'savings'];
+
+  function ringInsightFor(c, key) {
+    const tg = c.allocTargets || { needs: 50, wants: 30, savings: 20 };
+    const meta = {
+      needs: { name: 'Needs', val: c.needs || 0, target: tg.needs, color: 'var(--blue)' },
+      wants: { name: 'Wants', val: c.wants || 0, target: tg.wants, color: 'var(--orange)' },
+      savings: { name: 'Savings & ETF', val: c.savings || 0, target: tg.savings, color: 'var(--violet)' }
+    }[key];
+    if (!meta) return null;
+    const income = c.income || 0;
+    const name = '<span class="ring-pill-name">' + esc(meta.name) + '</span>';
+    const tgtTxt = (Math.round(meta.target * 10) / 10) + '%';
+    if (!(income > 0)) {
+      return { tone: 'neutral', dot: meta.color, html: name + ' · No income yet — add income to light up this ring.' };
+    }
+    const rawPct = (meta.val / income) * 100;
+    const pct = Math.round(rawPct);
+    const goalAmt = income * (meta.target / 100);
+    if (key === 'savings') {
+      if (meta.val >= goalAmt - 0.005) {
+        const above = Math.max(0, meta.val - goalAmt);
+        return {
+          tone: 'good', dot: 'var(--green)',
+          html: name + ' · ' + pct + '% of income · ' + (above > 0.5 ? '<strong>' + esc(fmt(above)) + '</strong> above your ' + tgtTxt + ' goal — goal reached!' : 'your ' + tgtTxt + ' goal is reached!')
+        };
+      }
+      const need = goalAmt - meta.val;
+      return { tone: 'neutral', dot: meta.color, html: name + ' · ' + pct + '% of income · <strong>' + esc(fmt(need)) + '</strong> more to hit your ' + tgtTxt + ' goal' };
+    }
+    if (rawPct > meta.target + 0.05) {
+      const overPts = Math.max(1, Math.round(rawPct - meta.target));
+      const overAmt = Math.max(0, meta.val - goalAmt);
+      return { tone: 'over', dot: 'var(--red)', html: name + ' · ' + pct + '% of income · ' + overPts + '% over ' + tgtTxt + ' limit (<strong>' + esc(fmt(overAmt)) + '</strong> over)' };
+    }
+    const belowPts = Math.max(0, Math.round(meta.target - rawPct));
+    const left = Math.max(0, goalAmt - meta.val);
+    return {
+      tone: 'neutral', dot: meta.color,
+      html: name + ' · ' + pct + '% of income · ' + (belowPts <= 0 ? 'right on your ' + tgtTxt + ' limit' : belowPts + '% below ' + tgtTxt + ' limit') + ' (<strong>' + esc(fmt(left)) + '</strong> left)'
+    };
+  }
+
+  function renderRingInsight(pill, c, active) {
+    if (!pill) return;
+    const inner = pill.querySelector('.ring-pill-in') || pill;
+    const ins = active && c ? ringInsightFor(c, active) : null;
+    if (!ins) { pill.classList.remove('is-open'); return; }
+    inner.className = 'ring-pill-in' + (ins.tone && ins.tone !== 'neutral' ? ' tone-' + ins.tone : '');
+    inner.innerHTML = '<span class="ring-pill-dot" style="background:' + ins.dot + '"></span><span class="ring-pill-text">' + ins.html + '</span>';
+    pill.classList.add('is-open');
+  }
+
+  function applyRingSpotlight(c) {
+    if (ringSpotlight && RING_KEYS.indexOf(ringSpotlight) < 0) ringSpotlight = null;
+    const active = ringSpotlight;
+    const card = document.querySelector('.bento-rings');
+    const svg = document.getElementById('allocRings');
+    const list = document.getElementById('allocList');
+    if (card) card.classList.toggle('is-spotlight', !!active);
+    if (svg) {
+      svg.querySelectorAll('.alloc-ring').forEach(function(g) {
+        const on = g.getAttribute('data-ring') === active;
+        g.classList.toggle('is-active', on);
+        g.classList.toggle('is-dim', !!active && !on);
+        g.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    if (list) {
+      list.querySelectorAll('.alloc-row').forEach(function(r) {
+        const on = r.getAttribute('data-ring') === active;
+        r.classList.toggle('is-active', on);
+        r.classList.toggle('is-dim', !!active && !on);
+        r.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    renderRingInsight(document.getElementById('ringInsight'), c, active);
+  }
+
+  function toggleRingSpotlight(key) {
+    if (RING_KEYS.indexOf(key) < 0) return;
+    ringSpotlight = ringSpotlight === key ? null : key;
+    applyRingSpotlight(lastCtx);
+  }
+
+  function clearRingSpotlight() {
+    if (!ringSpotlight) return;
+    ringSpotlight = null;
+    applyRingSpotlight(lastCtx);
+  }
+
   function renderRings(c) {
     const svg = document.getElementById('allocRings');
     if (!svg) return;
     const tg = c.allocTargets || { needs: 50, wants: 30, savings: 20 };
     const rings = [
-      { r: 78, pct: c.income > 0 ? c.needs / c.income : 0, target: tg.needs / 100, color: 'var(--blue)' },
-      { r: 58, pct: c.income > 0 ? c.wants / c.income : 0, target: tg.wants / 100, color: 'var(--orange)' },
-      { r: 38, pct: c.income > 0 ? c.savings / c.income : 0, target: tg.savings / 100, color: 'var(--violet)' }
+      { key: 'needs', label: 'Needs', r: 78, pct: c.income > 0 ? c.needs / c.income : 0, target: tg.needs / 100, color: 'var(--blue)' },
+      { key: 'wants', label: 'Wants', r: 58, pct: c.income > 0 ? c.wants / c.income : 0, target: tg.wants / 100, color: 'var(--orange)' },
+      { key: 'savings', label: 'Savings & ETF', r: 38, pct: c.income > 0 ? c.savings / c.income : 0, target: tg.savings / 100, color: 'var(--violet)' }
     ];
     let out = '';
     rings.forEach(function(rg, ri) {
       const C = 2 * Math.PI * rg.r;
       const frac = clampNum(rg.pct, 0, 1);
-      out += '<circle cx="100" cy="100" r="' + rg.r + '" fill="none" stroke="var(--fill)" stroke-width="14"/>';
+      const pctShown = Math.round(rg.pct * 100);
+      const tgtPct = Math.round(rg.target * 1000) / 10;
+      out += '<g class="alloc-ring" data-ring="' + rg.key + '" role="button" tabindex="0" aria-pressed="false" style="--ring-color:' + rg.color + '" aria-label="' + rg.label + ' ring — ' + pctShown + '% of income, target ' + tgtPct + '%. Tap to spotlight">';
+      out += '<circle class="ring-hit" cx="100" cy="100" r="' + rg.r + '" fill="none" stroke="transparent" stroke-width="20" pointer-events="stroke"/>';
+      out += '<circle class="ring-track" cx="100" cy="100" r="' + rg.r + '" fill="none" stroke="var(--fill)" stroke-width="14"/>';
       if (frac > 0.001) {
-        out += '<circle class="ring-sweep" style="--ring-c:' + C.toFixed(1) + 'px;--ring-to:' + (C * (1 - frac)).toFixed(1) + 'px;--d:' + (90 + ri * 120) + 'ms" cx="100" cy="100" r="' + rg.r + '" fill="none" stroke="' + rg.color + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - frac)).toFixed(1) + '" transform="rotate(-90 100 100)"/>';
+        out += '<circle class="ring-sweep ring-arc" style="--ring-c:' + C.toFixed(1) + 'px;--ring-to:' + (C * (1 - frac)).toFixed(1) + 'px;--d:' + (90 + ri * 120) + 'ms" cx="100" cy="100" r="' + rg.r + '" fill="none" stroke="' + rg.color + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - frac)).toFixed(1) + '" transform="rotate(-90 100 100)"/>';
       }
       const ang = -Math.PI / 2 + rg.target * 2 * Math.PI;
       const x1 = (100 + (rg.r - 9) * Math.cos(ang)).toFixed(1);
       const y1 = (100 + (rg.r - 9) * Math.sin(ang)).toFixed(1);
       const x2 = (100 + (rg.r + 9) * Math.cos(ang)).toFixed(1);
       const y2 = (100 + (rg.r + 9) * Math.sin(ang)).toFixed(1);
-      out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="var(--text)" stroke-opacity="0.32" stroke-width="2.5" stroke-linecap="round"/>';
+      out += '<line class="ring-tick" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="var(--text)" stroke-opacity="0.32" stroke-width="2.5" stroke-linecap="round"/>';
+      out += '</g>';
     });
     svg.innerHTML = out;
+    applyRingSpotlight(c);
   }
 
   function renderUtilRing(c) {
@@ -9546,6 +9686,28 @@
     });
     const pRestore = document.getElementById('personaRestoreBtn');
     if (pRestore) pRestore.addEventListener('click', function() { closePersonaPop(); restorePersonaBackup(); });
+    const allocSvgEl = document.getElementById('allocRings');
+    if (allocSvgEl) {
+      allocSvgEl.addEventListener('click', function(e) {
+        const g = e.target && e.target.closest ? e.target.closest('.alloc-ring') : null;
+        if (g) toggleRingSpotlight(g.getAttribute('data-ring'));
+        else clearRingSpotlight();
+      });
+      allocSvgEl.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        const g = e.target && e.target.closest ? e.target.closest('.alloc-ring') : null;
+        if (!g) return;
+        e.preventDefault();
+        toggleRingSpotlight(g.getAttribute('data-ring'));
+      });
+    }
+    const allocListEl = document.getElementById('allocList');
+    if (allocListEl) {
+      allocListEl.addEventListener('click', function(e) {
+        const row = e.target && e.target.closest ? e.target.closest('.alloc-row') : null;
+        if (row) toggleRingSpotlight(row.getAttribute('data-ring'));
+      });
+    }
     const impBtn = document.getElementById('importFileBtn');
     const impInput = document.getElementById('importFileInput');
     if (impBtn && impInput) {
