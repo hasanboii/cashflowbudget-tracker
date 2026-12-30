@@ -1740,7 +1740,8 @@
   .demo-pill.state-default .demo-name { color: var(--quiet); font-weight: 600; }
   .demo-name .dn-mini { display: none; }
   .demo-name .dn-full { display: inline; }
-  .demo-caret { font-size: 10px; opacity: 0.7; flex-shrink: 0; }
+  .demo-caret { width: 13px; height: 13px; opacity: 0.55; }
+  .demo-pill:hover .demo-caret { opacity: 0.8; }
   .demo-pop {
     position: absolute; left: 0; top: calc(100% + 8px); width: 304px; max-width: calc(100vw - 32px);
     max-height: calc(100dvh - 116px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -1766,7 +1767,7 @@
   .demo-pop-item.active .dp-check { visibility: visible; }
   .demo-pop-item[hidden] { display: none; }
   .demo-pop-sep { height: 1px; margin: 4px 6px; background: var(--hairline); }
-  .demo-pop-restore { color: var(--blue); }
+  .demo-pop-restore { color: var(--blue); justify-content: flex-start; gap: 8px; }
   .demo-pop-restore .dpr-ic { font-size: 15px; }
   .ws-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
   .ws-title { font-size: 13.5px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1829,7 +1830,7 @@
     .topbar-actions { gap: 5px; }
     .demo-pill { padding: 0 7px; gap: 3px; font-size: 12px; }
     .demo-name { max-width: 78px; }
-    .demo-caret { font-size: 9px; }
+    .demo-caret { width: 12px; height: 12px; }
   }
   @media (max-width: 360px) {
     .demo-pill { width: 44px; padding: 0; justify-content: center; }
@@ -2610,7 +2611,7 @@
         <button class="demo-pill state-default" id="personaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="personaPop" aria-label="Workspace and snapshots">
           <span class="demo-dot" aria-hidden="true"></span>
           <span class="demo-name" id="personaBadge">Demo</span>
-          <span class="demo-caret" aria-hidden="true">▾</span>
+          <svg class="glyph demo-caret" data-glyph="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="demo-pop" id="personaPop" role="menu" aria-label="Workspace and snapshots">
           <div class="demo-pop-head">Workspace</div>
@@ -3854,7 +3855,6 @@
   let snapshots = [];
   let activeSnapshotId = null;
   let pendingDeleteSnap = null;
-  let snapDeleteTimer = 0;
 
   // ===== Interactive hairline figures (@lucasmarkes/hairline via esm.sh) =====
   // Loaded lazily as an ESM module. If esm.sh is blocked (offline webview, CSP, CDN down)
@@ -8673,7 +8673,6 @@
     const removed = snapshots[idx];
     const wasActive = activePersona === 'custom' && activeSnapshotId === id;
     pendingDeleteSnap = null;
-    clearTimeout(snapDeleteTimer);
     const next = snapshots.slice();
     next.splice(idx, 1);
     try { writeSnapshots(next); } catch (_) { showSyncToast('Could not delete the snapshot', true); return; }
@@ -8839,7 +8838,6 @@
     if (btn) btn.setAttribute('aria-expanded', 'false');
     setSnapForm(false);
     pendingDeleteSnap = null;
-    clearTimeout(snapDeleteTimer);
   }
   function togglePersonaPop() {
     const pop = document.getElementById('personaPop');
@@ -9508,19 +9506,15 @@
         const id = del.getAttribute('data-snap-del');
         if (pendingDeleteSnap !== id) {
           pendingDeleteSnap = id;
-          clearTimeout(snapDeleteTimer);
-          snapDeleteTimer = setTimeout(function() {
-            if (pendingDeleteSnap === id) { pendingDeleteSnap = null; renderWorkspaceMenu(); }
-          }, 3200);
           renderWorkspaceMenu();
           return;
         }
         deleteSnapshot(id);
         return;
       }
+      if (pendingDeleteSnap != null) { pendingDeleteSnap = null; renderWorkspaceMenu(); }
       const snapBtn = e.target.closest('[data-snap]');
       if (snapBtn) {
-        pendingDeleteSnap = null;
         const sid = snapBtn.getAttribute('data-snap');
         closePersonaPop();
         switchToSnapshot(sid);
@@ -9528,20 +9522,16 @@
       }
       const item = e.target.closest('[data-persona]');
       if (item) {
-        pendingDeleteSnap = null;
         closePersonaPop();
         switchPersona(item.getAttribute('data-persona'));
         return;
       }
       if (e.target.closest('#wsMyDataBtn')) {
-        pendingDeleteSnap = null;
         closePersonaPop();
         goToMyData();
         return;
       }
       if (e.target.closest('#wsNewSnapBtn')) {
-        pendingDeleteSnap = null;
-        renderWorkspaceMenu();
         setSnapForm(true);
         return;
       }
