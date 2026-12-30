@@ -36,6 +36,12 @@
     var c = localStorage.getItem('cf_landing_cur'); if (c === 'USD' || c === 'KRW' || c === 'UZS') d.setAttribute('data-cur', c);
     var t = localStorage.getItem('cf_landing_theme'); if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
   } catch(e) {}
+  /* Kinetic intro: decide before first paint so the curtain never flashes. */
+  var introSeen = false;
+  try { introSeen = localStorage.getItem('cf_landing_intro_seen') === '1'; } catch(e) {}
+  var introForce = /[?&]intro=1(?:&|#|$)/.test(location.search);
+  var introReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if ((introForce || !introSeen) && !introReduced) { d.classList.add('cf-intro-on', 'cf-intro-lock'); window.__cfIntroAt = Date.now(); }
 })();
 </script>
 <style>
@@ -778,9 +784,10 @@
   .footer-brand .brand-icon { width: 26px; height: 26px; border-radius: 8px; }
   .footer-brand .brand-icon svg { width: 14px; height: 14px; }
   .footer-note { margin: 0; font-size: 12.5px; color: var(--faint); }
-  .footer-links { display: flex; gap: 16px; font-size: 13px; }
-  .footer-links a { color: var(--quiet); text-decoration: none; transition: color 0.2s ease; }
-  .footer-links a:hover { color: var(--text); }
+  .footer-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; font-size: 13px; }
+  .footer-links a, .footer-links button { color: var(--quiet); text-decoration: none; transition: color 0.2s ease; }
+  .footer-links a:hover, .footer-links button:hover { color: var(--text); }
+  .footer-links button { appearance: none; -webkit-appearance: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
   @media (max-width: 720px) {
     .footer-in { flex-direction: column; text-align: center; }
   }
@@ -809,6 +816,95 @@
     .scr-pill { white-space: normal; }
   }
 
+  /* ---------- Kinetic intro (2.2s Apple-style curtain) ---------- */
+  .cf-intro {
+    position: fixed; inset: 0; z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+    background: var(--bg); overflow: hidden;
+    opacity: 1; transform: scale(1); transform-origin: 50% 46%;
+    will-change: opacity, transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.cf-intro-on .cf-intro { display: flex; }
+  html.cf-intro-lock, html.cf-intro-lock body { overflow: hidden; }
+  .cf-intro-glow {
+    position: absolute; left: 50%; top: 48%; width: min(640px, 130vw); aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%) scale(0.7); border-radius: 50%;
+    pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.17) 0%, rgba(16, 185, 129, 0.06) 34%, rgba(16, 185, 129, 0) 66%);
+  }
+  .cf-intro-stage {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px; text-align: center; transform-origin: 50% 50%;
+  }
+  .cf-intro-mark {
+    width: 68px; height: 68px; border-radius: 21px;
+    display: flex; align-items: center; justify-content: center;
+    color: #FFFFFF;
+    background: linear-gradient(145deg, #0A84FF 0%, #5E5CE6 55%, #BF5AF2 100%);
+    box-shadow: 0 20px 44px -16px rgba(10, 132, 255, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14) inset, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    opacity: 0; transform: scale(0.84); filter: blur(8px);
+  }
+  .cf-intro-mark svg { width: 34px; height: 34px; }
+  .cf-intro-flow { width: min(660px, 86vw); height: auto; margin-top: 6px; overflow: visible; }
+  .cf-intro-flow .ci-axis { stroke: var(--hairline-strong); stroke-width: 1; opacity: 0; }
+  .cf-intro-flow .ci-area { opacity: 0; }
+  .cf-intro-flow .ci-stop-a { stop-color: var(--accent); }
+  .cf-intro-flow .ci-stop-b { stop-color: var(--accent-2); }
+  .cf-intro-flow .ci-area-st { stop-color: var(--accent); }
+  .cf-intro-flow .ci-curve { fill: none; stroke: url(#cfIntroGrad); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .cf-intro-flow .ci-node { fill: var(--bg); stroke: var(--accent); stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.5); }
+  .cf-intro-flow .ci-halo { fill: none; stroke: var(--accent); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.8); }
+  .cf-intro-flow .ci-lbl { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; fill: var(--quiet); opacity: 0; }
+  .cf-intro-word {
+    margin-top: 2px; font-size: clamp(42px, 9vw, 70px); font-weight: 700; line-height: 1.04; letter-spacing: -0.045em;
+    color: var(--text); opacity: 0; transform: translateY(18px); filter: blur(12px);
+  }
+  .cf-intro-sub {
+    margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.36em; text-indent: 0.36em;
+    text-transform: uppercase; color: var(--quiet); opacity: 0; transform: translateY(8px);
+  }
+  .cf-intro-skip {
+    position: absolute; z-index: 2; right: max(18px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 0 18px; border-radius: 999px;
+    border: 1px solid var(--hairline-strong); background: var(--fill-2); color: var(--quiet);
+    font-size: 13px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    opacity: 0; transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .cf-intro-skip:hover { color: var(--text); border-color: var(--accent-line); }
+
+  html.cf-intro-on .cf-intro { animation: cfIntroOut 0.52s var(--ease) 1.68s forwards; }
+  html.cf-intro-on .cf-intro-glow { animation: cfIntroGlow 1.95s var(--ease) 0.04s both; }
+  html.cf-intro-on .cf-intro-mark { animation: cfIntroMark 0.6s var(--ease) 0.02s both; }
+  html.cf-intro-on .cf-intro-flow .ci-axis { animation: cfIntroFade 0.5s var(--ease) 0.2s both; }
+  html.cf-intro-on .cf-intro-flow .ci-curve { animation: cfIntroDraw 0.9s var(--ease) 0.28s both; }
+  html.cf-intro-on .cf-intro-flow .ci-area { animation: cfIntroFade 0.9s ease 0.6s both; }
+  html.cf-intro-on .cf-intro-flow .ci-node { animation: cfNodeIn 0.42s var(--ease) var(--n, 0.6s) both; }
+  html.cf-intro-on .cf-intro-flow .ci-halo { animation: cfHalo 0.7s var(--ease) calc(var(--n, 0.6s) + 0.05s) both; }
+  html.cf-intro-on .cf-intro-flow .ci-lbl { animation: cfLabelIn 0.45s var(--ease) calc(var(--n, 0.6s) + 0.08s) both; }
+  html.cf-intro-on .cf-intro-word { animation: cfIntroWord 0.72s var(--ease) 0.85s both; }
+  html.cf-intro-on .cf-intro-sub { animation: cfIntroSub 0.46s var(--ease) 1.10s both; }
+  html.cf-intro-on .cf-intro-skip { animation: cfIntroFade 0.4s ease 0.3s both; }
+
+  @keyframes cfIntroOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.03); } }
+  @keyframes cfIntroGlow {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.66); }
+    34% { opacity: 1; transform: translate(-50%, -50%) scale(0.94); }
+    84% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+  }
+  @keyframes cfIntroMark { 0% { opacity: 0; transform: scale(0.84); filter: blur(8px); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+  @keyframes cfIntroFade { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes cfIntroDraw { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+  @keyframes cfNodeIn { 0% { opacity: 0; transform: scale(0.3); } 45% { opacity: 1; transform: scale(1.35); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes cfHalo { 0% { opacity: 0.7; transform: scale(0.7); } 100% { opacity: 0; transform: scale(2.8); } }
+  @keyframes cfLabelIn { 0% { opacity: 0; transform: translateY(5px); } 100% { opacity: 1; transform: translateY(0); } }
+  @keyframes cfIntroWord { 0% { opacity: 0; transform: translateY(18px); filter: blur(12px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }
+  @keyframes cfIntroSub { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+
   /* ---------- Reduced motion ---------- */
   @media (prefers-reduced-motion: reduce) {
     .js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -820,6 +916,47 @@
 </style>
 </head>
 <body>
+<!-- ================= KINETIC INTRO ================= -->
+<div class="cf-intro" id="cfIntro" aria-hidden="true">
+  <div class="cf-intro-glow" aria-hidden="true"></div>
+  <div class="cf-intro-stage" aria-hidden="true">
+    <span class="cf-intro-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-9"/></svg>
+    </span>
+    <svg class="cf-intro-flow" viewBox="0 0 720 128" fill="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="cfIntroGrad" x1="40" y1="100" x2="690" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="ci-stop-a"/><stop offset="1" class="ci-stop-b"/>
+        </linearGradient>
+        <linearGradient id="cfIntroAreaGrad" x1="0" y1="30" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="ci-area-st" stop-opacity="0.16"/><stop offset="1" class="ci-area-st" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="ci-axis" d="M40 100H690"/>
+      <path class="ci-area" fill="url(#cfIntroAreaGrad)" d="M40 100C120 98 165 86 230 82C300 78 365 70 430 62C500 54 555 48 610 40C650 34 675 32 690 30L690 112L40 112Z"/>
+      <path class="ci-curve" pathLength="1" d="M40 100C120 98 165 86 230 82C300 78 365 70 430 62C500 54 555 48 610 40C650 34 675 32 690 30"/>
+      <g class="ci-pin" style="--n:0.54s">
+        <circle class="ci-halo" cx="230" cy="82" r="5.5"/>
+        <circle class="ci-node" cx="230" cy="82" r="4.5"/>
+        <text class="ci-lbl" x="230" y="64" text-anchor="middle">$</text>
+      </g>
+      <g class="ci-pin" style="--n:0.80s">
+        <circle class="ci-halo" cx="430" cy="62" r="5.5"/>
+        <circle class="ci-node" cx="430" cy="62" r="4.5"/>
+        <text class="ci-lbl" x="430" y="44" text-anchor="middle">₩</text>
+      </g>
+      <g class="ci-pin" style="--n:1.04s">
+        <circle class="ci-halo" cx="610" cy="40" r="5.5"/>
+        <circle class="ci-node" cx="610" cy="40" r="4.5"/>
+        <text class="ci-lbl" x="610" y="22" text-anchor="middle">so'm</text>
+      </g>
+    </svg>
+    <div class="cf-intro-word">CashFlow</div>
+    <div class="cf-intro-sub">USD · KRW · UZS</div>
+  </div>
+  <button class="cf-intro-skip" id="cfIntroSkip" type="button" data-i18n="intro.skip">Skip</button>
+</div>
+
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
 <!-- ================= NAV ================= -->
@@ -1332,6 +1469,7 @@
     <p class="footer-note" data-i18n="footer.note">© 2026 CashFlow Budget Tracker · Handcrafted in Busan with vanilla HTML, CSS and JavaScript.</p>
     <div class="footer-links">
       <a href="./index.html" data-i18n="footer.app">Live app</a>
+      <button type="button" id="replayIntro" data-i18n="intro.replay">Replay intro</button>
       <a href="https://github.com/hasanboii/cashflowbudget-tracker" target="_blank" rel="noopener">GitHub</a>
       <a href="https://t.me/UM_Xasan" target="_blank" rel="noopener">Telegram</a>
     </div>
@@ -1499,7 +1637,9 @@
       'founder.cta1': 'Open the live app',
       'founder.cta2': 'View on GitHub',
       'footer.note': '© 2026 CashFlow Budget Tracker · Handcrafted in Busan with vanilla HTML, CSS and JavaScript.',
-      'footer.app': 'Live app'
+      'footer.app': 'Live app',
+      'intro.skip': 'Skip',
+      'intro.replay': 'Replay intro'
     },
     uz: {
       'skip': "Asosiy qismga o'tish",
@@ -1640,7 +1780,9 @@
       'founder.cta1': 'Jonli ilovani ochish',
       'founder.cta2': "GitHub'da ko'rish",
       'footer.note': "© 2026 CashFlow Budget Tracker · Pusanda sof HTML, CSS va JavaScript'da yaratilgan.",
-      'footer.app': 'Ilova'
+      'footer.app': 'Ilova',
+      'intro.skip': 'O‘tkazib yuborish',
+      'intro.replay': 'Introni qayta ko‘rish'
     }
   };
 
@@ -2025,6 +2167,65 @@
     resizeTimer = setTimeout(renderSankey, 140);
   });
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ------------------------------------------------------------------
+     Kinetic intro: auto-dismiss, Skip, Escape, Replay
+     ------------------------------------------------------------------ */
+  var INTRO_LS = 'cf_landing_intro_seen';
+  var introEl = document.getElementById('cfIntro');
+  var introSkip = document.getElementById('cfIntroSkip');
+  var introReplay = document.getElementById('replayIntro');
+  var introTimers = [];
+  function introClearTimers() {
+    for (var i = 0; i < introTimers.length; i++) clearTimeout(introTimers[i]);
+    introTimers = [];
+  }
+  function introOnKey(e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); introEnd(); }
+  }
+  function introEnd() {
+    introClearTimers();
+    document.removeEventListener('keydown', introOnKey);
+    root.classList.remove('cf-intro-on', 'cf-intro-lock');
+    if (introEl) introEl.setAttribute('aria-hidden', 'true');
+    if (introSkip && document.activeElement === introSkip) introSkip.blur();
+  }
+  function introArm() {
+    introEl.setAttribute('aria-hidden', 'false');
+    document.addEventListener('keydown', introOnKey);
+    var elapsed = window.__cfIntroAt ? Math.max(0, Date.now() - window.__cfIntroAt) : 0;
+    introTimers.push(setTimeout(introEnd, Math.max(200, 2240 - elapsed)));
+    introTimers.push(setTimeout(introEnd, 2800));
+  }
+  function introPlay() {
+    if (!introEl || reduced) return;
+    try { localStorage.setItem(INTRO_LS, '1'); } catch (e) {}
+    introClearTimers();
+    document.removeEventListener('keydown', introOnKey);
+    root.classList.remove('cf-intro-on', 'cf-intro-lock');
+    void introEl.offsetWidth; /* restart the CSS choreography */
+    window.__cfIntroAt = Date.now();
+    root.classList.add('cf-intro-on', 'cf-intro-lock');
+    introArm();
+  }
+  if (introEl) {
+    if (root.classList.contains('cf-intro-on')) {
+      try { localStorage.setItem(INTRO_LS, '1'); } catch (e) {}
+      introArm();
+    } else {
+      introEl.setAttribute('aria-hidden', 'true');
+    }
+    if (introSkip) introSkip.addEventListener('click', introEnd);
+    if (introReplay) introReplay.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (reduced) return;
+      var prevSB = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = prevSB;
+      introPlay();
+    });
+  }
 
   /* Boot */
   renderSparks();
