@@ -727,8 +727,59 @@
   }
   #savingsRateVal { display: inline-block; min-width: 4ch; text-align: right; }
   .hero-pill-sub { background: rgba(255, 255, 255, 0.10); color: rgba(255, 255, 255, 0.86); font-weight: 500; }
-  .hero-ring { width: 108px; flex-shrink: 0; }
-  .hero-ring svg { width: 100%; height: auto; display: block; }
+  .hero-ring {
+    position: relative;
+    width: 108px;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-ring::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 68%);
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+  }
+  .hero-ring:hover { transform: scale(1.03); }
+  .hero-ring:active { transform: scale(0.96); }
+  .hero-ring:hover::before, .hero-ring:focus-visible::before, .hero-ring:active::before { opacity: 1; }
+  .hero-ring:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6); }
+  .hero-ring svg { width: 100%; height: auto; display: block; position: relative; z-index: 1; }
+  .ring-hint {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    z-index: 2;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    opacity: 0.72;
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1), background 180ms ease;
+  }
+  .hero-ring:hover .ring-hint, .hero-ring:focus-visible .ring-hint, .hero-ring:active .ring-hint {
+    opacity: 1;
+    transform: scale(1.12);
+    background: rgba(255, 255, 255, 0.30);
+  }
   .hero-kpis {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2345,6 +2396,88 @@
     .cap-id-ic .cat-ic { width: 21px; height: 21px; }
     .cap-id-text h3 { font-size: 19px; }
   }
+
+  /* ===== Budget Usage explanation sheet (tap the hero ring) ===== */
+  .usage-sheet { gap: 14px; }
+  .usage-id { min-width: 0; }
+  .usage-id h3 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .usage-id h3 #usageSheetPct { color: var(--text); }
+  .usage-sheet.is-near .usage-id h3 #usageSheetPct { color: var(--amber); }
+  .usage-sheet.is-over .usage-id h3 #usageSheetPct { color: var(--red); }
+  .usage-sub { margin: 5px 0 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .usage-sub .tag { font-size: 11.5px; padding: 3px 9px; }
+  .usage-explain {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+  .usage-explain strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .usage-explain .usage-tone-left { color: var(--green); }
+  .usage-explain .usage-tone-over { color: var(--red); }
+  .usage-bar { height: 10px; border-radius: 999px; }
+  .usage-bar .bar-fill { background: var(--green); transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease; }
+  .usage-sheet.is-near .usage-bar .bar-fill { background: var(--orange); }
+  .usage-sheet.is-over .usage-bar .bar-fill { background: var(--red); }
+
+  .usage-formula {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 4px;
+    padding: 12px 10px;
+    border-radius: var(--r-inner);
+    background: var(--fill-2);
+    border: 1px solid var(--hairline);
+  }
+  .uf-cell { display: grid; gap: 3px; justify-items: center; text-align: center; min-width: 0; }
+  .uf-k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); white-space: nowrap; }
+  .uf-v { font-size: clamp(12px, 3.5vw, 15px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; max-width: 100%; }
+  .uf-op { padding-top: 15px; font-size: 15px; font-weight: 700; line-height: 1; color: var(--faint); }
+  #ufPct { color: var(--green); }
+  .usage-sheet.is-near #ufPct { color: var(--amber); }
+  .usage-sheet.is-over #ufPct { color: var(--red); }
+  html[data-cur="UZS"] .uf-v { font-size: clamp(10.5px, 3vw, 13px); letter-spacing: -0.03em; }
+
+  .usage-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .usage-note strong { color: var(--text); font-weight: 600; }
+
+  .usage-cats { display: grid; gap: 8px; }
+  .usage-cats-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .usage-cats-head h4 { margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .uc-legend { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .usage-cat-list { display: grid; gap: 6px; }
+  .usage-cat-row {
+    display: grid;
+    gap: 5px;
+    padding: 9px 11px;
+    border-radius: 16px;
+    background: var(--fill-2);
+    border: 1px solid var(--hairline);
+  }
+  .uc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+  .uc-name { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; min-width: 0; }
+  .uc-val { font-size: 12px; color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: auto; }
+  .uc-pct { display: inline-block; min-width: 4ch; text-align: right; font-weight: 700; color: var(--text); }
+  .usage-cat-row.is-over .uc-pct { color: var(--red); }
+  .uc-track { height: 5px; border-radius: 999px; }
+  .uc-track .bar-fill { transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  html[data-cur="UZS"] .uc-val { font-size: 11px; }
+  .usage-cta { width: 100%; min-height: 48px; font-weight: 700; font-size: 14px; }
+  .usage-cta:active { transform: scale(0.98); }
+  @media (max-width: 400px) {
+    .usage-sheet { padding: 18px 16px 20px; }
+    .usage-id h3 { font-size: 19px; }
+    .usage-explain { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -2495,9 +2628,10 @@
               <span class="hero-pill hero-pill-sub" id="heroMixPill">Needs 0% · Wants 0% · Savings 0%</span>
             </div>
           </div>
-          <div class="hero-ring">
-            <svg id="utilRing" viewBox="0 0 120 120" role="img" aria-label="Budget utilization ring"></svg>
-          </div>
+          <button class="hero-ring" id="heroRingBtn" type="button" role="button" tabindex="0" aria-label="Explain budget percentage" aria-haspopup="dialog" aria-controls="usageSheet" title="What does this % mean? Tap to see">
+            <svg id="utilRing" viewBox="0 0 120 120" aria-hidden="true"></svg>
+            <span class="ring-hint" aria-hidden="true">?</span>
+          </button>
         </div>
 
         <div class="hero-kpis">
@@ -3178,6 +3312,51 @@
       <span class="cap-tx-count" id="capTxCount">0 entries</span>
     </div>
     <div class="cap-tx-list" id="capSheetTxns"></div>
+  </div>
+</div>
+
+<!-- Budget Usage Explanation Sheet (tap the hero budget ring) -->
+<div class="sheet-backdrop" id="usageSheet" aria-hidden="true">
+  <div class="sheet usage-sheet" role="dialog" aria-modal="true" aria-labelledby="usageSheetTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <div class="usage-id">
+        <h3 id="usageSheetTitle">Budget Usage · <span id="usageSheetPct">0%</span></h3>
+        <p class="usage-sub"><span class="tag tag-ok" id="usageStatusTag">Within budget</span></p>
+      </div>
+      <button class="btn btn-icon" id="closeUsageSheet" type="button" aria-label="Close">
+        <svg class="glyph" data-glyph="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <p class="usage-explain" id="usageExplain"></p>
+    <div class="track usage-bar" aria-hidden="true"><div class="bar-fill" id="usageBar" style="width:0%"></div></div>
+
+    <div class="usage-formula" aria-label="How the percentage is calculated">
+      <div class="uf-cell">
+        <span class="uf-k">Spent</span>
+        <strong class="uf-v" id="ufSpent">$0</strong>
+      </div>
+      <span class="uf-op" aria-hidden="true">÷</span>
+      <div class="uf-cell">
+        <span class="uf-k">Monthly Limit</span>
+        <strong class="uf-v" id="ufLimit">$0</strong>
+      </div>
+      <span class="uf-op" aria-hidden="true">=</span>
+      <div class="uf-cell">
+        <span class="uf-k">Usage</span>
+        <strong class="uf-v" id="ufPct">0%</strong>
+      </div>
+    </div>
+
+    <p class="usage-note"><strong>What's counted:</strong> Housing + Food + Transit + Study + Lifestyle caps. ETF / Savings and Loans &amp; Qarz are excluded.</p>
+
+    <section class="usage-cats" aria-label="Spending by category">
+      <div class="usage-cats-head"><h4>By category</h4><span class="uc-legend">Spent / Cap</span></div>
+      <div class="usage-cat-list" id="usageCatList"></div>
+    </section>
+
+    <button class="btn btn-key usage-cta" id="usageAdjustBtn" type="button">Adjust Budget Caps</button>
   </div>
 </div>
 
@@ -5033,6 +5212,7 @@
     renderStatementPreview(ctx);
     renderRings(ctx);
     renderUtilRing(ctx);
+    if (usageSheetIsOpen()) renderUsageSheet(ctx);
     renderHeroAura(ctx);
     renderIsland(ctx);
     renderLoans();
@@ -5133,6 +5313,86 @@
     out += '<text x="60" y="57" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="700" letter-spacing="-0.5">' + (c.utilPct || 0) + '%</text>';
     out += '<text x="60" y="72" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="9.5" font-weight="600">of budget</text>';
     svg.innerHTML = out;
+  }
+
+  // ===== Budget Usage explanation sheet (tap the hero budget ring) =====
+  const USAGE_CATS = ['Housing', 'Food', 'Transit', 'Study', 'Lifestyle'];
+
+  function usageSheetIsOpen() {
+    const s = document.getElementById('usageSheet');
+    return !!(s && s.classList.contains('open'));
+  }
+
+  function renderUsageSheet(c) {
+    const sheet = document.getElementById('usageSheet');
+    if (!sheet || !sheet.classList.contains('open') || !c) return;
+    const limit = c.totalCap || 0;
+    const spent = c.expense || 0;
+    const pct = c.utilPct || 0;
+    const over = limit > 0 && spent > limit;
+    const near = !over && limit > 0 && pct >= 85;
+    const left = Math.max(0, limit - spent);
+    const leftPct = limit > 0 ? Math.round((left / limit) * 100) : 0;
+    const overAmt = Math.max(0, spent - limit);
+    const overPct = limit > 0 ? Math.round((overAmt / limit) * 100) : 0;
+    const panel = sheet.querySelector('.usage-sheet');
+    if (panel) {
+      panel.classList.toggle('is-over', over);
+      panel.classList.toggle('is-near', near);
+    }
+
+    const pctEl = document.getElementById('usageSheetPct');
+    if (pctEl) pctEl.textContent = pct + '%';
+    const tagEl = document.getElementById('usageStatusTag');
+    if (tagEl) {
+      tagEl.className = 'tag ' + (limit <= 0 ? 'tag-neutral' : (over ? 'tag-over' : (near ? 'tag-warn' : 'tag-ok')));
+      tagEl.textContent = limit <= 0 ? 'No limit set' : (over ? 'Over budget' : (near ? 'Close to limit' : 'Within budget'));
+    }
+    const explainEl = document.getElementById('usageExplain');
+    if (explainEl) {
+      if (!(limit > 0)) {
+        explainEl.innerHTML = 'No monthly spending limit is set yet. Open <strong>Adjust Budget Caps</strong> to set one, and this ring will show how much of it you have used.';
+      } else if (over) {
+        explainEl.innerHTML = 'You have spent <strong>' + fmt(spent) + '</strong> out of your <strong>' + fmt(limit) + '</strong> monthly spending limit. You are <strong class="usage-tone-over">' + fmt(overAmt) + '</strong> (' + overPct + '%) over budget.';
+      } else {
+        explainEl.innerHTML = 'You have spent <strong>' + fmt(spent) + '</strong> out of your <strong>' + fmt(limit) + '</strong> monthly spending limit. <strong class="usage-tone-left">' + fmt(left) + '</strong> (' + leftPct + '%) is left.';
+      }
+    }
+    const barEl = document.getElementById('usageBar');
+    if (barEl) barEl.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    const fS = document.getElementById('ufSpent');
+    const fL = document.getElementById('ufLimit');
+    const fP = document.getElementById('ufPct');
+    if (fS) fS.textContent = fmt(spent);
+    if (fL) fL.textContent = fmt(limit);
+    if (fP) fP.textContent = pct + '%';
+
+    const listEl = document.getElementById('usageCatList');
+    if (listEl) {
+      let html = '';
+      USAGE_CATS.forEach(function(cat) {
+        const meta = CATEGORIES[cat] || { color: 'var(--blue)' };
+        const cap = (c.caps && c.caps[cat]) || 0;
+        const catSpent = (c.catTotals && c.catTotals[cat]) || 0;
+        const ratio = cap > 0 ? Math.round((catSpent / cap) * 100) : 0;
+        const catOver = cap > 0 && catSpent > cap;
+        html += '<div class="usage-cat-row' + (catOver ? ' is-over' : '') + '">' +
+          '<div class="uc-top">' +
+            '<span class="uc-name"><span class="dot" style="background:' + meta.color + '"></span>' + cat + '</span>' +
+            '<span class="uc-val">' + fmt(catSpent) + ' / ' + fmt(cap) + ' <span class="uc-pct">' + ratio + '%</span></span>' +
+          '</div>' +
+          '<div class="track uc-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, ratio)) + '%;background:' + (catOver ? 'var(--red)' : meta.color) + '"></div></div>' +
+        '</div>';
+      });
+      listEl.innerHTML = html;
+    }
+  }
+
+  function openUsageSheet() {
+    const sheet = document.getElementById('usageSheet');
+    if (!sheet) return;
+    setSheetOpen('usageSheet', true);
+    renderUsageSheet(lastCtx);
   }
 
   function renderHeroAura(c) {
@@ -6812,6 +7072,34 @@
   document.getElementById('closeCapSheet').addEventListener('click', () => {
     setSheetOpen('capSheet', false);
   });
+
+  // ===== Hero budget ring → Budget Usage explanation sheet =====
+  (function() {
+    const ring = document.getElementById('heroRingBtn');
+    const sheet = document.getElementById('usageSheet');
+    if (!ring || !sheet) return;
+    ring.addEventListener('click', openUsageSheet);
+    ring.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openUsageSheet(); }
+    });
+    const closeBtn = document.getElementById('closeUsageSheet');
+    if (closeBtn) closeBtn.addEventListener('click', function() { setSheetOpen('usageSheet', false); });
+    const adjBtn = document.getElementById('usageAdjustBtn');
+    if (adjBtn) adjBtn.addEventListener('click', function() {
+      setSheetOpen('usageSheet', false);
+      openWhatIfCapTuner();
+    });
+    let wasOpen = false;
+    try {
+      new MutationObserver(function() {
+        const isOpen = sheet.classList.contains('open');
+        if (wasOpen && !isOpen) {
+          try { ring.focus({ preventScroll: true }); } catch (_) { try { ring.focus(); } catch (__) {} }
+        }
+        wasOpen = isOpen;
+      }).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+    } catch (_) {}
+  })();
 
   document.getElementById('txForm').addEventListener('submit', (e) => {
     e.preventDefault();
