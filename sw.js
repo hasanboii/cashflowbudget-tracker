@@ -1,5 +1,5 @@
 /* CashFlow Budget Tracker — lightweight offline shell (network-first for HTML). */
-const CACHE_NAME = 'cashflow-shell-v10';
+const CACHE_NAME = 'cashflow-shell-v11';
 const scopeUrl = self.registration.scope;
 const INDEX_URL = new URL('index.html', scopeUrl).href;
 const APP_SHELL = [
@@ -43,10 +43,13 @@ self.addEventListener('fetch', function(event) {
 
   if (isNavigation) {
     // Network-first for HTML so updates land immediately; fall back to the cached shell offline.
+    // Only the app shell itself (index.html / scope root) is cached as the offline fallback —
+    // other pages in scope (e.g. landing.html) must not overwrite it.
+    const isAppShell = url.pathname === new URL(INDEX_URL).pathname || url.pathname === new URL(scopeUrl).pathname;
     event.respondWith(
       fetch(request)
         .then(function(response) {
-          if (response && response.ok) {
+          if (response && response.ok && isAppShell) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then(function(cache) { cache.put(INDEX_URL, copy); });
           }
