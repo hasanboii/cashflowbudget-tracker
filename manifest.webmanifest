@@ -3,7 +3,7 @@
   "short_name": "CashFlow",
   "description": "Interactive personal finance and cash-flow analytics dashboard — 50/30/20 allocation, Sankey map, runway forecast and stress tests, all on-device.",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

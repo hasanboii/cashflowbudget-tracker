@@ -1,10 +1,10 @@
 /* CashFlow Budget Tracker — lightweight offline shell (network-first for HTML). */
-const CACHE_NAME = 'cashflow-shell-v11';
+const CACHE_NAME = 'cashflow-shell-v12';
 const scopeUrl = self.registration.scope;
-const INDEX_URL = new URL('index.html', scopeUrl).href;
+const APP_URL = new URL('app.html', scopeUrl).href;
+const APP_PATH = new URL(APP_URL).pathname;
 const APP_SHELL = [
-  scopeUrl,
-  INDEX_URL,
+  APP_URL,
   new URL('manifest.webmanifest', scopeUrl).href,
   new URL('icon-192.png', scopeUrl).href,
   new URL('icon-512.png', scopeUrl).href,
@@ -42,23 +42,20 @@ self.addEventListener('fetch', function(event) {
   const isNavigation = request.mode === 'navigate' || acceptsHtml;
 
   if (isNavigation) {
-    // Network-first for HTML so updates land immediately; fall back to the cached shell offline.
-    // Only the app shell itself (index.html / scope root) is cached as the offline fallback —
-    // other pages in scope (e.g. landing.html) must not overwrite it.
-    const isAppShell = url.pathname === new URL(INDEX_URL).pathname || url.pathname === new URL(scopeUrl).pathname;
+    // Network-first for HTML so updates land immediately; fall back to the cached app shell offline.
+    // Only the app shell itself (app.html) is cached as the offline fallback, and only its own
+    // responses refresh the cache — the landing page at the scope root must not overwrite it.
     event.respondWith(
       fetch(request)
         .then(function(response) {
-          if (response && response.ok && isAppShell) {
+          if (response && response.ok && url.pathname === APP_PATH) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(function(cache) { cache.put(INDEX_URL, copy); });
+            caches.open(CACHE_NAME).then(function(cache) { cache.put(APP_URL, copy); });
           }
           return response;
         })
         .catch(function() {
-          return caches.match(INDEX_URL).then(function(cached) {
-            return cached || caches.match(scopeUrl);
-          });
+          return caches.match(APP_URL);
         })
     );
     return;
