@@ -602,7 +602,13 @@
   .t3-formula { margin: 14px 0 0; font-size: 13px; color: var(--quiet); font-variant-numeric: tabular-nums; }
   .t3-formula b { color: var(--text); font-weight: 600; }
   .t3-desc { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--faint); }
-  .t3-bar-wrap { margin-top: auto; padding-top: 18px; }
+  .t3-gauge { margin-top: auto; padding-top: 14px; display: flex; justify-content: center; }
+  .t3-gauge svg { width: 156px; height: auto; display: block; }
+  .t3-gauge .tg-track { stroke: var(--fill); }
+  .t3-gauge .tg-fill { stroke: var(--accent); stroke-linecap: round; stroke-dashoffset: 42.22; transition: stroke-dashoffset 1.4s var(--ease) 0.3s; }
+  .js .t3-gauge .tg-fill { stroke-dashoffset: 175.93; }
+  .js .tile.in .tg-fill { stroke-dashoffset: 42.22; }
+  .t3-bar-wrap { margin-top: 14px; }
   .t3-bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--quiet); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
   .t3-bar-meta b { color: var(--text); font-weight: 600; }
 
@@ -642,6 +648,14 @@
   .kbd-dot { color: var(--faint); font-size: 20px; }
   .offline-pill { display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 15px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent); font-size: 14.5px; font-weight: 650; white-space: nowrap; }
   .offline-pill svg { width: 16px; height: 16px; }
+  .palette { margin-top: auto; padding-top: 16px; display: grid; gap: 6px; }
+  .palette-search { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 13px; background: var(--fill); border: 1px solid var(--hairline); font-size: 13px; color: var(--faint); }
+  .palette-search b { font-weight: 700; font-size: 11.5px; color: var(--quiet); letter-spacing: 0.02em; }
+  .palette-row { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 12px; background: var(--fill-2); border: 1px solid var(--hairline); font-size: 13px; color: var(--quiet); font-weight: 500; }
+  .palette-row.active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--text); font-weight: 600; }
+  .palette-row .pl-ic { width: 16px; text-align: center; font-size: 12px; color: var(--accent); flex-shrink: 0; }
+  .palette-row .pl-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .palette-row .pl-ret { font-size: 12px; color: var(--faint); }
 
   /* ---------- Before / After comparison ---------- */
   .ba-wrap { max-width: 980px; margin: 0 auto; }
@@ -704,6 +718,11 @@
   .clean-kpis span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
   .clean-kpis b { display: block; margin-top: 3px; font-size: clamp(15px, 2vw, 22px); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html[data-cur="UZS"] .clean-kpis b { font-size: clamp(11px, 1.5vw, 16px); }
+  @media (max-width: 520px) {
+    html[data-cur="UZS"] .clean-kpis { grid-template-columns: 1fr 1fr; }
+    html[data-cur="UZS"] .clean-kpis > div:last-child { grid-column: span 2; }
+    html[data-cur="UZS"] .clean-kpis b { font-size: 15px; }
+  }
   .ba-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 0; z-index: 4; pointer-events: none; }
   .ba-handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: linear-gradient(180deg, transparent, var(--accent) 10%, var(--accent) 90%, transparent); opacity: 0.95; }
   .ba-grip {
@@ -766,11 +785,36 @@
     .footer-in { flex-direction: column; text-align: center; }
   }
 
+  /* ---------- Small-screen fit ---------- */
+  .device-screen > *, .scr-hero > *, .scr-row > * { min-width: 0; }
+  .scr-hero-top { flex-wrap: wrap; }
+  .sc-head { flex-wrap: wrap; row-gap: 3px; }
+  @media (max-width: 640px) {
+    .ring { display: none; }
+    .device { padding: 8px; border-radius: 28px; }
+    .device-screen { padding: 10px 10px 12px; border-radius: 22px; gap: 10px; }
+    .winbar { padding-top: 24px; }
+    .win-title { font-size: 11px; }
+    .scr-pill { font-size: 11px; padding: 5px 9px; }
+    .sc-head { font-size: 10px; }
+    .scr-card { padding: 13px 13px 12px; }
+    .scr-row { gap: 8px; }
+    .scr-kpis { gap: 7px; }
+    .kpi { padding: 9px 9px 6px; }
+    .kpi .k { font-size: 9px; letter-spacing: 0.05em; }
+    .kpi .v { font-size: 14px; }
+    .safe-v { font-size: 25px; }
+  }
+  @media (max-width: 420px) {
+    .scr-pill { white-space: normal; }
+  }
+
   /* ---------- Reduced motion ---------- */
   @media (prefers-reduced-motion: reduce) {
     .js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     .js .ring-fill { stroke-dashoffset: 72.4 !important; transition: none !important; }
     .js .g-fill { stroke-dashoffset: 42.22 !important; transition: none !important; }
+    .js .t3-gauge .tg-fill { stroke-dashoffset: 42.22 !important; transition: none !important; }
     *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   }
 </style>
@@ -1098,6 +1142,12 @@
         <div class="safe-big"><span class="v" data-usd="54.4">$54.40</span><span class="unit" data-i18n="t3.perDay">per day</span></div>
         <p class="t3-formula"><b data-usd="272">$272</b> <span data-i18n="t3.rem">remaining</span> ÷ 5 <span data-i18n="t3.daysLeft">days left</span></p>
         <p class="t3-desc" data-i18n="t3.desc">Spend up to this a day and the month stays on budget.</p>
+        <div class="t3-gauge" aria-hidden="true">
+          <svg viewBox="0 0 140 76" fill="none">
+            <path class="tg-track" d="M14 68 A56 56 0 0 1 126 68" stroke-width="8"/>
+            <path class="tg-fill" d="M14 68 A56 56 0 0 1 126 68" stroke-width="8" stroke-dasharray="175.93"/>
+          </svg>
+        </div>
         <div class="t3-bar-wrap">
           <div class="t3-bar-meta"><span data-i18n="t3.used">Budget used</span><b>76%</b></div>
           <div class="cap-bar"><i style="width:76%; background:var(--accent)"></i></div>
@@ -1113,6 +1163,8 @@
         </div>
         <svg id="sankey" viewBox="0 0 680 340" role="img" aria-labelledby="sankeyTitle"><title id="sankeyTitle">Money-flow chart: income sources into spending categories</title></svg>
         <ul class="sk-legend">
+          <li><i style="background:#10B981"></i><span data-i18n="sk.mine">Mine</span><b data-usd="1450">$1,450</b></li>
+          <li><i style="background:#5E5CE6"></i><span data-i18n="sk.shared">Shared (Husanjon)</span><b data-usd="420">$420</b></li>
           <li><i style="background:#0A84FF"></i><span data-i18n="cat.housing">Housing</span><b data-usd="410">$410</b></li>
           <li><i style="background:#30B0C7"></i><span data-i18n="cat.food">Food</span><b data-usd="226">$226</b></li>
           <li><i style="background:#5E5CE6"></i><span data-i18n="cat.transit">Transit</span><b data-usd="64">$64</b></li>
@@ -1149,6 +1201,12 @@
         </div>
         <h3 data-i18n="t6.title">Native-Speed PWA</h3>
         <p class="tile-desc" data-i18n="t6.desc">Instant launch, keyboard-first, installs to your home screen and works with no connection.</p>
+        <div class="palette" aria-hidden="true">
+          <div class="palette-search"><b>⌘K</b><span data-i18n="pal.search">Search or jump to…</span></div>
+          <div class="palette-row active"><span class="pl-ic">◈</span><span class="pl-t" data-i18n="pal.overview">Open Overview</span><span class="pl-ret">↵</span></div>
+          <div class="palette-row"><span class="pl-ic">＋</span><span class="pl-t" data-i18n="pal.new">New Entry</span></div>
+          <div class="palette-row"><span class="pl-ic">₩</span><span class="pl-t" data-i18n="pal.currency">Switch to KRW</span></div>
+        </div>
       </article>
     </div>
   </div>
@@ -1414,6 +1472,10 @@
       't6.title': 'Native-Speed PWA',
       't6.offline': 'Offline',
       't6.desc': 'Instant launch, keyboard-first, installs to your home screen and works with no connection.',
+      'pal.search': 'Search or jump to…',
+      'pal.overview': 'Open Overview',
+      'pal.new': 'New Entry',
+      'pal.currency': 'Switch to KRW',
       'compare.eyebrow': 'Before / After',
       'compare.title': 'From scattered to sharp.',
       'compare.sub': 'Drag the handle to compare the same month before and after CashFlow.',
@@ -1551,6 +1613,10 @@
       't6.title': 'Mahalliy tezlikdagi PWA',
       't6.offline': 'Oflayn',
       't6.desc': "Bir zumda ochiladi, klaviatura bilan boshqariladi, ekraningizga o'rnatiladi va internet bo'lmasa ham ishlaydi.",
+      'pal.search': "Qidiring yoki o'ting…",
+      'pal.overview': 'Umumiy panelni ochish',
+      'pal.new': 'Yangi yozuv',
+      'pal.currency': "KRW ga o'tish",
       'compare.eyebrow': 'Oldin / Keyin',
       'compare.title': 'Chalkashdan — aniqlikka.',
       'compare.sub': "Tutqichni suring — bir xil oyni CashFlow'gacha va keyin ko'ring.",
@@ -1739,7 +1805,9 @@
       var midS = (x0s + x1s) / 2;
       out.push('<path class="sk-flow" fill="none" d="M ' + x0s + ' ' + f2(y1) + ' C ' + midS + ' ' + f2(y1) + ' ' + midS + ' ' + f2(y2) + ' ' + x1s + ' ' + f2(y2) + '" stroke="' + s.color + '" stroke-width="' + f2(h) + '"/>');
       out.push('<rect x="' + L.x + '" y="' + f2(y) + '" width="' + L.w + '" height="' + f2(h) + '" rx="2" fill="' + s.color + '"/>');
-      out.push('<text class="sk-label" x="' + L.x + '" y="' + f2(y - 7) + '" font-size="' + srcFont + '"><tspan class="sk-name">' + esc(D[s.key]) + '</tspan><tspan class="sk-val" dx="5">' + esc(money(s.v)) + '</tspan></text>');
+      if (!narrow) {
+        out.push('<text class="sk-label" x="' + L.x + '" y="' + f2(y - 7) + '" font-size="' + srcFont + '"><tspan class="sk-name">' + esc(D[s.key]) + '</tspan><tspan class="sk-val" dx="5">' + esc(money(s.v)) + '</tspan></text>');
+      }
       y += h + gapS;
       sliceY += sliceH;
     }
