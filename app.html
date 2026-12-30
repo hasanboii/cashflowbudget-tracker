@@ -1719,7 +1719,7 @@
 
   /* ===== Workspace & Snapshot switcher: dynamic top-bar pill + liquid glass popover ===== */
   .topbar .brand { flex-shrink: 0; }
-  .persona-wrap { flex-shrink: 0; margin-right: auto; min-width: 0; }
+  .persona-wrap { flex: 0 1 auto; margin-right: auto; min-width: 0; }
   .demo-pill {
     min-height: 44px; height: 44px; padding: 0 12px; border-radius: 999px; max-width: 100%;
     display: inline-flex; align-items: center; gap: 6px;
@@ -1817,19 +1817,19 @@
     .brand-icon { width: 32px; height: 32px; border-radius: 11px; }
     .brand h1 { font-size: 19px; }
     .topbar-actions { gap: 6px; }
-    .demo-pill { padding: 0 10px; gap: 5px; }
-    .demo-name { max-width: 104px; }
+    .demo-pill { padding: 0 9px; gap: 4px; }
+    .demo-name { max-width: 96px; }
     .demo-dot { width: 9px; height: 9px; }
   }
   @media (max-width: 400px) {
-    .topbar { gap: 6px; }
+    .topbar { gap: 4px; }
     .brand { gap: 5px; }
     .brand-icon { width: 28px; height: 28px; border-radius: 9px; }
     .brand-icon svg { width: 17px; height: 17px; }
     .brand h1 { font-size: 16px; }
     .topbar-actions { gap: 5px; }
-    .demo-pill { padding: 0 7px; gap: 3px; font-size: 12px; }
-    .demo-name { max-width: 78px; }
+    .demo-pill { padding: 0 6px; gap: 2px; font-size: 12px; }
+    .demo-name { max-width: 120px; }
     .demo-caret { width: 12px; height: 12px; }
   }
   @media (max-width: 360px) {
