@@ -1717,10 +1717,11 @@
   .persona-restore .glyph { width: 14px; height: 14px; }
   .persona-chips { padding-bottom: 0; }
 
-  /* ===== Ship #1–#4: header Demo pill · maker badge · quick-add · recurring · formulas ===== */
-  .persona-wrap { position: relative; flex-shrink: 0; margin-right: auto; }
+  /* ===== Workspace & Snapshot switcher: dynamic top-bar pill + liquid glass popover ===== */
+  .topbar .brand { flex-shrink: 0; }
+  .persona-wrap { flex-shrink: 0; margin-right: auto; min-width: 0; }
   .demo-pill {
-    min-height: 44px; height: 44px; padding: 0 12px; border-radius: 999px;
+    min-height: 44px; height: 44px; padding: 0 12px; border-radius: 999px; max-width: 100%;
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 12.5px; font-weight: 600; color: var(--quiet);
     background: var(--glass-bg);
@@ -1730,20 +1731,25 @@
   }
   .demo-pill:hover { color: var(--text); }
   .demo-pill:active { transform: scale(0.96); }
-  .demo-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--quiet); opacity: 0.55; flex-shrink: 0; transition: background 200ms ease, opacity 200ms ease; }
-  .demo-pill.is-live .demo-dot { background: var(--text); opacity: 0.6; box-shadow: none; }
-  .demo-name { display: none; color: var(--text); font-weight: 700; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .demo-pill.is-live .demo-name { display: inline; }
-  .demo-pill.is-live .demo-lbl { display: none; }
-  .demo-caret { font-size: 10px; opacity: 0.7; }
+  .demo-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--quiet); opacity: 0.55; flex-shrink: 0; transition: background 200ms ease, opacity 200ms ease, box-shadow 200ms ease; }
+  .demo-pill.state-live .demo-dot { background: var(--green); opacity: 1; box-shadow: 0 0 0 3px var(--green-bg); }
+  .demo-pill.state-demo .demo-dot { background: var(--amber); opacity: 1; box-shadow: 0 0 0 3px var(--amber-bg); }
+  .demo-pill.state-snap .demo-dot { background: var(--blue); opacity: 1; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16); }
+  .demo-pill.state-default .demo-dot { background: var(--quiet); opacity: 0.55; }
+  .demo-name { min-width: 0; color: var(--text); font-weight: 700; max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .demo-pill.state-default .demo-name { color: var(--quiet); font-weight: 600; }
+  .demo-name .dn-mini { display: none; }
+  .demo-name .dn-full { display: inline; }
+  .demo-caret { font-size: 10px; opacity: 0.7; flex-shrink: 0; }
   .demo-pop {
-    position: absolute; right: 0; top: calc(100% + 8px); width: 244px; padding: 8px;
-    display: grid; gap: 2px; border-radius: var(--r-inner);
+    position: absolute; left: 0; top: calc(100% + 8px); width: 304px; max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 116px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding: 8px; display: grid; gap: 2px; align-content: start; border-radius: var(--r-inner);
     background: var(--glass-bg);
     -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
     border: 1px solid var(--glass-border);
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    z-index: 85; transform-origin: top right; transform: scale(0.94); opacity: 0; visibility: hidden; pointer-events: none;
+    z-index: 85; transform-origin: top left; transform: scale(0.94); opacity: 0; visibility: hidden; pointer-events: none;
     transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 160ms;
   }
   .demo-pop.open { transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
@@ -1756,13 +1762,54 @@
   }
   .demo-pop-item:hover, .demo-pop-item:focus-visible { background: var(--fill); }
   .demo-pop-item.active { background: var(--fill); font-weight: 700; }
-  .demo-pop-item .dp-check { visibility: hidden; color: var(--text); font-weight: 800; }
+  .demo-pop-item .dp-check { visibility: hidden; color: var(--text); font-weight: 800; flex-shrink: 0; }
   .demo-pop-item.active .dp-check { visibility: visible; }
   .demo-pop-item[hidden] { display: none; }
   .demo-pop-sep { height: 1px; margin: 4px 6px; background: var(--hairline); }
   .demo-pop-restore { color: var(--blue); }
   .demo-pop-restore .dpr-ic { font-size: 15px; }
+  .ws-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .ws-title { font-size: 13.5px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-sub { font-size: 11.5px; font-weight: 500; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .demo-pop-item.active .ws-title { font-weight: 700; }
+  .ws-snap-list { display: grid; gap: 2px; }
+  .ws-snap-list:empty { display: none; }
+  .ws-snap-row { display: flex; align-items: center; gap: 0; border-radius: 12px; }
+  .ws-snap-row .demo-pop-item { flex: 1 1 auto; min-width: 0; }
+  .ws-snap-del {
+    flex-shrink: 0; width: 44px; height: 44px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    color: var(--quiet); cursor: pointer; font-size: 12px; font-weight: 700;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .ws-snap-del .glyph { width: 15px; height: 15px; }
+  .ws-snap-del:hover, .ws-snap-del:focus-visible { background: var(--fill); color: var(--red); }
+  .ws-snap-del .lbl { display: none; }
+  .ws-snap-del.confirm { width: auto; padding: 0 12px; background: var(--red-bg); color: var(--red); }
+  .ws-snap-del.confirm .lbl { display: inline; }
+  .ws-new .ws-title { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-weight: 600; }
+  .ws-new .glyph { width: 15px; height: 15px; flex-shrink: 0; }
+  .ws-save-form { display: flex; align-items: center; gap: 6px; padding: 2px 4px 4px; }
+  .ws-save-form[hidden] { display: none; }
+  .ws-save-input {
+    flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 12px; border-radius: 12px;
+    background: var(--fill); border: 1px solid var(--hairline); color: var(--text);
+    font-size: 13.5px; font-weight: 600; font-family: inherit; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  .ws-save-input::placeholder { color: var(--quiet); font-weight: 500; }
+  .ws-save-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.18); }
+  .ws-save-go {
+    flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 12px;
+    background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .ws-save-go:active { transform: scale(0.96); }
 
+  @media (max-width: 760px) {
+    .demo-name .dn-full { display: none; }
+    .demo-name .dn-mini { display: inline; }
+  }
   @media (max-width: 520px) {
     .cmd-btn .cmd-kbd { display: none; }
     .brand { gap: 8px; }
@@ -1770,22 +1817,23 @@
     .brand h1 { font-size: 19px; }
     .topbar-actions { gap: 6px; }
     .demo-pill { padding: 0 10px; gap: 5px; }
-    .demo-pill .demo-name, .demo-pill .demo-caret { display: none !important; }
-    .demo-pill.is-live .demo-lbl { display: inline; }
+    .demo-name { max-width: 104px; }
     .demo-dot { width: 9px; height: 9px; }
   }
   @media (max-width: 400px) {
     .topbar { gap: 6px; }
-    .brand { gap: 6px; }
+    .brand { gap: 5px; }
     .brand-icon { width: 28px; height: 28px; border-radius: 9px; }
     .brand-icon svg { width: 17px; height: 17px; }
-    .brand h1 { font-size: 17px; }
+    .brand h1 { font-size: 16px; }
     .topbar-actions { gap: 5px; }
-    .demo-pill { padding: 0 8px; gap: 4px; }
+    .demo-pill { padding: 0 7px; gap: 3px; font-size: 12px; }
+    .demo-name { max-width: 78px; }
+    .demo-caret { font-size: 9px; }
   }
   @media (max-width: 360px) {
     .demo-pill { width: 44px; padding: 0; justify-content: center; }
-    .demo-pill .demo-lbl, .demo-pill .demo-name, .demo-pill .demo-caret { display: none !important; }
+    .demo-pill .demo-name, .demo-pill .demo-caret { display: none !important; }
   }
 
   .maker-badge {
@@ -2559,18 +2607,35 @@
       <span class="brand-sub">Budget Tracker</span>
     </div>
       <div class="persona-wrap">
-        <button class="demo-pill" id="personaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="personaPop" aria-label="Preview demo scenarios">
+        <button class="demo-pill state-default" id="personaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="personaPop" aria-label="Workspace and snapshots">
           <span class="demo-dot" aria-hidden="true"></span>
-          <span class="demo-lbl">Demo</span>
-          <span class="demo-name" id="personaBadge">Default Demo</span>
+          <span class="demo-name" id="personaBadge">Demo</span>
           <span class="demo-caret" aria-hidden="true">▾</span>
         </button>
-        <div class="demo-pop" id="personaPop" role="menu" aria-label="Preview demo scenarios">
-          <div class="demo-pop-head">Preview a demo persona</div>
-          <button class="demo-pop-item" data-persona="default" type="button" role="menuitemradio" aria-checked="false"><span>Default Demo</span><span class="dp-check" aria-hidden="true">✓</span></button>
-          <button class="demo-pop-item" data-persona="student" type="button" role="menuitemradio" aria-checked="false"><span>Student Part-Time</span><span class="dp-check" aria-hidden="true">✓</span></button>
-          <button class="demo-pop-item" data-persona="intern" type="button" role="menuitemradio" aria-checked="false"><span>Tech Intern</span><span class="dp-check" aria-hidden="true">✓</span></button>
-          <button class="demo-pop-item" data-persona="hustle" type="button" role="menuitemradio" aria-checked="false"><span>Side-Hustle</span><span class="dp-check" aria-hidden="true">✓</span></button>
+        <div class="demo-pop" id="personaPop" role="menu" aria-label="Workspace and snapshots">
+          <div class="demo-pop-head">Workspace</div>
+          <button class="demo-pop-item ws-row" id="wsMyDataBtn" type="button" role="menuitemradio" aria-checked="true">
+            <span class="ws-main"><span class="ws-title">My Data</span><span class="ws-sub" id="wsMyDataSub">Active ledger</span></span>
+            <span class="dp-check" aria-hidden="true">✓</span>
+          </button>
+          <div class="ws-snap-list" id="wsSnapList"></div>
+          <button class="demo-pop-item ws-new" id="wsNewSnapBtn" type="button" role="menuitem">
+            <span class="ws-title"><svg class="glyph" data-glyph="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Save Current Snapshot</span>
+          </button>
+          <form class="ws-save-form" id="wsSaveForm" hidden>
+            <input class="ws-save-input" id="wsSnapInput" type="text" placeholder="e.g. Dec 2026 Final" maxlength="32" autocomplete="off" spellcheck="false" aria-label="Snapshot name">
+            <button class="ws-save-go" type="submit">Save</button>
+          </form>
+          <div class="demo-pop-sep" role="separator"></div>
+          <div class="demo-pop-head">Preview demos</div>
+          <button class="demo-pop-item ws-row" data-persona="student" type="button" role="menuitemradio" aria-checked="false">
+            <span class="ws-main"><span class="ws-title">Student Part-Time</span><span class="ws-sub">Tight budget · KRW/USD friendly</span></span>
+            <span class="dp-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="demo-pop-item ws-row" data-persona="hustle" type="button" role="menuitemradio" aria-checked="false">
+            <span class="ws-main"><span class="ws-title">Side-Hustle</span><span class="ws-sub">Multi-income · high surplus</span></span>
+            <span class="dp-check" aria-hidden="true">✓</span>
+          </button>
           <div class="demo-pop-sep" role="separator"></div>
           <button class="demo-pop-item demo-pop-restore" id="personaRestoreBtn" type="button" role="menuitem" hidden><span class="dpr-ic" aria-hidden="true">↺</span><span id="personaRestoreLbl">Restore My Data</span></button>
         </div>
@@ -3782,6 +3847,14 @@
   const SAV_TARGET_KEY = 'bt_savings_target';
   const PERSONA_KEY = 'bt_persona';
   const PERSONA_BACKUP_KEY = 'bt_persona_backup';
+  const SNAPSHOTS_KEY = 'bt_snapshots';
+  const ACTIVE_SNAPSHOT_KEY = 'bt_active_snapshot';
+  const DEMO_IDS = ['student', 'hustle'];
+  const DEMO_SHORT = { student: 'Student', hustle: 'Side-Hustle', intern: 'Intern', 'default': 'Demo' };
+  let snapshots = [];
+  let activeSnapshotId = null;
+  let pendingDeleteSnap = null;
+  let snapDeleteTimer = 0;
 
   // ===== Interactive hairline figures (@lucasmarkes/hairline via esm.sh) =====
   // Loaded lazily as an ESM module. If esm.sh is blocked (offline webview, CSP, CDN down)
@@ -7936,6 +8009,14 @@
       currency = displayCur;
       syncCurrencyUI();
     }
+    // Imported data is the user's own ledger: leave any demo persona or snapshot behind.
+    try {
+      activePersona = 'custom';
+      activeSnapshotId = null;
+      localStorage.removeItem(PERSONA_KEY);
+      localStorage.removeItem(ACTIVE_SNAPSHOT_KEY);
+      localStorage.removeItem(PERSONA_BACKUP_KEY);
+    } catch (_) {}
     return {
       mode: mode, added: added, skipped: skipped,
       loansAdded: pickedLoans.length, loansSkipped: loanSkipped, loansReplaced: loansReplaced,
@@ -8433,94 +8514,332 @@
     }
   }
 
+  // ----- Workspace & Snapshot switcher: My Data · saved snapshots · 2 preview demos -----
+  const WS_TRASH_SVG = '<svg class="glyph" data-glyph="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+
+  function readBackup() {
+    try { return JSON.parse(localStorage.getItem(PERSONA_BACKUP_KEY) || 'null'); } catch (_) { return null; }
+  }
+
+  function findSnapshot(id) {
+    for (let i = 0; i < snapshots.length; i++) if (snapshots[i].id === id) return snapshots[i];
+    return null;
+  }
+
+  function loadSnapshots() {
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) || '[]'); } catch (_) { arr = []; }
+    snapshots = Array.isArray(arr) ? arr.filter(function(s) { return s && s.id && s.name && s.data && typeof s.data === 'object'; }) : [];
+    try { activeSnapshotId = localStorage.getItem(ACTIVE_SNAPSHOT_KEY) || null; } catch (_) { activeSnapshotId = null; }
+    if (activePersona !== 'custom') activeSnapshotId = null;
+    if (activeSnapshotId && !findSnapshot(activeSnapshotId)) activeSnapshotId = null;
+    try {
+      if (activeSnapshotId) localStorage.setItem(ACTIVE_SNAPSHOT_KEY, activeSnapshotId);
+      else localStorage.removeItem(ACTIVE_SNAPSHOT_KEY);
+    } catch (_) {}
+  }
+
+  function writeSnapshots(arr) {
+    localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(arr));
+  }
+
+  function snapDateLabel(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const now = new Date();
+    const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    try {
+      return d.toLocaleString('en-US', sameDay ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric' });
+    } catch (_) {
+      return String(iso).slice(0, 10);
+    }
+  }
+
+  function saveMyDataBackupIfNeeded() {
+    if (activePersona === 'custom' && !activeSnapshotId) {
+      try { localStorage.setItem(PERSONA_BACKUP_KEY, JSON.stringify(snapshotLiveData())); } catch (_) {}
+    }
+  }
+
+  function applyWorkspaceData(d) {
+    const data = d || {};
+    const txns = (Array.isArray(data.txns) ? data.txns : []).map(function(t) { return Object.assign({}, t); });
+    const loans = (Array.isArray(data.loans) ? data.loans : []).map(function(l) { return Object.assign({}, l); });
+    writeLiveData(txns, loans, data.caps || null, data.netWorth || null, data.savingsTarget != null ? Number(data.savingsTarget) : 20, data.currency || 'USD');
+    return { txns: txns, loans: loans };
+  }
+
+  function resetViewAfterSwap() {
+    clearLedgerFilters(true);
+    loanFilter = 'all';
+    document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
+    shockPct = 0;
+    document.querySelectorAll('#stressChips .chip').forEach(function(c) { c.classList.toggle('active', Number(c.getAttribute('data-shock')) === 0); });
+    syncCapTunerUI();
+    pendingChartAnim = true;
+    render();
+  }
+
   function switchPersona(id) {
     const p = PERSONAS[id];
     if (!p) return;
-    if (activePersona === id) { showSyncToast(p.name + ' is already active'); return; }
-    if (id === 'default' && activePersona === 'custom' && !hasCustomData()) { showSyncToast('Default Demo is already active'); return; }
-    const inPersona = activePersona !== 'custom';
+    if (activePersona === id && !activeSnapshotId) { showSyncToast(p.name + ' is already active'); return; }
+    const leavingMyData = activePersona === 'custom' && !activeSnapshotId;
     const apply = function() {
-      if (!inPersona) {
-        try { localStorage.setItem(PERSONA_BACKUP_KEY, JSON.stringify(snapshotLiveData())); } catch (_) {}
-      }
+      if (leavingMyData) saveMyDataBackupIfNeeded();
       const txns = p.txns ? p.txns.map(function(t) { return Object.assign({}, t); }) : DEFAULT_TXS.map(function(t) { return Object.assign({}, t); });
       const loans = p.loans === null ? DEFAULT_LOANS.map(function(l) { return Object.assign({}, l); }) : p.loans.map(function(l) { return Object.assign({}, l); });
       writeLiveData(txns, loans, p.caps || null, p.netWorth || null, p.savingsTarget, p.currency || 'USD');
-      try { localStorage.setItem(PERSONA_KEY, id); } catch (_) {}
+      try { localStorage.setItem(PERSONA_KEY, id); localStorage.removeItem(ACTIVE_SNAPSHOT_KEY); } catch (_) {}
       activePersona = id;
-      clearLedgerFilters(true);
-      loanFilter = 'all';
-      document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
-      shockPct = 0;
-      document.querySelectorAll('#stressChips .chip').forEach(function(c) { c.classList.toggle('active', Number(c.getAttribute('data-shock')) === 0); });
-      syncCapTunerUI();
-      pendingChartAnim = true;
-      render();
-      showSyncToast('Loaded ' + p.name + ' · ' + txns.length + ' transactions · ' + loans.length + ' loan' + (loans.length === 1 ? '' : 's') + (inPersona ? '' : ' · your data is backed up'));
+      activeSnapshotId = null;
+      resetViewAfterSwap();
+      showSyncToast('Previewing ' + p.name + ' · ' + txns.length + ' transactions · ' + loans.length + ' loan' + (loans.length === 1 ? '' : 's') + (leavingMyData ? ' · your data is backed up' : ''));
     };
     runViewSwap(apply);
   }
 
-  function restorePersonaBackup() {
-    let b = null;
-    try { b = JSON.parse(localStorage.getItem(PERSONA_BACKUP_KEY) || 'null'); } catch (_) {}
-    if (!b) { showSyncToast('No backup to restore', true); return; }
+  function switchToSnapshot(id) {
+    const s = findSnapshot(id);
+    if (!s) { showSyncToast('That snapshot no longer exists', true); return; }
+    if (activePersona === 'custom' && activeSnapshotId === id) { showSyncToast('"' + s.name + '" is already active'); return; }
+    const leavingMyData = activePersona === 'custom' && !activeSnapshotId;
     runViewSwap(function() {
-      writeLiveData(b.txns || [], b.loans || [], b.caps || null, b.netWorth || null, b.savingsTarget != null ? Number(b.savingsTarget) : 20, b.currency || 'USD');
-      try { localStorage.removeItem(PERSONA_BACKUP_KEY); localStorage.removeItem(PERSONA_KEY); } catch (_) {}
+      if (leavingMyData) saveMyDataBackupIfNeeded();
+      const res = applyWorkspaceData(s.data);
+      try { localStorage.removeItem(PERSONA_KEY); localStorage.setItem(ACTIVE_SNAPSHOT_KEY, id); } catch (_) {}
       activePersona = 'custom';
-      clearLedgerFilters(true);
-      loanFilter = 'all';
-      document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
-      shockPct = 0;
-      document.querySelectorAll('#stressChips .chip').forEach(function(c) { c.classList.toggle('active', Number(c.getAttribute('data-shock')) === 0); });
-      syncCapTunerUI();
-      syncPersonaUI();
-      pendingChartAnim = true;
-      render();
-      showSyncToast('Restored your data — ' + (b.txns || []).length + ' transactions, ' + (b.loans || []).length + ' loan' + ((b.loans || []).length === 1 ? '' : 's'));
+      activeSnapshotId = id;
+      resetViewAfterSwap();
+      showSyncToast('Switched to snapshot — ' + s.name + ' · ' + res.txns.length + ' entries');
     });
   }
 
-  function syncPersonaUI() {
-    let badge, chipId;
-    if (activePersona === 'custom') {
-      const custom = hasCustomData();
-      badge = custom ? 'My Data' : 'Default Demo';
-      chipId = custom ? '' : 'default';
+  function restorePersonaBackup() {
+    if (activePersona === 'custom' && !activeSnapshotId) { showSyncToast('My Data is already active'); return; }
+    const b = readBackup();
+    runViewSwap(function() {
+      let msg;
+      if (b) {
+        const res = applyWorkspaceData(b);
+        msg = 'Restored My Data — ' + res.txns.length + ' transactions, ' + res.loans.length + ' loan' + (res.loans.length === 1 ? '' : 's');
+      } else {
+        const res = applyWorkspaceData({ txns: DEFAULT_TXS, loans: DEFAULT_LOANS, caps: null, netWorth: null, savingsTarget: 20, currency: 'USD' });
+        msg = 'Back to My Data — sample ledger (' + res.txns.length + ' entries)';
+      }
+      try { localStorage.removeItem(PERSONA_BACKUP_KEY); localStorage.removeItem(PERSONA_KEY); localStorage.removeItem(ACTIVE_SNAPSHOT_KEY); } catch (_) {}
+      activePersona = 'custom';
+      activeSnapshotId = null;
+      resetViewAfterSwap();
+      showSyncToast(msg);
+    });
+  }
+
+  function goToMyData() {
+    if (activePersona === 'custom' && !activeSnapshotId) { showSyncToast('My Data is already active'); return; }
+    restorePersonaBackup();
+  }
+
+  function saveCurrentSnapshot(rawName) {
+    let name = String(rawName == null ? '' : rawName).replace(/\s+/g, ' ').trim().slice(0, 32);
+    if (!name) {
+      try { name = 'Snapshot ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (_) { name = 'Snapshot'; }
+    }
+    const data = snapshotLiveData();
+    const dupIdx = snapshots.findIndex(function(s) { return String(s.name).toLowerCase() === name.toLowerCase(); });
+    const snap = {
+      id: dupIdx >= 0 ? snapshots[dupIdx].id : ('snap_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      name: name,
+      savedAt: new Date().toISOString(),
+      txCount: (data.txns || []).length,
+      data: data
+    };
+    const next = snapshots.slice();
+    if (dupIdx >= 0) next[dupIdx] = snap; else next.push(snap);
+    try { writeSnapshots(next); } catch (_) { showSyncToast('Could not save the snapshot — device storage is full', true); return null; }
+    saveMyDataBackupIfNeeded();
+    snapshots = next;
+    try { localStorage.removeItem(PERSONA_KEY); localStorage.setItem(ACTIVE_SNAPSHOT_KEY, snap.id); } catch (_) {}
+    activePersona = 'custom';
+    activeSnapshotId = snap.id;
+    syncPersonaUI();
+    showSyncToast((dupIdx >= 0 ? 'Snapshot updated — ' : 'Snapshot saved — ') + name + ' · ' + snap.txCount + ' entries');
+    return snap;
+  }
+
+  function deleteSnapshot(id) {
+    const idx = snapshots.findIndex(function(s) { return s.id === id; });
+    if (idx < 0) return;
+    const removed = snapshots[idx];
+    const wasActive = activePersona === 'custom' && activeSnapshotId === id;
+    pendingDeleteSnap = null;
+    clearTimeout(snapDeleteTimer);
+    const next = snapshots.slice();
+    next.splice(idx, 1);
+    try { writeSnapshots(next); } catch (_) { showSyncToast('Could not delete the snapshot', true); return; }
+    snapshots = next;
+    if (wasActive) {
+      activeSnapshotId = null;
+      try { localStorage.removeItem(ACTIVE_SNAPSHOT_KEY); } catch (_) {}
+      const bk = readBackup();
+      if (bk) {
+        applyWorkspaceData(bk);
+        try { localStorage.removeItem(PERSONA_BACKUP_KEY); localStorage.removeItem(PERSONA_KEY); } catch (_) {}
+        resetViewAfterSwap();
+      } else {
+        syncPersonaUI();
+      }
     } else {
-      badge = PERSONAS[activePersona] ? PERSONAS[activePersona].name : 'Default Demo';
-      chipId = activePersona;
+      syncPersonaUI();
+    }
+    showUndoToast('Snapshot deleted — ' + removed.name, function() {
+      const cur = snapshots.slice();
+      if (!cur.some(function(s) { return s.id === removed.id; })) {
+        cur.splice(Math.min(idx, cur.length), 0, removed);
+        try { writeSnapshots(cur); } catch (_) { return; }
+        snapshots = cur;
+        syncPersonaUI();
+        showSyncToast('Restored snapshot — ' + removed.name);
+      }
+    });
+  }
+
+  function setPillLabel(el, full, short) {
+    if (!el) return;
+    el.innerHTML = '';
+    if (!short || short === full) {
+      const one = document.createElement('span');
+      one.className = 'dn-one';
+      one.textContent = full;
+      el.appendChild(one);
+      return;
+    }
+    const a = document.createElement('span');
+    a.className = 'dn-full';
+    a.textContent = full;
+    const b = document.createElement('span');
+    b.className = 'dn-mini';
+    b.textContent = short;
+    el.appendChild(a);
+    el.appendChild(b);
+  }
+
+  function workspaceState() {
+    if (activePersona !== 'custom') return { kind: 'demo' };
+    if (activeSnapshotId) {
+      const snap = findSnapshot(activeSnapshotId);
+      if (snap) return { kind: 'snap', snap: snap };
+      activeSnapshotId = null;
+      try { localStorage.removeItem(ACTIVE_SNAPSHOT_KEY); } catch (_) {}
+    }
+    return { kind: hasCustomData() ? 'live' : 'default' };
+  }
+
+  function renderWorkspaceMenu(st) {
+    if (!st) st = workspaceState();
+    const myBtn = document.getElementById('wsMyDataBtn');
+    const subEl = document.getElementById('wsMyDataSub');
+    const listEl = document.getElementById('wsSnapList');
+    const onMy = st.kind === 'live' || st.kind === 'default';
+    if (myBtn) {
+      myBtn.classList.toggle('active', onMy);
+      myBtn.setAttribute('aria-checked', onMy ? 'true' : 'false');
+    }
+    if (subEl) {
+      let sub;
+      if (onMy) {
+        const n = loadTxs().length;
+        sub = st.kind === 'live' ? (n + ' entries · live') : ('Sample ledger · ' + n + ' entries');
+      } else {
+        const bk = readBackup();
+        if (bk && Array.isArray(bk.txns)) {
+          const bn = bk.txns.length;
+          sub = bk.custom === false ? ('Sample ledger · ' + bn + ' entries') : (bn + ' entries · backed up');
+        } else {
+          sub = 'No backup yet';
+        }
+      }
+      subEl.textContent = sub;
+    }
+    if (listEl) {
+      let h = '';
+      for (let i = 0; i < snapshots.length; i++) {
+        const s = snapshots[i];
+        const on = st.kind === 'snap' && st.snap && st.snap.id === s.id;
+        const confirmDel = pendingDeleteSnap === s.id;
+        const n = s.txCount != null ? s.txCount : ((s.data && s.data.txns) || []).length;
+        const meta = n + ' entries' + (s.savedAt ? ' · ' + snapDateLabel(s.savedAt) : '');
+        h += '<div class="ws-snap-row">' +
+          '<button class="demo-pop-item ws-row' + (on ? ' active' : '') + '" data-snap="' + esc(s.id) + '" type="button" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '">' +
+            '<span class="ws-main"><span class="ws-title">' + esc(s.name) + '</span><span class="ws-sub">' + esc(meta) + '</span></span>' +
+            '<span class="dp-check" aria-hidden="true">✓</span>' +
+          '</button>' +
+          '<button class="ws-snap-del' + (confirmDel ? ' confirm' : '') + '" data-snap-del="' + esc(s.id) + '" type="button" aria-label="' + (confirmDel ? 'Confirm delete snapshot' : 'Delete snapshot') + '" title="' + (confirmDel ? 'Tap again to delete' : 'Delete snapshot') + '">' +
+            (confirmDel ? '<span class="lbl">Delete</span>' : WS_TRASH_SVG) +
+          '</button>' +
+        '</div>';
+      }
+      listEl.innerHTML = h;
+    }
+  }
+
+  function syncPersonaUI() {
+    if (activePersona !== 'custom' && !PERSONAS[activePersona]) activePersona = 'custom';
+    const st = workspaceState();
+    const badgeEl = document.getElementById('personaBadge');
+    const pill = document.getElementById('personaBtn');
+    let label, shortLabel, stateName;
+    if (st.kind === 'demo') {
+      const sh = DEMO_SHORT[activePersona] || (PERSONAS[activePersona] ? PERSONAS[activePersona].name : 'Demo');
+      label = 'Demo · ' + sh;
+      shortLabel = sh;
+      stateName = 'Demo · ' + sh;
+    } else if (st.kind === 'snap') {
+      label = st.snap.name;
+      shortLabel = st.snap.name;
+      stateName = 'Snapshot · ' + st.snap.name;
+    } else if (st.kind === 'live') {
+      label = 'Live'; shortLabel = 'Live'; stateName = 'My Data · Live';
+    } else {
+      label = 'Demo'; shortLabel = 'Demo'; stateName = 'Demo · Sample ledger';
+    }
+    setPillLabel(badgeEl, label, shortLabel);
+    if (pill) {
+      pill.classList.toggle('state-live', st.kind === 'live');
+      pill.classList.toggle('state-demo', st.kind === 'demo');
+      pill.classList.toggle('state-snap', st.kind === 'snap');
+      pill.classList.toggle('state-default', st.kind === 'default');
+      pill.setAttribute('title', 'Workspace & snapshots · ' + stateName);
+      pill.setAttribute('aria-label', 'Workspace and snapshots — currently ' + stateName);
     }
     document.querySelectorAll('#personaPop [data-persona]').forEach(function(c) {
-      const on = c.getAttribute('data-persona') === chipId;
+      const on = st.kind === 'demo' && c.getAttribute('data-persona') === activePersona;
       c.classList.toggle('active', on);
       c.setAttribute('aria-checked', on ? 'true' : 'false');
     });
-    const badgeEl = document.getElementById('personaBadge');
-    if (badgeEl) badgeEl.textContent = badge;
-    const pill = document.getElementById('personaBtn');
-    if (pill) {
-      pill.classList.toggle('is-live', activePersona !== 'custom');
-      pill.setAttribute('title', 'Demo scenarios · ' + badge);
-      pill.setAttribute('aria-label', 'Preview demo scenarios — currently ' + badge);
-    }
     const rb = document.getElementById('personaRestoreBtn');
-    if (rb) {
-      let bk = null;
-      try { bk = JSON.parse(localStorage.getItem(PERSONA_BACKUP_KEY) || 'null'); } catch (_) {}
-      rb.hidden = !bk;
-      const lbl = document.getElementById('personaRestoreLbl');
-      if (lbl) lbl.textContent = bk && bk.custom === false ? 'Restore Previous' : 'Restore My Data';
-    }
+    if (rb) rb.hidden = !((st.kind === 'demo' || st.kind === 'snap') && readBackup());
+    renderWorkspaceMenu(st);
+  }
+
+  function setSnapForm(open) {
+    const form = document.getElementById('wsSaveForm');
+    const btn = document.getElementById('wsNewSnapBtn');
+    const inp = document.getElementById('wsSnapInput');
+    if (form) form.hidden = !open;
+    if (btn) btn.hidden = !!open;
+    if (!open && inp) inp.value = '';
+    if (open && inp) setTimeout(function() { try { inp.focus(); } catch (_) {} }, 30);
   }
 
   function closePersonaPop() {
     const pop = document.getElementById('personaPop');
     const btn = document.getElementById('personaBtn');
-    if (!pop) return;
-    pop.classList.remove('open');
+    if (pop) pop.classList.remove('open');
     if (btn) btn.setAttribute('aria-expanded', 'false');
+    setSnapForm(false);
+    pendingDeleteSnap = null;
+    clearTimeout(snapDeleteTimer);
   }
   function togglePersonaPop() {
     const pop = document.getElementById('personaPop');
@@ -8528,13 +8847,31 @@
     if (!pop || !btn) return;
     const open = !pop.classList.contains('open');
     if (open) { setPrivacy(false); setIsland(false); closeTxMenu(); }
+    pendingDeleteSnap = null;
+    setSnapForm(false);
+    if (open) { renderWorkspaceMenu(); pop.scrollTop = 0; }
     pop.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
+  function openPersonaPopWithForm() {
+    const pop = document.getElementById('personaPop');
+    const btn = document.getElementById('personaBtn');
+    if (!pop || !btn) return;
+    setPrivacy(false); setIsland(false); closeTxMenu();
+    pendingDeleteSnap = null;
+    renderWorkspaceMenu();
+    pop.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    pop.scrollTop = 0;
+    setSnapForm(true);
+  }
+
   function initPersonaState() {
     try { activePersona = localStorage.getItem(PERSONA_KEY) || 'custom'; } catch (_) { activePersona = 'custom'; }
+    if (activePersona === 'default') { activePersona = 'custom'; try { localStorage.removeItem(PERSONA_KEY); } catch (_) {} }
     if (activePersona !== 'custom' && !PERSONAS[activePersona]) activePersona = 'custom';
+    loadSnapshots();
     syncPersonaUI();
   }
 
@@ -8802,11 +9139,12 @@
     ].forEach(function(s) {
       add('Stress Test', 'Stress: ' + s[1], s[2], 'stress test shock income ' + s[1], function() { setShock(s[0]); jumpToSection('section[aria-label="Financial Ratios and Stress Test"]', 'forecast'); });
     });
-    ['default', 'student', 'intern', 'hustle'].forEach(function(pid) {
-      const nm = pid === 'default' ? 'Default Demo' : PERSONAS[pid].name;
-      add('Recruiter Personas', 'Persona: ' + nm, pid === 'default' ? 'Reset Demo — reload the default sample' : 'Load demo dataset (backs up your data first)', 'persona recruiter demo scenario ' + pid + ' ' + nm, function() { switchPersona(pid); });
+    DEMO_IDS.forEach(function(pid) {
+      const nm = PERSONAS[pid].name;
+      add('Workspace', 'Preview Demo: ' + nm, 'Load demo dataset (backs up your data first)', 'persona recruiter demo scenario preview ' + pid + ' ' + nm, function() { switchPersona(pid); });
     });
-    add('Recruiter Personas', 'Restore My Data', 'Bring back your ledger from the persona backup', 'restore backup my data undo persona', function() { restorePersonaBackup(); });
+    add('Workspace', 'Save Snapshot of Current Data', 'Save a restorable copy of this workspace', 'snapshot workspace save copy current data backup', function() { openPersonaPopWithForm(); });
+    add('Workspace', 'Restore My Data', 'Bring back your ledger from the snapshot backup', 'restore backup my data undo persona', function() { restorePersonaBackup(); });
     add('Export', 'Export CSV', 'Ledger + loans .csv download', 'export csv download file', function() { exportCSV(); });
     add('Export', 'Backup JSON', 'Full backup with loans, caps, net worth', 'export backup json download file', function() { exportBackupJSON(); });
     add('Export', 'Executive Statement (PDF)', 'Print / Save PDF report', 'export pdf statement print report', function() { printStatement(); });
@@ -9164,10 +9502,56 @@
     if (pBtn) pBtn.addEventListener('click', function(e) { e.stopPropagation(); togglePersonaPop(); });
     const pPop = document.getElementById('personaPop');
     if (pPop) pPop.addEventListener('click', function(e) {
+      const del = e.target.closest('[data-snap-del]');
+      if (del) {
+        e.stopPropagation();
+        const id = del.getAttribute('data-snap-del');
+        if (pendingDeleteSnap !== id) {
+          pendingDeleteSnap = id;
+          clearTimeout(snapDeleteTimer);
+          snapDeleteTimer = setTimeout(function() {
+            if (pendingDeleteSnap === id) { pendingDeleteSnap = null; renderWorkspaceMenu(); }
+          }, 3200);
+          renderWorkspaceMenu();
+          return;
+        }
+        deleteSnapshot(id);
+        return;
+      }
+      const snapBtn = e.target.closest('[data-snap]');
+      if (snapBtn) {
+        pendingDeleteSnap = null;
+        const sid = snapBtn.getAttribute('data-snap');
+        closePersonaPop();
+        switchToSnapshot(sid);
+        return;
+      }
       const item = e.target.closest('[data-persona]');
-      if (!item) return;
-      closePersonaPop();
-      switchPersona(item.getAttribute('data-persona'));
+      if (item) {
+        pendingDeleteSnap = null;
+        closePersonaPop();
+        switchPersona(item.getAttribute('data-persona'));
+        return;
+      }
+      if (e.target.closest('#wsMyDataBtn')) {
+        pendingDeleteSnap = null;
+        closePersonaPop();
+        goToMyData();
+        return;
+      }
+      if (e.target.closest('#wsNewSnapBtn')) {
+        pendingDeleteSnap = null;
+        renderWorkspaceMenu();
+        setSnapForm(true);
+        return;
+      }
+    });
+    const wsForm = document.getElementById('wsSaveForm');
+    if (wsForm) wsForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const inp = document.getElementById('wsSnapInput');
+      const saved = saveCurrentSnapshot(inp ? inp.value : '');
+      if (saved) setSnapForm(false);
     });
     const pRestore = document.getElementById('personaRestoreBtn');
     if (pRestore) pRestore.addEventListener('click', function() { closePersonaPop(); restorePersonaBackup(); });
