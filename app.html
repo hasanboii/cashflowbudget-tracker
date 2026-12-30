@@ -5423,12 +5423,12 @@
       const need = goalAmt - meta.val;
       return { tone: 'neutral', dot: meta.color, html: name + ' · ' + pct + '% of income · <strong>' + esc(fmt(need)) + '</strong> more to hit your ' + tgtTxt + ' goal' };
     }
-    if (rawPct > meta.target + 0.05) {
-      const overPts = Math.max(1, Math.round(rawPct - meta.target));
+    if (pct > meta.target) {
+      const overPts = Math.max(1, Math.round(pct - meta.target));
       const overAmt = Math.max(0, meta.val - goalAmt);
       return { tone: 'over', dot: 'var(--red)', html: name + ' · ' + pct + '% of income · ' + overPts + '% over ' + tgtTxt + ' limit (<strong>' + esc(fmt(overAmt)) + '</strong> over)' };
     }
-    const belowPts = Math.max(0, Math.round(meta.target - rawPct));
+    const belowPts = Math.max(0, Math.round(meta.target - pct));
     const left = Math.max(0, goalAmt - meta.val);
     return {
       tone: 'neutral', dot: meta.color,
