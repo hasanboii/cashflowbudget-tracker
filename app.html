@@ -2911,9 +2911,31 @@
 
   /* ===== 2026 Creative Pass (v18): Month Time-Travel · Month Wrapped · Ambient Mood Glow ===== */
   /* 4 · Ambient Mood Glow — ultra-calm emotional money backdrop behind #heroCard / page canvas */
-  @property --mood-a { syntax: "<color>"; inherits: false; initial-value: rgba(10, 132, 255, 0.17); }
-  @property --mood-b { syntax: "<color>"; inherits: false; initial-value: rgba(64, 200, 224, 0.13); }
-  @property --mood-c { syntax: "<color>"; inherits: false; initial-value: rgba(90, 200, 250, 0.10); }
+  @property --mood-a { syntax: "<color>"; inherits: true; initial-value: rgba(10, 132, 255, 0.15); }
+  @property --mood-b { syntax: "<color>"; inherits: true; initial-value: rgba(64, 200, 224, 0.12); }
+  @property --mood-c { syntax: "<color>"; inherits: true; initial-value: rgba(90, 200, 250, 0.10); }
+  :root {
+    --mood-a: rgba(10, 132, 255, 0.15);
+    --mood-b: rgba(64, 200, 224, 0.12);
+    --mood-c: rgba(90, 200, 250, 0.10);
+    transition: --mood-a 1.2s ease, --mood-b 1.2s ease, --mood-c 1.2s ease;
+  }
+  /* Mood palettes — Light (low, tasteful opacity so text contrast stays razor-sharp) */
+  :root[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.15); --mood-b: rgba(64, 200, 224, 0.12); --mood-c: rgba(90, 200, 250, 0.10); }
+  :root[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.19); --mood-b: rgba(191, 90, 242, 0.15); --mood-c: rgba(10, 132, 255, 0.11); }
+  :root[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.19); --mood-b: rgba(255, 196, 84, 0.14); --mood-c: rgba(255, 122, 69, 0.11); }
+  :root[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.18); --mood-b: rgba(255, 107, 139, 0.14); --mood-c: rgba(255, 159, 10, 0.10); }
+  /* Mood palettes — Dark (a touch richer so the glow reads over pure black) */
+  :root[data-theme="dark"][data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.28); --mood-b: rgba(64, 200, 224, 0.16); --mood-c: rgba(90, 200, 250, 0.14); }
+  :root[data-theme="dark"][data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.34); --mood-b: rgba(191, 90, 242, 0.24); --mood-c: rgba(10, 132, 255, 0.18); }
+  :root[data-theme="dark"][data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.28); --mood-b: rgba(255, 196, 84, 0.18); --mood-c: rgba(255, 122, 69, 0.15); }
+  :root[data-theme="dark"][data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.30); --mood-b: rgba(255, 107, 139, 0.22); --mood-c: rgba(255, 159, 10, 0.14); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"])[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.28); --mood-b: rgba(64, 200, 224, 0.16); --mood-c: rgba(90, 200, 250, 0.14); }
+    :root:not([data-theme="light"])[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.34); --mood-b: rgba(191, 90, 242, 0.24); --mood-c: rgba(10, 132, 255, 0.18); }
+    :root:not([data-theme="light"])[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.28); --mood-b: rgba(255, 196, 84, 0.18); --mood-c: rgba(255, 122, 69, 0.15); }
+    :root:not([data-theme="light"])[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.30); --mood-b: rgba(255, 107, 139, 0.22); --mood-c: rgba(255, 159, 10, 0.14); }
+  }
   .mood-glow {
     position: fixed;
     inset: 0;
@@ -2924,24 +2946,8 @@
       radial-gradient(42% 36% at 90% 10%, var(--mood-b), transparent 72%),
       radial-gradient(52% 44% at 50% 104%, var(--mood-c), transparent 72%);
     opacity: 0.95;
-    transition: --mood-a 1.2s ease, --mood-b 1.2s ease, --mood-c 1.2s ease, background 1.2s ease, opacity 1.2s ease;
+    transition: background 1.2s ease, opacity 1.2s ease;
     will-change: background, opacity;
-  }
-  /* Mood palettes — Light (low, tasteful opacity so text contrast stays razor-sharp) */
-  .mood-glow[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.15); --mood-b: rgba(64, 200, 224, 0.12); --mood-c: rgba(90, 200, 250, 0.10); }
-  .mood-glow[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.19); --mood-b: rgba(191, 90, 242, 0.15); --mood-c: rgba(10, 132, 255, 0.11); }
-  .mood-glow[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.19); --mood-b: rgba(255, 196, 84, 0.14); --mood-c: rgba(255, 122, 69, 0.11); }
-  .mood-glow[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.18); --mood-b: rgba(255, 107, 139, 0.14); --mood-c: rgba(255, 159, 10, 0.10); }
-  /* Mood palettes — Dark (a touch richer so the glow reads over pure black) */
-  :root[data-theme="dark"] .mood-glow[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.28); --mood-b: rgba(64, 200, 224, 0.16); --mood-c: rgba(90, 200, 250, 0.14); }
-  :root[data-theme="dark"] .mood-glow[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.34); --mood-b: rgba(191, 90, 242, 0.24); --mood-c: rgba(10, 132, 255, 0.18); }
-  :root[data-theme="dark"] .mood-glow[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.28); --mood-b: rgba(255, 196, 84, 0.18); --mood-c: rgba(255, 122, 69, 0.15); }
-  :root[data-theme="dark"] .mood-glow[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.30); --mood-b: rgba(255, 107, 139, 0.22); --mood-c: rgba(255, 159, 10, 0.14); }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .mood-glow[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.28); --mood-b: rgba(64, 200, 224, 0.16); --mood-c: rgba(90, 200, 250, 0.14); }
-    :root:not([data-theme="light"]) .mood-glow[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.34); --mood-b: rgba(191, 90, 242, 0.24); --mood-c: rgba(10, 132, 255, 0.18); }
-    :root:not([data-theme="light"]) .mood-glow[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.28); --mood-b: rgba(255, 196, 84, 0.18); --mood-c: rgba(255, 122, 69, 0.15); }
-    :root:not([data-theme="light"]) .mood-glow[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.30); --mood-b: rgba(255, 107, 139, 0.22); --mood-c: rgba(255, 159, 10, 0.14); }
   }
   /* Brief soft Emerald pulse hint (positive surplus / payday viewed) */
   .mood-glow::after {
@@ -2958,11 +2964,26 @@
     22% { opacity: 1; }
     100% { opacity: 0; }
   }
+  /* The same mood wash breathes over the hero card so the shift is felt at a glance */
+  .hero-mood {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(78% 70% at 6% 0%, var(--mood-a), transparent 72%),
+      radial-gradient(64% 58% at 98% 10%, var(--mood-b), transparent 74%);
+    mix-blend-mode: screen;
+    opacity: 0.8;
+    transition: background 1.2s ease, opacity 1.2s ease;
+  }
   @media (prefers-reduced-motion: reduce) {
-    .mood-glow { transition: none; }
+    :root { transition: none; }
+    .mood-glow, .hero-mood { transition: none; }
     .mood-glow.is-pulsing::after { animation: none; opacity: 0; }
   }
-  @media print { .mood-glow { display: none !important; } }
+  @media print { .mood-glow, .hero-mood { display: none !important; } }
   .wrap { position: relative; z-index: 1; }
 
   /* 1 · Month Time-Travel Scrubber card */
@@ -2972,10 +2993,10 @@
   .scrub-ic { width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--fill); color: var(--text); }
   .scrub-ic .glyph { width: 18px; height: 18px; }
   .scrub-titles { min-width: 0; }
-  .scrub-titles .card-title { font-size: 16px; margin: 0; }
+  .scrub-titles .card-title { font-size: 16px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .scrub-sub { margin: 2px 0 0; font-size: 11.5px; font-weight: 500; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .scrub-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .scrub-badge { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background 220ms ease, color 220ms ease; }
+  .scrub-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background 220ms ease, color 220ms ease; }
   .scrub-card.is-scrubbing .scrub-badge { background: var(--blue); color: #FFFFFF; }
   .scrub-wrapped-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease; }
   .scrub-wrapped-btn .glyph { width: 14px; height: 14px; color: var(--orange); }
@@ -2991,7 +3012,7 @@
   input[type="range"].scrub-range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: linear-gradient(90deg, var(--blue) 0 var(--scrub-pct, 100%), var(--fill) var(--scrub-pct, 100%) 100%); cursor: pointer; outline: none; }
   input[type="range"].scrub-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(0, 0, 0, 0.08); cursor: grab; }
   input[type="range"].scrub-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32); cursor: grab; }
-  .scrub-ticks { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .scrub-ticks { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
   .scrub-reset { flex-shrink: 0; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--blue); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .scrub-reset[hidden] { display: none; }
   .scrub-reset:active { opacity: 0.6; }
@@ -3181,6 +3202,7 @@
   <main class="grid-main">
     <!-- Hero Net Cash Flow Card (Apple Card adaptive gradient) -->
     <section class="card hero span-2" id="heroCard" aria-label="Monthly Cash Flow Summary" data-focus="overview analytics">
+      <div class="hero-mood" aria-hidden="true"></div>
       <div class="hero-aura aura-needs" id="auraNeeds" aria-hidden="true"></div>
       <div class="hero-aura aura-wants" id="auraWants" aria-hidden="true"></div>
       <div class="hero-aura aura-savings" id="auraSavings" aria-hidden="true"></div>
@@ -3253,7 +3275,6 @@
           </div>
         </div>
         <div class="scrub-head-right">
-          <span class="scrub-badge" id="scrubBadge">Full Month</span>
           <button class="scrub-wrapped-btn" id="openWrappedBtn" type="button" aria-haspopup="dialog" aria-controls="wrappedSheet" aria-label="Open Month Wrapped card">
             <svg class="glyph" data-glyph="star" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
             <span>Wrapped</span>
@@ -3267,7 +3288,7 @@
         </button>
         <div class="scrub-slider-wrap">
           <input class="range scrub-range" id="scrubRange" type="range" min="1" max="31" step="1" value="31" aria-label="Replay day of month">
-          <div class="scrub-ticks" aria-hidden="true"><span id="scrubTickStart">Dec 1</span><span id="scrubTickEnd">Dec 31</span></div>
+          <div class="scrub-ticks"><span id="scrubTickStart" aria-hidden="true">Dec 1</span><span class="scrub-badge" id="scrubBadge" role="status">Full Month</span><span id="scrubTickEnd" aria-hidden="true">Dec 31</span></div>
         </div>
         <button class="scrub-reset" id="scrubResetBtn" type="button" hidden>Reset</button>
       </div>
@@ -5885,7 +5906,7 @@
       play.setAttribute('aria-pressed', scrubPlaying ? 'true' : 'false');
       play.setAttribute('aria-label', scrubPlaying ? 'Pause month replay' : 'Play month replay');
     }
-    if (sub) sub.textContent = eff ? ('Replaying ' + scrubDateLabel(1) + ' → ' + scrubDateLabel(eff) + ' · cumulative') : ('Replay ' + scrubDateLabel(1) + ' → ' + scrubDateLabel(max));
+    if (sub) sub.textContent = eff ? ('Replaying ' + scrubDateLabel(1) + ' → ' + scrubDateLabel(eff)) : ('Replay ' + scrubDateLabel(1) + ' → ' + scrubDateLabel(max));
     if (tickStart) tickStart.textContent = scrubDateLabel(1);
     if (tickEnd) tickEnd.textContent = scrubDateLabel(max);
     card.classList.toggle('is-scrubbing', !!eff);
@@ -5970,6 +5991,7 @@
     if (!el || !c) return;
     const key = moodKeyFor(c.utilPct || 0, c.savingsRate || 0);
     if (el.getAttribute('data-mood') !== key) el.setAttribute('data-mood', key);
+    if (document.documentElement.getAttribute('data-mood') !== key) document.documentElement.setAttribute('data-mood', key);
     const scr = c.scrubDay || null;
     const payday = !!(scr && c.incomeDays && c.incomeDays[scr]);
     const sig = key + '|' + (scr || 'full') + '|' + (payday ? 'payday' : '');
