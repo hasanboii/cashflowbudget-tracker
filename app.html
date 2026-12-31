@@ -11446,16 +11446,13 @@
       ctx.fillText(t.s, tx + 40, ty + 234);
     });
 
-    // Footer
+    // Footer (domain only — the header already carries the month and year)
     ctx.fillStyle = faint;
     ctx.fillRect(M, 1736, W - M * 2, 2);
     ctx.textAlign = 'left';
     ctx.font = '700 34px ' + FONT;
     ctx.fillStyle = quiet;
     ctx.fillText('hasanboii.github.io/cashflowbudget-tracker', M, 1812);
-    ctx.textAlign = 'right';
-    ctx.font = '600 30px ' + FONT;
-    ctx.fillText(wrappedMonthLong(), W - M, 1812);
     ctx.textAlign = 'left';
   }
   function renderWrappedUI() {
