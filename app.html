@@ -2692,6 +2692,15 @@
     overflow: hidden;
     background: var(--card);
     z-index: 0;
+    /* Hidden until the row is actually swiped, so the button corners never bleed
+       through the row's own rounded corner while it sits closed. */
+    visibility: hidden;
+    transition: visibility 0s linear 340ms;
+  }
+  .tx-swipe.is-swiping .tx-swipe-actions,
+  .tx-swipe.is-open .tx-swipe-actions {
+    visibility: visible;
+    transition: visibility 0s;
   }
   .tx-act {
     width: 72px;
