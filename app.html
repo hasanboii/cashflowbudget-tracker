@@ -8,7 +8,7 @@
 <!-- PWA:head -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0A84FF">
+<meta name="theme-color" content="#F5F5F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -212,7 +212,7 @@
   }
 
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(68px + env(safe-area-inset-top)); }
   body {
     margin: 0;
     background: var(--bg);
@@ -2850,6 +2850,64 @@
   .ledger-empty-sub { font-size: 12.5px; line-height: 1.5; color: var(--quiet); max-width: 300px; }
   .ledger-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
   .ledger-empty-pill { min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+
+  /* ===== 2026 iOS Engineer Craft Pass 5: sticky date headers · status bar · keyboard · tap/scroll polish ===== */
+  /* 1 · Frosted sticky date headers + daily net subtotal (Apple Wallet / Toss style) */
+  :root {
+    --mini-bar-h: 53px;
+    --day-head-bg: rgba(255, 255, 255, 0.78);
+    --day-head-line: rgba(60, 60, 67, 0.14);
+    --day-head-shadow: 0 1px 0 rgba(255, 255, 255, 0.70) inset, 0 8px 16px -14px rgba(15, 23, 42, 0.35);
+  }
+  :root[data-theme="dark"] {
+    --day-head-bg: rgba(28, 28, 30, 0.76);
+    --day-head-line: rgba(84, 84, 88, 0.65);
+    --day-head-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 18px -14px rgba(0, 0, 0, 0.9);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --day-head-bg: rgba(28, 28, 30, 0.76);
+      --day-head-line: rgba(84, 84, 88, 0.65);
+      --day-head-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 18px -14px rgba(0, 0, 0, 0.9);
+    }
+  }
+  #txList { gap: 16px; }
+  .tx-day { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .tx-day-head {
+    position: sticky;
+    top: calc(var(--mini-bar-h, 53px) + env(safe-area-inset-top));
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: var(--day-head-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--day-head-line);
+    box-shadow: var(--day-head-shadow);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tx-day-label { min-width: 0; font-size: 13px; font-weight: 800; letter-spacing: -0.012em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-day-net { flex: 0 0 auto; font-size: 13px; font-weight: 800; letter-spacing: -0.012em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--quiet); }
+  .tx-day-net.pos { color: var(--green); }
+  .tx-day-net.neg { color: var(--red); }
+  @media print { .tx-day-head { position: static; } }
+
+  /* 4 · Native tap & scroll polish: zero tap-flash + clean user-select on chrome only */
+  button, a, [role="button"], .tx-row, .alloc-row, .kpi, .chip, summary, .tx-day-head { -webkit-tap-highlight-color: transparent; }
+  button, a, [role="button"]:not(.copyable), .chip, .alloc-row, .kpi, summary,
+  .focus-btn, .tab, .sheet-grab, .sheet-head, .card-head, .mini-bar, .glass-nav,
+  [role="tab"], [role="menuitem"], [role="menuitemradio"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, textarea, select, [contenteditable="true"], .copyable, .note, .tx-note { -webkit-user-select: text; user-select: text; }
 </style>
 </head>
 <body>
@@ -2962,7 +3020,7 @@
             <span class="ws-title"><svg class="glyph" data-glyph="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Save Current Snapshot</span>
           </button>
           <form class="ws-save-form" id="wsSaveForm" hidden>
-            <input class="ws-save-input" id="wsSnapInput" type="text" placeholder="e.g. Dec 2026 Final" maxlength="32" autocomplete="off" spellcheck="false" aria-label="Snapshot name">
+            <input class="ws-save-input" id="wsSnapInput" type="text" enterkeyhint="done" placeholder="e.g. Dec 2026 Final" maxlength="32" autocomplete="off" spellcheck="false" aria-label="Snapshot name">
             <button class="ws-save-go" type="submit">Save</button>
           </form>
           <div class="demo-pop-sep" role="separator"></div>
@@ -3132,22 +3190,22 @@
             <div class="nw-group">
               <div class="nw-group-title" id="nwAssetsTitle">Assets (USD $)</div>
               <label class="lbl">Cash Reserve
-                <input class="field nw-input" id="nwCash" data-nw="cash" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+                <input class="field nw-input" id="nwCash" data-nw="cash" type="number" min="0" step="100" inputmode="decimal" enterkeyhint="done" placeholder="0">
               </label>
               <label class="lbl">ETF &amp; Investments
-                <input class="field nw-input" id="nwEtf" data-nw="etf" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+                <input class="field nw-input" id="nwEtf" data-nw="etf" type="number" min="0" step="100" inputmode="decimal" enterkeyhint="done" placeholder="0">
               </label>
               <label class="lbl">Other Assets
-                <input class="field nw-input" id="nwOther" data-nw="other" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+                <input class="field nw-input" id="nwOther" data-nw="other" type="number" min="0" step="100" inputmode="decimal" enterkeyhint="done" placeholder="0">
               </label>
             </div>
             <div class="nw-group">
               <div class="nw-group-title" id="nwLiabTitle">Liabilities (USD $)</div>
               <label class="lbl">Credit Cards
-                <input class="field nw-input" id="nwCard" data-nw="card" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+                <input class="field nw-input" id="nwCard" data-nw="card" type="number" min="0" step="100" inputmode="decimal" enterkeyhint="done" placeholder="0">
               </label>
               <label class="lbl">Student / Personal Loans
-                <input class="field nw-input" id="nwLoans" data-nw="loans" type="number" min="0" step="100" inputmode="decimal" placeholder="0">
+                <input class="field nw-input" id="nwLoans" data-nw="loans" type="number" min="0" step="100" inputmode="decimal" enterkeyhint="done" placeholder="0">
               </label>
             </div>
           </div>
@@ -3292,7 +3350,7 @@
 
       <div class="reserve-row">
         <label for="reserveInput" id="reserveLabel">Liquid Cash Reserve (USD $)</label>
-        <input class="reserve-input" id="reserveInput" type="number" min="0" step="100" value="3600">
+        <input class="reserve-input" id="reserveInput" type="number" min="0" step="100" inputmode="numeric" enterkeyhint="done" value="3600">
       </div>
 
       <div class="runway-grid">
@@ -3500,7 +3558,7 @@
       </div>
 
       <div class="search-row">
-        <input class="field" id="searchInput" type="search" placeholder="Search merchant, category, or note...">
+        <input class="field" id="searchInput" type="search" inputmode="search" enterkeyhint="search" placeholder="Search merchant, category, or note...">
         <button class="btn import-btn" id="importFileBtn" type="button" aria-label="Import JSON or CSV file">
           <svg class="glyph" data-glyph="upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           Import
@@ -3654,14 +3712,14 @@
       </div>
       <div class="form-row-2">
         <label class="lbl"><span id="fAmtLabel">Amount (USD $)</span>
-          <input class="field" id="fAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="45.00" required>
+          <input class="field" id="fAmt" type="number" step="0.01" min="0.01" inputmode="decimal" enterkeyhint="next" placeholder="45.00" required>
         </label>
         <label class="lbl">Date
-          <input class="field" id="fDate" type="date" required>
+          <input class="field" id="fDate" type="date" enterkeyhint="next" required>
         </label>
       </div>
       <label class="lbl">Description
-        <input class="field" id="fTitle" type="text" placeholder="e.g. Index ETF DCA, Groceries, Part-time pay" required>
+        <input class="field" id="fTitle" type="text" enterkeyhint="done" placeholder="e.g. Index ETF DCA, Groceries, Part-time pay" required>
       </label>
       <label class="check-row" for="fRecurring">
         <input type="checkbox" id="fRecurring">
@@ -3702,7 +3760,7 @@
     <div class="cap-editor-card">
       <form class="cap-editor" id="capForm">
         <label class="lbl"><span id="capLabel">Monthly Cap (USD $)</span>
-          <input class="field" id="fCapAmt" type="number" step="0.01" min="0.01" inputmode="decimal" autocomplete="off" required>
+          <input class="field" id="fCapAmt" type="number" step="0.01" min="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" required>
         </label>
         <div class="cap-chips" role="group" aria-label="Cap quick adjustments">
           <button class="chip cap-chip" type="button" data-cap-quick="match">Match Spend</button>
@@ -3778,7 +3836,7 @@
     <form class="form-grid" id="loanForm">
       <div class="form-row-2">
         <label class="lbl">Person / Counterparty
-          <input class="field" id="fLoanPerson" type="text" placeholder="e.g. Friend, classmate" maxlength="80" required>
+          <input class="field" id="fLoanPerson" type="text" enterkeyhint="next" placeholder="e.g. Friend, classmate" maxlength="80" required>
         </label>
         <label class="lbl">Type
           <select class="field" id="fLoanType">
@@ -3789,17 +3847,17 @@
       </div>
       <div class="form-row-2">
         <label class="lbl"><span id="loanAmtLabel">Amount (USD $)</span>
-          <input class="field" id="fLoanAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="100.00" required>
+          <input class="field" id="fLoanAmt" type="number" step="0.01" min="0.01" inputmode="decimal" enterkeyhint="next" placeholder="100.00" required>
         </label>
         <label class="lbl">Date
-          <input class="field" id="fLoanDate" type="date" required>
+          <input class="field" id="fLoanDate" type="date" enterkeyhint="next" required>
         </label>
       </div>
       <label class="lbl">Due Date (optional)
-        <input class="field" id="fLoanDue" type="date">
+        <input class="field" id="fLoanDue" type="date" enterkeyhint="next">
       </label>
       <label class="lbl">Note (optional)
-        <input class="field" id="fLoanNote" type="text" placeholder="e.g. Cash loan, promised back by month-end" maxlength="240">
+        <input class="field" id="fLoanNote" type="text" enterkeyhint="done" placeholder="e.g. Cash loan, promised back by month-end" maxlength="240">
       </label>
       <button class="btn btn-key" type="submit" style="width:100%;">Save Loan</button>
     </form>
@@ -3811,7 +3869,7 @@
   <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Command palette">
     <div class="cmdk-search">
       <svg class="glyph" data-glyph="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="cmdkInput" type="text" placeholder="Search actions — focus, theme, personas, export…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-label="Search commands">
+      <input id="cmdkInput" type="text" inputmode="search" enterkeyhint="search" placeholder="Search actions — focus, theme, personas, export…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-label="Search commands">
       <kbd>esc</kbd>
     </div>
     <div class="cmdk-list" id="cmdkList" role="listbox" aria-label="Commands"></div>
@@ -5214,8 +5272,8 @@
     }).join('');
     return '<form class="tx-edit" novalidate>' +
       '<div class="tx-edit-row">' +
-        '<label class="tx-edit-field grow">Name<input class="field tx-edit-input" data-edit="title" type="text" maxlength="80" value="' + esc(t.title) + '" required></label>' +
-        '<label class="tx-edit-field">' + esc(currencyAmountLabel()) + '<input class="field tx-edit-input" data-edit="amount" type="number" min="' + (currencyRate() === 1 ? '0.01' : '1') + '" step="' + (currencyRate() === 1 ? '0.01' : '1') + '" inputmode="decimal" value="' + displayAmount(t.amount) + '" required></label>' +
+        '<label class="tx-edit-field grow">Name<input class="field tx-edit-input" data-edit="title" type="text" enterkeyhint="next" maxlength="80" value="' + esc(t.title) + '" required></label>' +
+        '<label class="tx-edit-field">' + esc(currencyAmountLabel()) + '<input class="field tx-edit-input" data-edit="amount" type="number" min="' + (currencyRate() === 1 ? '0.01' : '1') + '" step="' + (currencyRate() === 1 ? '0.01' : '1') + '" inputmode="decimal" enterkeyhint="done" value="' + displayAmount(t.amount) + '" required></label>' +
       '</div>' +
       '<div class="tx-edit-row">' +
         '<label class="tx-edit-field">Type<select class="field tx-edit-input" data-edit="type">' +
@@ -5288,6 +5346,42 @@
       render();
       showSyncToast('Updated “' + shortTitle(title) + '”');
     });
+  }
+
+  // ===== 2026 iOS Engineer Craft Pass 5 · sticky day headers (Apple Wallet / Toss style) =====
+  function ymdKeyLocal(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function txDayLabel(ymd, todayKey, yesterdayKey) {
+    const s = String(ymd || '');
+    if (s === todayKey) return 'Today';
+    if (s === yesterdayKey) return 'Yesterday';
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (!m) return s || '—';
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (isNaN(d.getTime())) return s;
+    const opts = { month: 'short', day: 'numeric' };
+    if (Number(m[1]) !== new Date().getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString('en-US', opts);
+  }
+  function buildTxDayHead(ymd, net, todayKey, yesterdayKey) {
+    const label = txDayLabel(ymd, todayKey, yesterdayKey);
+    const pos = net > 0.004;
+    const neg = net < -0.004;
+    const netTxt = pos ? ('+' + fmt(net)) : (neg ? ('−' + fmt(-net)) : fmt(0));
+    const head = document.createElement('div');
+    head.className = 'tx-day-head';
+    head.setAttribute('data-day', String(ymd || ''));
+    const lbl = document.createElement('span');
+    lbl.className = 'tx-day-label';
+    lbl.textContent = label;
+    const val = document.createElement('span');
+    val.className = 'tx-day-net' + (pos ? ' pos' : (neg ? ' neg' : ''));
+    val.setAttribute('data-day-net', String(net));
+    val.textContent = netTxt;
+    head.appendChild(lbl);
+    head.appendChild(val);
+    return head;
   }
 
   function buildTxRow(t, compact) {
@@ -5827,7 +5921,27 @@
         mountRiffle('riffleLedger', ledgerEmpty.fig, ledgerEmpty.cap, 'Interactive card tray');
       }
     } else {
-      for (const t of filtered) txEl.appendChild(buildTxRow(t, false));
+      // Group heading rows by day: each day sits under a frosted sticky header with its net subtotal.
+      const nowD = new Date();
+      const todayKey = ymdKeyLocal(nowD);
+      const yesterdayKey = ymdKeyLocal(new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - 1));
+      const dayGroups = [];
+      const dayIndex = Object.create(null);
+      for (const t of filtered) {
+        const dk = String(t.date || '');
+        let g = dayIndex[dk];
+        if (!g) { g = { key: dk, net: 0, items: [] }; dayIndex[dk] = g; dayGroups.push(g); }
+        g.items.push(t);
+        g.net += (t.type === 'income' ? t.amount : -t.amount);
+      }
+      for (const g of dayGroups) {
+        const sec = document.createElement('section');
+        sec.className = 'tx-day';
+        sec.setAttribute('data-day', g.key);
+        sec.appendChild(buildTxDayHead(g.key, g.net, todayKey, yesterdayKey));
+        for (const t of g.items) sec.appendChild(buildTxRow(t, false));
+        txEl.appendChild(sec);
+      }
     }
     renderRecent(txs);
     if (editingTxId) {
@@ -6280,6 +6394,28 @@
   const GLASS_KEY = 'bt_glass';
   const FOCUS_KEY = 'bt_focus';
 
+  // Dynamic iOS status-bar / address-bar color: follows the exact --bg page token for the effective
+  // theme (explicit Light / Dark, or the system setting while the theme is Auto).
+  function effectivePageBgHex() {
+    const explicit = document.documentElement.getAttribute('data-theme');
+    let dark;
+    if (explicit === 'dark') dark = true;
+    else if (explicit === 'light') dark = false;
+    else {
+      try { dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+      catch (_) { dark = false; }
+    }
+    return dark ? '#000000' : '#F5F5F7';
+  }
+  function syncThemeColor() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    let hex = '';
+    try { hex = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); } catch (_) {}
+    if (!hex) hex = effectivePageBgHex();
+    if (meta.getAttribute('content') !== hex) meta.setAttribute('content', hex);
+  }
+
   function applyTheme(mode) {
     const m = (mode === 'light' || mode === 'dark') ? mode : 'auto';
     const apply = function() {
@@ -6291,6 +6427,7 @@
       });
       try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
       syncHairlineTheme();
+      syncThemeColor();
     };
     if (hasRenderedOnce) runViewSwap(apply); else apply();
   }
@@ -8368,7 +8505,7 @@
     try {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       if (mq && mq.addEventListener) mq.addEventListener('change', function() {
-        if (!document.documentElement.getAttribute('data-theme')) syncHairlineTheme();
+        if (!document.documentElement.getAttribute('data-theme')) { syncHairlineTheme(); syncThemeColor(); }
       });
     } catch (_) {}
     document.getElementById('islandPdfBtn').addEventListener('click', function() {
@@ -10786,6 +10923,32 @@
       copyValueToClipboard(t, t.getAttribute('data-copy'), null, null);
     });
   }
+
+  // ======================================================================
+  // 2026 iOS Engineer Craft Pass 5
+  // 3 · Keyboard micro-polish: numeric amount inputs select their value on focus
+  //     so one thumb replaces 15600 in a single go (iOS Safari collapses a synchronous selection).
+  // ======================================================================
+  (function initAmountAutoSelect() {
+    function selectValueOnFocus(el) {
+      if (!el || !el.value) return;
+      setTimeout(function() {
+        if (document.activeElement !== el) return;
+        try { el.select(); } catch (_) {}
+        if (window.requestAnimationFrame) window.requestAnimationFrame(function() {
+          if (document.activeElement !== el) return;
+          try { el.select(); } catch (_) {}
+        });
+      }, 0);
+    }
+    document.addEventListener('focus', function(e) {
+      const el = e.target;
+      if (!el || el.tagName !== 'INPUT') return;
+      if (el.type !== 'number' || el.disabled || el.readOnly) return;
+      if (el.getAttribute('inputmode') !== 'decimal' && el.getAttribute('inputmode') !== 'numeric') return;
+      selectValueOnFocus(el);
+    }, true);
+  })();
 
   syncCurrencyUI();
   let lastTightScreen = isTightScreen();
