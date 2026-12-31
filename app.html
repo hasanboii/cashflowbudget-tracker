@@ -2908,9 +2908,114 @@
     user-select: none;
   }
   input, textarea, select, [contenteditable="true"], .copyable, .note, .tx-note { -webkit-user-select: text; user-select: text; }
+
+  /* ===== 2026 Creative Pass (v18): Month Time-Travel · Month Wrapped · Ambient Mood Glow ===== */
+  /* 4 · Ambient Mood Glow — ultra-calm emotional money backdrop behind #heroCard / page canvas */
+  @property --mood-a { syntax: "<color>"; inherits: false; initial-value: rgba(10, 132, 255, 0.17); }
+  @property --mood-b { syntax: "<color>"; inherits: false; initial-value: rgba(64, 200, 224, 0.13); }
+  @property --mood-c { syntax: "<color>"; inherits: false; initial-value: rgba(90, 200, 250, 0.10); }
+  .mood-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(46% 38% at 12% 6%, var(--mood-a), transparent 70%),
+      radial-gradient(42% 36% at 90% 10%, var(--mood-b), transparent 72%),
+      radial-gradient(52% 44% at 50% 104%, var(--mood-c), transparent 72%);
+    opacity: 0.95;
+    transition: --mood-a 1.2s ease, --mood-b 1.2s ease, --mood-c 1.2s ease, background 1.2s ease, opacity 1.2s ease;
+    will-change: background, opacity;
+  }
+  /* Mood palettes — Light (low, tasteful opacity so text contrast stays razor-sharp) */
+  .mood-glow[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.15); --mood-b: rgba(64, 200, 224, 0.12); --mood-c: rgba(90, 200, 250, 0.10); }
+  .mood-glow[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.19); --mood-b: rgba(191, 90, 242, 0.15); --mood-c: rgba(10, 132, 255, 0.11); }
+  .mood-glow[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.19); --mood-b: rgba(255, 196, 84, 0.14); --mood-c: rgba(255, 122, 69, 0.11); }
+  .mood-glow[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.18); --mood-b: rgba(255, 107, 139, 0.14); --mood-c: rgba(255, 159, 10, 0.10); }
+  /* Mood palettes — Dark (a touch richer so the glow reads over pure black) */
+  :root[data-theme="dark"] .mood-glow[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.28); --mood-b: rgba(64, 200, 224, 0.16); --mood-c: rgba(90, 200, 250, 0.14); }
+  :root[data-theme="dark"] .mood-glow[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.34); --mood-b: rgba(191, 90, 242, 0.24); --mood-c: rgba(10, 132, 255, 0.18); }
+  :root[data-theme="dark"] .mood-glow[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.28); --mood-b: rgba(255, 196, 84, 0.18); --mood-c: rgba(255, 122, 69, 0.15); }
+  :root[data-theme="dark"] .mood-glow[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.30); --mood-b: rgba(255, 107, 139, 0.22); --mood-c: rgba(255, 159, 10, 0.14); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mood-glow[data-mood="calm"] { --mood-a: rgba(10, 132, 255, 0.28); --mood-b: rgba(64, 200, 224, 0.16); --mood-c: rgba(90, 200, 250, 0.14); }
+    :root:not([data-theme="light"]) .mood-glow[data-mood="thriving"] { --mood-a: rgba(94, 92, 230, 0.34); --mood-b: rgba(191, 90, 242, 0.24); --mood-c: rgba(10, 132, 255, 0.18); }
+    :root:not([data-theme="light"]) .mood-glow[data-mood="amber"] { --mood-a: rgba(255, 159, 10, 0.28); --mood-b: rgba(255, 196, 84, 0.18); --mood-c: rgba(255, 122, 69, 0.15); }
+    :root:not([data-theme="light"]) .mood-glow[data-mood="rose"] { --mood-a: rgba(255, 69, 58, 0.30); --mood-b: rgba(255, 107, 139, 0.22); --mood-c: rgba(255, 159, 10, 0.14); }
+  }
+  /* Brief soft Emerald pulse hint (positive surplus / payday viewed) */
+  .mood-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(46% 40% at 50% 100%, rgba(48, 209, 88, 0.26), rgba(48, 209, 88, 0) 70%);
+    opacity: 0;
+  }
+  .mood-glow.is-pulsing::after { animation: moodEmeraldPulse 2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes moodEmeraldPulse {
+    0% { opacity: 0; }
+    22% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mood-glow { transition: none; }
+    .mood-glow.is-pulsing::after { animation: none; opacity: 0; }
+  }
+  @media print { .mood-glow { display: none !important; } }
+  .wrap { position: relative; z-index: 1; }
+
+  /* 1 · Month Time-Travel Scrubber card */
+  .scrub-card { padding: clamp(14px, 3vw, 20px) clamp(16px, 3.4vw, 24px); }
+  .scrub-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .scrub-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .scrub-ic { width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--fill); color: var(--text); }
+  .scrub-ic .glyph { width: 18px; height: 18px; }
+  .scrub-titles { min-width: 0; }
+  .scrub-titles .card-title { font-size: 16px; margin: 0; }
+  .scrub-sub { margin: 2px 0 0; font-size: 11.5px; font-weight: 500; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scrub-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .scrub-badge { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background 220ms ease, color 220ms ease; }
+  .scrub-card.is-scrubbing .scrub-badge { background: var(--blue); color: #FFFFFF; }
+  .scrub-wrapped-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease; }
+  .scrub-wrapped-btn .glyph { width: 14px; height: 14px; color: var(--orange); }
+  .scrub-wrapped-btn:active { transform: scale(0.95); background: var(--fill-2); }
+  .scrub-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .scrub-play { width: 44px; height: 44px; min-width: 44px; border: 0; border-radius: 999px; background: var(--blue); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; box-shadow: 0 6px 16px -6px rgba(10, 132, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease; }
+  .scrub-play:active { transform: scale(0.93); }
+  .scrub-play svg { width: 17px; height: 17px; display: block; }
+  .scrub-play .scrub-ic-pause { display: none; }
+  .scrub-play.is-playing .scrub-ic-play { display: none; }
+  .scrub-play.is-playing .scrub-ic-pause { display: block; }
+  .scrub-slider-wrap { flex: 1 1 auto; min-width: 0; display: grid; gap: 6px; }
+  input[type="range"].scrub-range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: linear-gradient(90deg, var(--blue) 0 var(--scrub-pct, 100%), var(--fill) var(--scrub-pct, 100%) 100%); cursor: pointer; outline: none; }
+  input[type="range"].scrub-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(0, 0, 0, 0.08); cursor: grab; }
+  input[type="range"].scrub-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32); cursor: grab; }
+  .scrub-ticks { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .scrub-reset { flex-shrink: 0; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--blue); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .scrub-reset[hidden] { display: none; }
+  .scrub-reset:active { opacity: 0.6; }
+  @media print { .scrub-card { display: none !important; } }
+
+  /* 2 · Month Wrapped preview sheet */
+  .wrapped-sheet { display: grid; gap: 12px; }
+  .wrapped-head-text { min-width: 0; }
+  .wrapped-sub { margin: 2px 0 0; font-size: 12px; color: var(--quiet); }
+  .wrapped-stage { display: grid; place-items: center; }
+  #wrappedCanvas { display: block; width: min(228px, 56vw); height: auto; aspect-ratio: 1080 / 1920; border-radius: 22px; box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hairline); background: #0B0C10; }
+  .wrapped-style-row { display: flex; justify-content: center; gap: 6px; }
+  .wrapped-style-btn { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--fill); color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 180ms ease, color 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .wrapped-style-btn.active { background: var(--key); color: var(--on-key); }
+  .wrapped-style-btn:active { transform: scale(0.96); }
+  .wrapped-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wrapped-actions .btn { width: 100%; min-height: 46px; font-weight: 700; }
+  .wrapped-note { margin: 0; font-size: 11px; line-height: 1.45; color: var(--quiet); text-align: center; }
+  @media (max-height: 720px) { #wrappedCanvas { width: min(172px, 44vw); } }
 </style>
 </head>
 <body>
+<!-- ===== Ambient Mood Glow — calm emotional money backdrop that follows month health ===== -->
+<div class="mood-glow" id="moodGlow" data-mood="calm" aria-hidden="true"></div>
 <!-- ===== Frosted sticky mini-header: month · net balance · currency (appears once the hero balance scrolls away) ===== -->
 <header class="mini-bar" id="miniBar" aria-hidden="true" aria-label="CashFlow quick summary">
   <div class="mini-bar-inner">
@@ -3132,6 +3237,39 @@
           </div>
           <div class="track"><div class="bar-fill bar-grow" id="heroBudgetBar" style="width:0%;--d:120ms"></div></div>
         </div>
+      </div>
+    </section>
+
+    <!-- Month Time-Travel Scrubber (replay the month day by day) + Month Wrapped -->
+    <section class="card scrub-card span-2" id="scrubCard" data-focus="overview" aria-label="Month Time Travel and Month Wrapped">
+      <div class="scrub-head">
+        <div class="scrub-id">
+          <span class="scrub-ic" aria-hidden="true">
+            <svg class="glyph" data-glyph="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          </span>
+          <div class="scrub-titles">
+            <h2 class="card-title">Month Time Travel</h2>
+            <p class="scrub-sub" id="scrubSub">Replay Dec 1 → Dec 31</p>
+          </div>
+        </div>
+        <div class="scrub-head-right">
+          <span class="scrub-badge" id="scrubBadge">Full Month</span>
+          <button class="scrub-wrapped-btn" id="openWrappedBtn" type="button" aria-haspopup="dialog" aria-controls="wrappedSheet" aria-label="Open Month Wrapped card">
+            <svg class="glyph" data-glyph="star" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+            <span>Wrapped</span>
+          </button>
+        </div>
+      </div>
+      <div class="scrub-row">
+        <button class="scrub-play" id="scrubPlayBtn" type="button" aria-label="Play month replay" aria-pressed="false">
+          <svg class="scrub-ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.53.85l10.2-6.5a1 1 0 0 0 0-1.7L9.53 4.65A1 1 0 0 0 8 5.5Z"/></svg>
+          <svg class="scrub-ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>
+        </button>
+        <div class="scrub-slider-wrap">
+          <input class="range scrub-range" id="scrubRange" type="range" min="1" max="31" step="1" value="31" aria-label="Replay day of month">
+          <div class="scrub-ticks" aria-hidden="true"><span id="scrubTickStart">Dec 1</span><span id="scrubTickEnd">Dec 31</span></div>
+        </div>
+        <button class="scrub-reset" id="scrubResetBtn" type="button" hidden>Reset</button>
       </div>
     </section>
 
@@ -3820,6 +3958,34 @@
     </section>
 
     <button class="btn btn-key usage-cta" id="usageAdjustBtn" type="button">Adjust Budget Caps</button>
+  </div>
+</div>
+
+<!-- Month Wrapped Preview Sheet — Spotify Wrapped-style 1080×1920 story card, drawn on this device -->
+<div class="sheet-backdrop" id="wrappedSheet" aria-hidden="true">
+  <div class="sheet wrapped-sheet" role="dialog" aria-modal="true" aria-labelledby="wrappedTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <div class="wrapped-head-text">
+        <h3 id="wrappedTitle">Month Wrapped</h3>
+        <p class="wrapped-sub" id="wrappedSub">Dec 2026 · 1080 × 1920 story card</p>
+      </div>
+      <button class="btn btn-icon" id="closeWrappedSheet" type="button" aria-label="Close">
+        <svg class="glyph" data-glyph="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="wrapped-stage">
+      <canvas id="wrappedCanvas" width="1080" height="1920" role="img" aria-label="Month Wrapped story card preview"></canvas>
+    </div>
+    <div class="wrapped-style-row" role="group" aria-label="Card style">
+      <button class="wrapped-style-btn active" type="button" data-wrapped-style="dark" aria-pressed="true">Dark card</button>
+      <button class="wrapped-style-btn" type="button" data-wrapped-style="light" aria-pressed="false">Light card</button>
+    </div>
+    <div class="wrapped-actions">
+      <button class="btn btn-key wrapped-download" id="wrappedDownloadBtn" type="button">Download PNG</button>
+      <button class="btn wrapped-copy" id="wrappedCopyBtn" type="button">Copy Summary</button>
+    </div>
+    <p class="wrapped-note">Drawn on this device from your real month · no merchant, loan or person names appear on the card.</p>
   </div>
 </div>
 
@@ -5670,12 +5836,159 @@
     });
   }
 
+  // ===== 2026 Creative Pass 1 · Month Time-Travel Scrubber (replay the month day by day) =====
+  let scrubDay = null;          // null = full real month; 1..daysInMonth-1 = cumulative replay through that day
+  let scrubPlaying = false;
+  let scrubTimer = 0;
+  let scrubRaf = 0;
+
+  function monthDaysCount() {
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate();
+  }
+  function txDayOfMonth(ymd) {
+    const m = /^\d{4}-\d{2}-(\d{2})/.exec(String(ymd || ''));
+    return m ? Number(m[1]) : 0;
+  }
+  function scrubEffectiveDay() {
+    const max = monthDaysCount();
+    return (scrubDay != null && scrubDay < max) ? scrubDay : null;
+  }
+  function scrubDateLabel(day) {
+    const n = new Date();
+    const d = new Date(n.getFullYear(), n.getMonth(), day);
+    try { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (_) { return 'Day ' + day; }
+  }
+  function syncScrubUI() {
+    const card = document.getElementById('scrubCard');
+    if (!card) return;
+    const max = monthDaysCount();
+    const eff = scrubEffectiveDay();
+    const range = document.getElementById('scrubRange');
+    const badge = document.getElementById('scrubBadge');
+    const reset = document.getElementById('scrubResetBtn');
+    const play = document.getElementById('scrubPlayBtn');
+    const sub = document.getElementById('scrubSub');
+    const tickStart = document.getElementById('scrubTickStart');
+    const tickEnd = document.getElementById('scrubTickEnd');
+    if (range) {
+      range.max = String(max);
+      const v = eff || max;
+      if (document.activeElement !== range && Number(range.value) !== v) range.value = String(v);
+      range.style.setProperty('--scrub-pct', (((v - 1) / Math.max(1, max - 1)) * 100).toFixed(2) + '%');
+      range.setAttribute('aria-valuetext', eff ? scrubDateLabel(eff) + ' replay' : 'Full month');
+    }
+    if (badge) badge.textContent = eff ? scrubDateLabel(eff) + ' · Replay' : 'Full Month';
+    if (reset) reset.hidden = !eff;
+    if (play) {
+      play.classList.toggle('is-playing', scrubPlaying);
+      play.setAttribute('aria-pressed', scrubPlaying ? 'true' : 'false');
+      play.setAttribute('aria-label', scrubPlaying ? 'Pause month replay' : 'Play month replay');
+    }
+    if (sub) sub.textContent = eff ? ('Replaying ' + scrubDateLabel(1) + ' → ' + scrubDateLabel(eff) + ' · cumulative') : ('Replay ' + scrubDateLabel(1) + ' → ' + scrubDateLabel(max));
+    if (tickStart) tickStart.textContent = scrubDateLabel(1);
+    if (tickEnd) tickEnd.textContent = scrubDateLabel(max);
+    card.classList.toggle('is-scrubbing', !!eff);
+  }
+  function noteScrubRender() {
+    noteRapidInput(); // settle numbers on their exact strings while scrubbing — zero lag
+  }
+  function setScrubDay(day) {
+    const max = monthDaysCount();
+    let d = Math.round(Number(day) || max);
+    d = Math.max(1, Math.min(max, d));
+    const next = d >= max ? null : d;
+    if (next === scrubDay) { syncScrubUI(); return; }
+    scrubDay = next;
+    noteScrubRender();
+    if (scrubRaf) cancelAnimationFrame(scrubRaf);
+    scrubRaf = requestAnimationFrame(function() { scrubRaf = 0; render(); });
+  }
+  function stopScrubPlay() {
+    if (scrubTimer) { clearInterval(scrubTimer); scrubTimer = 0; }
+    if (scrubPlaying) { scrubPlaying = false; syncScrubUI(); }
+  }
+  function startScrubPlay() {
+    if (scrubTimer) clearInterval(scrubTimer);
+    const max = monthDaysCount();
+    if ((scrubDay || max) >= max) { scrubDay = 1; noteScrubRender(); render(); }
+    scrubPlaying = true;
+    syncScrubUI();
+    const stepMs = prefersReducedMotion() ? 420 : 160;
+    scrubTimer = setInterval(function() {
+      const cur = scrubDay || 0;
+      const next = cur + 1;
+      if (next >= max) {
+        scrubDay = null;
+        noteScrubRender();
+        render();
+        stopScrubPlay();
+        return;
+      }
+      scrubDay = next;
+      noteScrubRender();
+      render();
+    }, stepMs);
+  }
+  function resetScrubToFull(doRender) {
+    stopScrubPlay();
+    if (scrubDay != null) {
+      scrubDay = null;
+      if (doRender !== false) { noteScrubRender(); render(); }
+    } else {
+      syncScrubUI();
+    }
+  }
+  (function initScrubber() {
+    const range = document.getElementById('scrubRange');
+    const play = document.getElementById('scrubPlayBtn');
+    const reset = document.getElementById('scrubResetBtn');
+    if (range) range.addEventListener('input', function() { stopScrubPlay(); setScrubDay(range.value); });
+    if (play) play.addEventListener('click', function() { if (scrubPlaying) stopScrubPlay(); else startScrubPlay(); });
+    if (reset) reset.addEventListener('click', function() { resetScrubToFull(true); });
+  })();
+
+  // ===== 2026 Creative Pass 4 · Ambient Mood Glow (emotional money backdrop) =====
+  let lastMoodKey = '';
+  let lastMoodPulseSig = '';
+  function moodKeyFor(utilPct, savingsRate) {
+    if (utilPct >= 95) return 'rose';
+    if (utilPct >= 75) return 'amber';
+    if (savingsRate >= 40) return 'thriving';
+    return 'calm';
+  }
+  function pulseMoodGlow(el) {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove('is-pulsing');
+    void el.offsetWidth;
+    el.classList.add('is-pulsing');
+    clearTimeout(el._pulseTimer);
+    el._pulseTimer = setTimeout(function() { el.classList.remove('is-pulsing'); }, 2100);
+  }
+  function applyMoodGlow(c) {
+    const el = document.getElementById('moodGlow');
+    if (!el || !c) return;
+    const key = moodKeyFor(c.utilPct || 0, c.savingsRate || 0);
+    if (el.getAttribute('data-mood') !== key) el.setAttribute('data-mood', key);
+    const scr = c.scrubDay || null;
+    const payday = !!(scr && c.incomeDays && c.incomeDays[scr]);
+    const sig = key + '|' + (scr || 'full') + '|' + (payday ? 'payday' : '');
+    if (sig !== lastMoodPulseSig) {
+      lastMoodPulseSig = sig;
+      if ((c.netCashFlow || 0) > 0 && (payday || !scr)) pulseMoodGlow(el);
+    }
+  }
+
   function render() {
     const liveInput = (window.performance && performance.now ? performance.now() : Date.now()) < rapidInputUntil;
     txSwipeOpen = null; // ledger rows are rebuilt below, so any open swipe belongs to a detached row
     if (!pendingChartAnim) endChartEntrance();
     const txs = loadTxs();
     const caps = loadCaps();
+    // 2026 Creative Pass · Month Time-Travel: while replaying, every headline, ring, gauge and tag
+    // aggregates only the days up to the scrub point. The Ledger and Recent lists keep every real row.
+    const scrubD = scrubEffectiveDay();
+    const aggTxs = scrubD ? txs.filter(function(t) { return txDayOfMonth(t.date) <= scrubD; }) : txs;
     const savTargetPct = getSavTargetPct();
     const savFrac = savTargetPct / 100;
     const needsTargetPct = Math.round((100 - savTargetPct) * 0.625 * 10) / 10;
@@ -5687,7 +6000,7 @@
     for (const c of Object.keys(CATEGORIES)) catTotals[c] = 0;
 
     let needs = 0, wants = 0, savings = 0;
-    for (const t of txs) {
+    for (const t of aggTxs) {
       if (t.type === 'income') {
         income += t.amount;
         if (txOwner(t) === 'husanjon') incomeHus += t.amount; else incomeMine += t.amount;
@@ -5837,7 +6150,7 @@
     // --- Derived context for Safe-to-Spend, Net Worth, Sankey, Insights, Statement ---
     const now = new Date();
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const dayOfMonth = now.getDate();
+    const dayOfMonth = scrubD || now.getDate();
     const daysLeft = daysInMonth - dayOfMonth + 1;
     const savingsTarget = Math.round(income * savFrac * 100) / 100;
     const incomeCeiling = income > 0 ? Math.round(income * (1 - savFrac) * 100) / 100 : totalCap;
@@ -5846,8 +6159,11 @@
     const safeDaily = remainingBudget > 0 ? remainingBudget / daysLeft : 0;
     const spentPct = ceiling > 0 ? expense / ceiling : 0;
     const pace = dayOfMonth / daysInMonth;
+    const incomeDays = {};
+    for (const t of txs) { if (t.type === 'income') incomeDays[txDayOfMonth(t.date)] = true; }
     const ctx = {
-      txs: txs, caps: caps, income: income, expense: expense, invest: invest,
+      txs: aggTxs, caps: caps, income: income, expense: expense, invest: invest,
+      scrubDay: scrubD, incomeDays: incomeDays,
       needs: needs, wants: wants, savings: savings, catTotals: catTotals,
       netCashFlow: netCashFlow, savingsRate: savingsRate, totalCap: totalCap, utilPct: utilPct,
       daysInMonth: daysInMonth, dayOfMonth: dayOfMonth, daysLeft: daysLeft,
@@ -5862,6 +6178,10 @@
     if (tgtLbl) tgtLbl.textContent = savTargetPct + '% Savings Target';
     ctx.insights = computeInsights(ctx);
     lastCtx = ctx;
+    syncScrubUI();
+    applyMoodGlow(ctx);
+    const heroLabelEl = document.getElementById('heroMonthLabel');
+    if (heroLabelEl) heroLabelEl.textContent = periodLabel() + (scrubD ? ' · Replayed to ' + scrubDateLabel(scrubD) : ' · Net Cash Flow');
     if (shortcutsIsOpen()) renderFormulaDiagram(ctx);
 
     renderHeroSplit(ctx);
@@ -6474,6 +6794,7 @@
     if (FOCUS_MODES.indexOf(m) < 0) m = 'overview';
     const prevFocus = document.documentElement.getAttribute('data-focus-mode');
     const apply = function() {
+      if (prevFocus && prevFocus !== m) resetScrubToFull(true);
       try { sessionStorage.setItem(FOCUS_KEY, m); } catch (_) {}
       document.documentElement.setAttribute('data-focus-mode', m);
       document.querySelectorAll('[data-focus-btn]').forEach(function(b) {
@@ -10923,6 +11244,310 @@
       copyValueToClipboard(t, t.getAttribute('data-copy'), null, null);
     });
   }
+
+  // ======================================================================
+  // 2026 Creative Pass 2 · Month Wrapped — 1080×1920 story card drawn on this device
+  // ======================================================================
+  let wrappedStyle = 'dark';
+
+  function wrappedMonthLabel() {
+    const n = new Date();
+    try { return n.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); } catch (_) { return ''; }
+  }
+  function wrappedMonthLong() {
+    const n = new Date();
+    try { return n.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); } catch (_) { return ''; }
+  }
+  function wrappedSlug() {
+    const n = new Date();
+    const mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][n.getMonth()] || 'month';
+    return mon + '-' + n.getFullYear();
+  }
+  function wrappedStats() {
+    const txs = loadTxs();
+    const caps = loadCaps();
+    const now = new Date();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    let income = 0, expense = 0, invest = 0;
+    const catTotals = {};
+    for (const c of Object.keys(CATEGORIES)) catTotals[c] = 0;
+    const daySpend = new Array(daysInMonth + 1).fill(0);
+    for (const t of txs) {
+      if (t.type === 'income') income += t.amount;
+      else if (t.type === 'invest') { invest += t.amount; catTotals['ETF / Savings'] = (catTotals['ETF / Savings'] || 0) + t.amount; }
+      else {
+        expense += t.amount;
+        catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+        const d = txDayOfMonth(t.date);
+        if (d >= 1 && d <= daysInMonth) daySpend[d] += t.amount;
+      }
+    }
+    let totalCap = 0;
+    for (const c of Object.keys(CATEGORIES)) if (c !== 'ETF / Savings') totalCap += (caps[c] || 0);
+    const net = income - expense;
+    const savingsRate = income > 0 ? Math.round((net / income) * 1000) / 10 : 0;
+    const utilPct = totalCap > 0 ? Math.round((expense / totalCap) * 100) : 0;
+    let topCat = '—', topVal = 0;
+    for (const c of Object.keys(CATEGORIES)) {
+      if (c === 'ETF / Savings') continue;
+      if ((catTotals[c] || 0) > topVal) { topVal = catTotals[c]; topCat = c; }
+    }
+    const topShare = expense > 0 ? Math.round((topVal / expense) * 100) : 0;
+    // Quietest spending day: lowest-spend day of the month (a ₩0 day wins over anything spent)
+    let quietDay = 1, quietSpend = daySpend[1];
+    for (let d = 2; d <= daysInMonth; d++) {
+      if (daySpend[d] < quietSpend || (daySpend[d] === quietSpend && daySpend[d] === 0)) { quietSpend = daySpend[d]; quietDay = d; }
+    }
+    const mood = moodKeyFor(utilPct, savingsRate);
+    return { income: income, expense: expense, invest: invest, net: net, savingsRate: savingsRate, utilPct: utilPct, topCat: topCat, topVal: topVal, topShare: topShare, quietDay: quietDay, quietSpend: quietSpend, daysInMonth: daysInMonth, mood: mood };
+  }
+
+  const WRAPPED_MOODS = {
+    thriving: ['#5E5CE6', '#BF5AF2', '#0A84FF'],
+    calm: ['#0A84FF', '#40C8E0', '#5AC8FA'],
+    amber: ['#FF9F0A', '#FFC857', '#FF7A45'],
+    rose: ['#FF453A', '#FF6B8B', '#FF9F0A']
+  };
+  function wrappedRoundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+  function wrappedFitFont(ctx, text, maxW, startPx, weight, family) {
+    let px = startPx;
+    ctx.font = weight + ' ' + px + 'px ' + family;
+    while (ctx.measureText(text).width > maxW && px > 24) {
+      px -= 4;
+      ctx.font = weight + ' ' + px + 'px ' + family;
+    }
+    return px;
+  }
+  function drawWrappedCard(styleKey) {
+    const cv = document.getElementById('wrappedCanvas');
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    const W = 1080, H = 1920;
+    const st = wrappedStats();
+    const dark = styleKey !== 'light';
+    const FONT = '-apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const moodCols = WRAPPED_MOODS[st.mood] || WRAPPED_MOODS.calm;
+
+    // Background
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    if (dark) { bg.addColorStop(0, '#0B0D14'); bg.addColorStop(0.55, '#08090D'); bg.addColorStop(1, '#05060A'); }
+    else { bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, '#EEF1F7'); }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Ambient mood glow matching the month's health
+    const blob = function(cx, cy, r, color, alpha) {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    };
+    blob(W * 0.08, H * 0.10, W * 0.85, moodCols[0], dark ? 0.50 : 0.26);
+    blob(W * 0.95, H * 0.24, W * 0.75, moodCols[1], dark ? 0.38 : 0.20);
+    blob(W * 0.5, H * 1.02, W * 0.90, moodCols[2], dark ? 0.34 : 0.16);
+
+    const text = dark ? '#F5F5F7' : '#1D1D1F';
+    const quiet = dark ? 'rgba(235,235,245,0.64)' : 'rgba(60,60,67,0.64)';
+    const faint = dark ? 'rgba(235,235,245,0.16)' : 'rgba(15,23,42,0.10)';
+    const tile = dark ? 'rgba(255,255,255,0.065)' : 'rgba(255,255,255,0.74)';
+    const tileLine = dark ? 'rgba(255,255,255,0.13)' : 'rgba(15,23,42,0.08)';
+    const M = 90;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+
+    // Header: CashFlow · Dec 2026 Wrapped
+    ctx.font = '800 46px ' + FONT;
+    ctx.fillStyle = text;
+    ctx.fillText('CashFlow', M, 168);
+    const cw = ctx.measureText('CashFlow').width;
+    ctx.font = '600 40px ' + FONT;
+    ctx.fillStyle = quiet;
+    ctx.fillText('· ' + wrappedMonthLabel() + ' Wrapped', M + cw + 22, 166);
+
+    // Giant savings-rate hero metric
+    ctx.font = '700 32px ' + FONT;
+    ctx.fillStyle = quiet;
+    ctx.fillText('SAVINGS RATE', M, 368);
+    const rateTxt = st.savingsRate + '%';
+    const ratePx = wrappedFitFont(ctx, rateTxt, 620, 236, '800', FONT);
+    ctx.fillStyle = text;
+    ctx.fillText(rateTxt, M - 8, 606);
+    const rw = ctx.measureText(rateTxt).width;
+
+    // "Saved" badge beside the giant number
+    const badgeTxt = 'Saved';
+    ctx.font = '800 56px ' + FONT;
+    const bw = ctx.measureText(badgeTxt).width + 72;
+    const bx = Math.max(M, Math.min(W - M - bw, M + rw + 30));
+    const byy = 606 - 104;
+    wrappedRoundRect(ctx, bx, byy, bw, 104, 52);
+    ctx.fillStyle = moodCols[0];
+    ctx.globalAlpha = dark ? 0.30 : 0.20;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = moodCols[0];
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = text;
+    ctx.fillText(badgeTxt, bx + 36, byy + 72);
+
+    // Net cash flow
+    ctx.font = '700 32px ' + FONT;
+    ctx.fillStyle = quiet;
+    ctx.fillText('NET CASH FLOW', M, 716);
+    const netTxt = fmt(st.net);
+    const netPx = wrappedFitFont(ctx, netTxt, W - M * 2, 116, '800', FONT);
+    ctx.fillStyle = st.net > 0 ? (dark ? '#32D74B' : '#1E7E34') : (st.net < 0 ? (dark ? '#FF453A' : '#C0271E') : text);
+    ctx.fillText(netTxt, M - 4, 716 + 26 + netPx * 0.84);
+
+    // Divider
+    ctx.fillStyle = faint;
+    ctx.fillRect(M, 948, W - M * 2, 2);
+
+    // 2 × 2 stat tiles
+    const tiles = [
+      { k: 'TOTAL INCOME', v: fmt(st.income), s: 'Money in' },
+      { k: 'TOTAL SPENT', v: fmt(st.expense), s: 'Money out' },
+      { k: 'QUIETEST SPENDING DAY', v: scrubDateLabel(st.quietDay), s: fmt(st.quietSpend) + ' spent' },
+      { k: 'TOP CATEGORY', v: st.topCat, s: st.topShare + '% of spending' }
+    ];
+    const tw = 442, th = 286, gap = 44;
+    const ty0 = 1014;
+    tiles.forEach(function(t, i) {
+      const tx = M + (i % 2) * (tw + gap);
+      const ty = ty0 + Math.floor(i / 2) * (th + gap);
+      wrappedRoundRect(ctx, tx, ty, tw, th, 48);
+      ctx.fillStyle = tile;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = tileLine;
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.font = '700 26px ' + FONT;
+      ctx.fillStyle = quiet;
+      ctx.fillText(t.k, tx + 40, ty + 74);
+      wrappedFitFont(ctx, t.v, tw - 80, 62, '800', FONT);
+      ctx.fillStyle = text;
+      ctx.fillText(t.v, tx + 40, ty + 170);
+      ctx.font = '600 30px ' + FONT;
+      ctx.fillStyle = quiet;
+      ctx.fillText(t.s, tx + 40, ty + 234);
+    });
+
+    // Footer
+    ctx.fillStyle = faint;
+    ctx.fillRect(M, 1736, W - M * 2, 2);
+    ctx.textAlign = 'left';
+    ctx.font = '700 34px ' + FONT;
+    ctx.fillStyle = quiet;
+    ctx.fillText('hasanboii.github.io/cashflowbudget-tracker', M, 1812);
+    ctx.textAlign = 'right';
+    ctx.font = '600 30px ' + FONT;
+    ctx.fillText(wrappedMonthLong(), W - M, 1812);
+    ctx.textAlign = 'left';
+  }
+  function renderWrappedUI() {
+    document.querySelectorAll('[data-wrapped-style]').forEach(function(b) {
+      const on = b.getAttribute('data-wrapped-style') === wrappedStyle;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    drawWrappedCard(wrappedStyle);
+  }
+  function wrappedSummaryText() {
+    const st = wrappedStats();
+    return [
+      'CashFlow · ' + wrappedMonthLabel() + ' Wrapped',
+      'Savings rate: ' + st.savingsRate + '% Saved',
+      'Net cash flow: ' + fmt(st.net),
+      'Total income: ' + fmt(st.income),
+      'Total spent: ' + fmt(st.expense),
+      'Quietest spending day: ' + scrubDateLabel(st.quietDay) + ' · ' + fmt(st.quietSpend) + ' spent',
+      'Top category: ' + st.topCat + ' · ' + st.topShare + '% of spending',
+      'hasanboii.github.io/cashflowbudget-tracker'
+    ].join('\n');
+  }
+  function copyWrappedSummary() {
+    const text = wrappedSummaryText();
+    const done = function(ok) {
+      if (!ok) { showSyncToast('Could not copy — try again', true); return; }
+      showSyncToast('Copied Wrapped summary');
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() { done(true); }, function() { done(legacyCopyText(text)); });
+        return;
+      }
+    } catch (_) {}
+    done(legacyCopyText(text));
+  }
+  function downloadWrappedPng() {
+    const cv = document.getElementById('wrappedCanvas');
+    if (!cv) return;
+    const fname = 'cashflow-wrapped-' + wrappedSlug() + '.png';
+    const save = function(url, revoke) {
+      const a = document.createElement('a');
+      a.href = url; a.download = fname; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() {
+        if (revoke) { try { URL.revokeObjectURL(url); } catch (_) {} }
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 5000);
+    };
+    try {
+      if (cv.toBlob) {
+        cv.toBlob(function(blob) {
+          if (!blob) { showSyncToast('Could not build PNG — try again', true); return; }
+          try { save(URL.createObjectURL(blob), true); showSyncToast('Saved ' + fname); }
+          catch (_) { showSyncToast('Could not save PNG', true); }
+        }, 'image/png');
+      } else {
+        save(cv.toDataURL('image/png'), false);
+        showSyncToast('Saved ' + fname);
+      }
+    } catch (_) { showSyncToast('Could not save PNG', true); }
+  }
+  (function initWrapped() {
+    const openBtn = document.getElementById('openWrappedBtn');
+    const sheet = document.getElementById('wrappedSheet');
+    if (!sheet) return;
+    const close = function() { setSheetOpen('wrappedSheet', false); };
+    if (openBtn) openBtn.addEventListener('click', function() {
+      setSheetOpen('wrappedSheet', true);
+      const sub = document.getElementById('wrappedSub');
+      if (sub) sub.textContent = wrappedMonthLong() + ' · 1080 × 1920 story card';
+      renderWrappedUI();
+    });
+    const closeBtn = document.getElementById('closeWrappedSheet');
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    sheet.addEventListener('click', function(e) { if (e.target === sheet) close(); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && sheet.classList.contains('open')) close();
+    });
+    document.querySelectorAll('[data-wrapped-style]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        wrappedStyle = b.getAttribute('data-wrapped-style') === 'light' ? 'light' : 'dark';
+        renderWrappedUI();
+      });
+    });
+    const dl = document.getElementById('wrappedDownloadBtn');
+    if (dl) dl.addEventListener('click', downloadWrappedPng);
+    const cp = document.getElementById('wrappedCopyBtn');
+    if (cp) cp.addEventListener('click', copyWrappedSummary);
+  })();
 
   // ======================================================================
   // 2026 iOS Engineer Craft Pass 5
