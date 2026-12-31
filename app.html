@@ -887,7 +887,7 @@
     display: grid; gap: 6px; width: 100%; padding: 8px 10px; border-radius: 14px;
     background: transparent; color: inherit; font: inherit; text-align: left;
     cursor: pointer; -webkit-tap-highlight-color: transparent;
-    transition: opacity 240ms ease, background 160ms ease, transform 90ms ease-out;
+    transition: opacity 240ms ease, background 160ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .alloc-row .track, .alloc-row .bar-fill { display: block; }
   .alloc-row:hover { background: var(--fill); }
@@ -1063,7 +1063,7 @@
     -webkit-overflow-scrolling: touch;
     background: var(--card);
     border-radius: 30px;
-    padding: 20px;
+    padding: 30px 20px 20px;
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
     display: grid;
     gap: 14px;
@@ -1074,17 +1074,42 @@
     transition: transform 440ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 260ms ease;
   }
   .sheet-backdrop.open .sheet { transform: none; opacity: 1; }
+  /* Apple grabber: 36×5 pill painted by ::after inside a comfortable 104×26 touch zone */
   .sheet-grab {
     position: absolute;
-    top: 8px;
+    top: 2px;
+    left: 50%;
+    width: 104px;
+    height: 26px;
+    border-radius: 999px;
+    background: transparent;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 3;
+  }
+  .sheet-grab::after {
+    content: "";
+    position: absolute;
+    top: 10px;
     left: 50%;
     width: 36px;
-    height: 4px;
+    height: 5px;
     border-radius: 999px;
-    background: rgba(118, 118, 128, 0.38);
+    background: var(--sheet-grab, rgba(118, 118, 128, 0.40));
     transform: translateX(-50%);
-    pointer-events: none;
+    transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease;
   }
+  .sheet-grab:active::after, .is-dragging .sheet-grab::after {
+    width: 44px;
+    background: var(--sheet-grab-active, rgba(118, 118, 128, 0.56));
+  }
+  .sheet.is-dragging, .shortcuts-panel.is-dragging { transition: none !important; cursor: grabbing; }
+  .sheet-backdrop.is-dragging-sheet, .shortcuts-backdrop.is-dragging-sheet { transition: none !important; }
+  .sheet.is-snapback, .shortcuts-panel.is-snapback { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) !important; }
+  .sheet.is-dismissing, .shortcuts-panel.is-dismissing { transition: transform 220ms cubic-bezier(0.45, 0, 0.9, 0.6) !important; }
   .sheet-head { display: flex; justify-content: space-between; align-items: center; }
   .sheet-head h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
   .form-grid { display: grid; gap: 16px; }
@@ -2141,7 +2166,7 @@
   .shortcuts-panel {
     position: relative;
     width: min(600px, 100%); max-height: min(86vh, 700px); overflow-y: auto; overscroll-behavior: contain;
-    padding: 20px; border-radius: 28px; display: grid; gap: 16px;
+    padding: 30px 20px 20px; border-radius: 28px; display: grid; gap: 16px;
     background: var(--glass-bg);
     -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
     border: 1px solid var(--glass-border);
@@ -2154,7 +2179,7 @@
   @media (max-width: 640px) {
     .shortcuts-backdrop { align-items: flex-end; padding: 12px; }
     .shortcuts-panel {
-      width: 100%; max-height: calc(100dvh - 24px); border-radius: 30px; padding-top: 26px;
+      width: 100%; max-height: calc(100dvh - 24px); border-radius: 30px; padding-top: 30px;
       margin-bottom: env(safe-area-inset-bottom);
       transform: translateY(104%); opacity: 1;
       transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -2377,17 +2402,21 @@
   }
   @media (prefers-reduced-motion: reduce) { .edge-beam::before { animation: none !important; opacity: 0; } }
 
-  /* Tactile press — every button, pill & chip answers with scale(0.97) at 90ms ease-out */
+  /* Tactile press — spring press feel: quick press-in, spring release on cubic-bezier(0.22, 1, 0.36, 1) */
   .btn:active, .chip:active, .cat-row:active, .explore-tile:active, .loans-mini:active, .qa-chip:active,
   .tour-card:active, .focus-btn:active, .seg-btn:active, .island-btn:active, .island-head:active,
   .privacy-btn:active, .cmd-btn:active, .help-btn:active, .demo-pill:active, .demo-pop-item:active,
   .row-menu-item:active, .mini-toggle:active, .dl-toggle:active, .link-btn:active, .card-link:active,
   .maker-badge:active, .persona-restore:active, .tx-menu-btn:active, .toast-undo:active,
   .loan-act:active, .af-clear:active, .af-pill:active, .af-pill button:active, .dl-pill:active, .hero-pill:active,
+  .alloc-row:active, .hero-kpi:active, .stat-tile:active, .loan-tile:active, .mini-main:active,
+  .mini-cur-btn:active, .cap-chip:active, .tuner-val-btn:active, .tx-row:active,
   button:active {
     transform: scale(0.97);
-    transition: transform 90ms ease-out;
+    transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  /* Spring release for tappable tiles that had no transform transition of their own */
+  .hero-kpi, .stat-tile, .loan-tile { transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1); }
   /* 3-currency: UZS figures carry more digits — keep every tile clean on tight screens */
   @media (max-width: 480px) {
     html[data-cur="UZS"] .hero-kpi { padding: 10px 9px; }
@@ -2476,7 +2505,7 @@
   .cap-empty .cat-ic { width: 22px; height: 22px; color: var(--faint); vertical-align: 0; }
   html[data-cur="UZS"] .cap-tx-amt { font-size: 12px; }
   @media (max-width: 400px) {
-    .cap-sheet { padding: 18px 16px 20px; }
+    .cap-sheet { padding: 30px 16px 20px; }
     .cap-tx-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 9px 8px; }
     .cap-id-ic .cat-ic { width: 21px; height: 21px; }
     .cap-id-text h3 { font-size: 19px; }
@@ -2559,13 +2588,109 @@
   .usage-cta { width: 100%; min-height: 48px; font-weight: 700; font-size: 14px; }
   .usage-cta:active { transform: scale(0.98); }
   @media (max-width: 400px) {
-    .usage-sheet { padding: 18px 16px 20px; }
+    .usage-sheet { padding: 30px 16px 20px; }
     .usage-id h3 { font-size: 19px; }
     .usage-explain { font-size: 14px; }
   }
+  /* ===== 2026 iOS UX Craft Pass 3: frosted sticky mini-header · grabber drag · number roll ===== */
+  :root {
+    --mini-bar-bg: rgba(248, 248, 250, 0.72);
+    --sheet-grab: rgba(60, 60, 67, 0.32);
+    --sheet-grab-active: rgba(60, 60, 67, 0.54);
+  }
+  :root[data-theme="dark"] {
+    --mini-bar-bg: rgba(18, 18, 20, 0.70);
+    --sheet-grab: rgba(235, 235, 245, 0.34);
+    --sheet-grab-active: rgba(235, 235, 245, 0.58);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --mini-bar-bg: rgba(18, 18, 20, 0.70);
+      --sheet-grab: rgba(235, 235, 245, 0.34);
+      --sheet-grab-active: rgba(235, 235, 245, 0.58);
+    }
+  }
+  .mini-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 70;
+    padding: calc(env(safe-area-inset-top) + 6px) 16px 6px;
+    background: var(--mini-bar-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--hairline);
+    opacity: 0; visibility: hidden; transform: translateY(-100%); pointer-events: none;
+    transition: opacity 200ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 320ms;
+    will-change: transform, opacity;
+    max-width: 100vw;
+  }
+  .mini-bar.is-visible {
+    opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
+    transition: opacity 220ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+  }
+  .mini-bar-inner {
+    width: 100%; max-width: 1048px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0;
+  }
+  .mini-main {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px;
+    min-height: 40px; padding: 0 4px 0 2px; margin: 0; border: 0; background: transparent;
+    color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  }
+  .mini-main:active { opacity: 0.72; }
+  .mini-month { flex: 0 0 auto; font-size: 12px; font-weight: 700; letter-spacing: 0.01em; color: var(--quiet); white-space: nowrap; }
+  .mini-sep { flex: 0 0 auto; width: 3px; height: 3px; border-radius: 999px; background: var(--faint); }
+  .mini-net {
+    flex: 0 1 auto; min-width: 0; display: inline-block;
+    font-size: 16px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text);
+  }
+  .mini-cur { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fill); }
+  .mini-cur-btn {
+    min-height: 34px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent;
+    color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mini-cur-btn.active { background: var(--key); color: var(--on-key); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+  /* The floating Dynamic Island pill ducks away while the frosted bar is on screen (bar is full width) */
+  .island-wrap { transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease; }
+  html.mini-bar-on .island-wrap { transform: translateY(calc(-100% - 24px - env(safe-area-inset-top))); opacity: 0; }
+  @media (max-width: 380px) {
+    .mini-cur-btn { padding: 0 7px; min-width: 32px; }
+    .mini-net { font-size: 15px; }
+  }
+
+  /* Smooth number roll — currency unit switch: micro slide-fade that settles on the exact fmt() string */
+  @keyframes numRoll {
+    0% { opacity: 0.3; transform: translate3d(0, 0.34em, 0) scale(0.97); filter: blur(2.5px); }
+    55% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+  }
+  .num-roll { animation: numRoll 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .num-roll { animation: none !important; }
+  }
+  @media print { .mini-bar { display: none !important; } }
 </style>
 </head>
 <body>
+<!-- ===== Frosted sticky mini-header: month · net balance · currency (appears once the hero balance scrolls away) ===== -->
+<header class="mini-bar" id="miniBar" aria-hidden="true" aria-label="CashFlow quick summary">
+  <div class="mini-bar-inner">
+    <button class="mini-main" id="miniBarTop" type="button" aria-label="Net cash flow. Scroll back to top.">
+      <span class="mini-month" id="miniMonth">Dec 2026</span>
+      <span class="mini-sep" aria-hidden="true"></span>
+      <span class="mini-net" id="miniNet">$0</span>
+    </button>
+    <div class="mini-cur" role="group" aria-label="Display currency">
+      <button class="mini-cur-btn" data-cur-set="USD" type="button" aria-pressed="true" aria-label="US dollar" title="US dollar">$</button>
+      <button class="mini-cur-btn" data-cur-set="KRW" type="button" aria-pressed="false" aria-label="Korean won" title="Korean won · ₩1,430 = $1">₩</button>
+      <button class="mini-cur-btn" data-cur-set="UZS" type="button" aria-pressed="false" aria-label="Uzbek so'm" title="Uzbek so'm · 13,050 so'm = $1">so'm</button>
+    </div>
+  </div>
+</header>
 <!-- 1-Tap #sync= Import toast -->
 <div class="sync-toast" id="syncToast" role="status" aria-live="polite">
   <span class="sync-dot" id="syncToastIcon" aria-hidden="true">✓</span>
@@ -4666,35 +4791,74 @@
     chartAnimTimer = setTimeout(endChartEntrance, 1700);
   }
 
-  function countTo(el, target, format, forceZero) {
+  function countTo(el, target, format, forceZero, noCurrencyRoll) {
     if (!el) return;
-    if (!isFinite(target)) { el.textContent = format(target); return; }
     const nowMs = function() { return (window.performance && performance.now ? performance.now() : Date.now()); };
     const existing = countState.get(el);
-    const previous = existing && typeof existing.current === 'number' ? existing.current : target;
+    if (existing && existing.raf) cancelAnimationFrame(existing.raf);
+    const curNow = currency;
     el.setAttribute('data-count-raw', String(target));
 
+    if (!isFinite(target)) {
+      el.textContent = format(target);
+      countState.set(el, { current: target, raf: 0, target: target, currency: curNow });
+      return;
+    }
+
+    // First paint, reduced motion or live typing — settle on the exact formatted string.
     if (!hasRenderedOnce || prefersReducedMotion() || nowMs() < rapidInputUntil) {
-      if (existing && existing.raf) cancelAnimationFrame(existing.raf);
-      countState.delete(el);
       el.textContent = format(target);
+      countState.set(el, { current: target, raf: 0, target: target, currency: curNow });
       return;
     }
 
-    let from = forceZero ? 0 : previous;
+    const hadPrev = !!existing && typeof existing.current === 'number';
+    const previous = hadPrev ? existing.current : target;
+    const currencyChanged = hadPrev && !!existing.currency && existing.currency !== curNow;
+
+    // Currency unit switch ($ ↔ ₩ ↔ so'm): silky micro slide-fade + short rapid roll that settles on the exact fmt() string.
+    // Never interpolates across units (no 1,700,891 → 1,189 blur).
+    if (currencyChanged && !noCurrencyRoll) {
+      el.classList.remove('num-roll');
+      void el.offsetWidth;
+      el.classList.add('num-roll');
+      const record = { current: target, raf: 0, target: target, currency: curNow };
+      countState.set(el, record);
+      const start = nowMs();
+      const duration = 280;
+      const from = target - target * 0.085;
+      el.textContent = format(from);
+      function stepCurrency(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / duration));
+        const eased = 1 - Math.pow(1 - t, 3);
+        record.current = from + (target - from) * eased;
+        el.textContent = format(record.current);
+        if (t < 1) {
+          record.raf = requestAnimationFrame(stepCurrency);
+        } else {
+          record.current = target;
+          record.raf = 0;
+          el.textContent = format(target);
+          el.classList.remove('num-roll');
+        }
+      }
+      record.raf = requestAnimationFrame(stepCurrency);
+      return;
+    }
+
+    // Same currency — clean numeric count-glide from the last displayed value to the new one.
+    const from = forceZero ? 0 : previous;
     if (Math.abs(target - from) < 0.0001) {
-      if (existing && existing.raf) cancelAnimationFrame(existing.raf);
-      countState.delete(el);
       el.textContent = format(target);
+      countState.set(el, { current: target, raf: 0, target: target, currency: curNow });
       return;
     }
 
-    if (existing && existing.raf) cancelAnimationFrame(existing.raf);
-    const record = { current: from, raf: 0, target: target };
+    const record = { current: from, raf: 0, target: target, currency: curNow };
     countState.set(el, record);
     el.textContent = format(from);
     const start = nowMs();
-    const duration = 560;
+    const duration = 420;
 
     function step(now) {
       const t = Math.min(1, Math.max(0, (now - start) / duration));
@@ -4711,6 +4875,21 @@
       }
     }
     record.raf = requestAnimationFrame(step);
+  }
+
+  // ===== Frosted sticky mini-header: month · net balance in fmt() =====
+  function miniMonthShort() {
+    try { return new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); }
+    catch (_) { return ''; }
+  }
+  function renderMiniBar(net) {
+    const monthEl = document.getElementById('miniMonth');
+    const netEl = document.getElementById('miniNet');
+    const topBtn = document.getElementById('miniBarTop');
+    if (!netEl) return;
+    if (monthEl) monthEl.textContent = miniMonthShort();
+    countTo(netEl, net, fmt, false);
+    if (topBtn) topBtn.setAttribute('aria-label', 'Net cash flow ' + fmt(net) + ' · ' + miniMonthShort() + '. Scroll back to top.');
   }
 
 
@@ -5190,10 +5369,11 @@
     setNumTitle(kpiIncEl, income);
     setNumTitle(kpiExpEl, expense);
     setNumTitle(kpiInvEl, invest);
+    renderMiniBar(netCashFlow);
     renderHeroSparks(income, expense, invest);
     const savingsRateVal = document.getElementById('savingsRateVal');
     if (savingsRateVal) {
-      countTo(savingsRateVal, savingsRate, function(v) { return (Math.round(v * 10) / 10) + '%'; }, forceZeroThisRender);
+      countTo(savingsRateVal, savingsRate, function(v) { return (Math.round(v * 10) / 10) + '%'; }, forceZeroThisRender, true);
     } else {
       document.getElementById('savingsRatePill').textContent = 'Savings Rate ' + savingsRate + '%';
     }
@@ -6040,7 +6220,7 @@
     const runwayEl = document.getElementById('runwayMonths');
     if (hasBurn) {
       runwayEl.removeAttribute('title');
-      countTo(runwayEl, runway, function(v) { return v.toFixed(1) + ' mo'; }, forceZero);
+      countTo(runwayEl, runway, function(v) { return v.toFixed(1) + ' mo'; }, forceZero, true);
     } else {
       runwayEl.textContent = '∞ (no burn)';
       runwayEl.setAttribute('title', 'No expenses this month. Runway is unlimited.');
@@ -6155,7 +6335,7 @@
     netEl.style.color = stressedNet >= 0 ? 'var(--green)' : 'var(--red)';
     countTo(netEl, stressedNet, fmtTile, forceZero);
     setNumTitle(netEl, stressedNet);
-    countTo(document.getElementById('stSavRate'), savRate, function(v) { return (Math.round(v * 10) / 10) + '%'; }, forceZero);
+    countTo(document.getElementById('stSavRate'), savRate, function(v) { return (Math.round(v * 10) / 10) + '%'; }, forceZero, true);
     document.getElementById('stExpRatio').textContent = expRatio + '%';
     document.getElementById('stFixVar').textContent = fixPct + '% / ' + varPct + '%';
 
@@ -6951,11 +7131,237 @@
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>CashFlow Executive Statement — ' + esc(periodLabel()) + '</title>\n<style>\n' + ST_DOC_CSS + '\n</style>\n</head>\n<body>\n' + buildStatementBody(c) + '\n</body>\n</html>';
   }
 
+  // ===== Apple iOS sheets: grabber pill + swipe-down-to-dismiss (drag physics) =====
+  function resetSheetDragState(bk) {
+    if (!bk) return;
+    const panel = bk.querySelector('.sheet, .shortcuts-panel');
+    if (panel) {
+      panel.classList.remove('is-dragging', 'is-snapback', 'is-dismissing');
+      panel.style.transform = '';
+    }
+    bk.classList.remove('is-dragging-sheet');
+    bk.style.opacity = '';
+  }
+  // Drags engage only from the grabber / sheet header, or from sheet content scrolled to the very top
+  // while pulling downward. Inner scroll lists, inputs, sliders and selects never start a drag.
+  (function initSheetDrags() {
+    const backdrops = Array.prototype.slice.call(document.querySelectorAll('.sheet-backdrop, .shortcuts-backdrop'));
+    backdrops.forEach(function(bk) {
+      const panel = bk.querySelector('.sheet, .shortcuts-panel');
+      if (!panel) return;
+      let drag = null;
+      let releaseTimer = 0;
+      let suppressClick = false;
+
+      function clearReleaseTimer() { if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = 0; } }
+      function scrollLocked(target) {
+        let n = target;
+        while (n && n !== panel) {
+          if (n.nodeType === 1) {
+            let oy = '';
+            try { oy = getComputedStyle(n).overflowY; } catch (_) { oy = ''; }
+            if ((oy === 'auto' || oy === 'scroll') && (n.scrollHeight - n.clientHeight > 2) && n.scrollTop > 1) return true;
+          }
+          n = n.parentElement;
+        }
+        return panel.scrollTop > 1;
+      }
+      function headerZone(target) {
+        const hit = target && target.closest ? target.closest('.sheet-grab, .sheet-head, .shortcuts-head') : null;
+        return !!(hit && panel.contains(hit));
+      }
+      function canBegin(target) {
+        if (drag || !bk.classList.contains('open')) return false;
+        if (!target || target.nodeType !== 1 || !panel.contains(target)) return false;
+        if (headerZone(target)) {
+          if (target.closest('.sheet-grab')) return true;
+          return !target.closest('button, a, input, select, textarea');
+        }
+        if (target.closest('input, textarea, select, [contenteditable], .tuner-edit-wrap')) return false;
+        return !scrollLocked(target);
+      }
+
+      function engage() {
+        drag.engaged = true;
+        clearReleaseTimer();
+        panel.classList.remove('is-snapback', 'is-dismissing');
+        panel.classList.add('is-dragging');
+        bk.classList.add('is-dragging-sheet');
+      }
+      function applyDrag(y, t) {
+        const dyRaw = y - drag.startY;
+        const dt = Math.max(4, t - drag.lastT);
+        drag.velocity = (y - drag.lastY) / dt;
+        drag.lastY = y;
+        drag.lastT = t;
+        let dy = dyRaw;
+        if (dy < 0) {
+          const pull = Math.min(110, -dy);
+          dy = -(1 - 1 / (pull / 70 + 1)) * 64; // rubber-band resistance when pushed upward
+        }
+        drag.dy = dy;
+        panel.style.transform = 'translate3d(0,' + dy.toFixed(2) + 'px,0)';
+        const h = panel.getBoundingClientRect().height || 420;
+        const progress = Math.min(1, Math.max(0, dy / (h * 0.85)));
+        bk.style.opacity = (1 - progress * 0.92).toFixed(3);
+      }
+      function onDismissEnd(e) { if (e && e.target !== panel) return; finishDismiss(); }
+      function onSnapEnd(e) { if (e && e.target !== panel) return; finishSnapback(); }
+      function finishSnapback() {
+        if (!panel.classList.contains('is-snapback')) return;
+        clearReleaseTimer();
+        panel.removeEventListener('transitionend', onSnapEnd);
+        panel.classList.remove('is-snapback', 'is-dragging');
+        panel.style.transform = '';
+        bk.classList.remove('is-dragging-sheet');
+        bk.style.opacity = '';
+      }
+      function finishDismiss() {
+        if (!panel.classList.contains('is-dismissing')) return;
+        clearReleaseTimer();
+        panel.removeEventListener('transitionend', onDismissEnd);
+        bk.classList.remove('is-dragging-sheet');
+        // removes .open then clears drag inline styles in the same frame
+        if (bk.id === 'shortcutsModal') closeShortcuts(); else setSheetOpen(bk.id, false);
+        panel.classList.remove('is-dismissing', 'is-dragging');
+        panel.style.transform = '';
+        bk.style.opacity = '';
+      }
+      function release() {
+        const d = drag;
+        drag = null;
+        detachTouch();
+        if (!d) return;
+        if (!d.engaged) return;
+        suppressClick = true;
+        setTimeout(function() { suppressClick = false; }, 360);
+        const dy = d.dy || 0;
+        const v = d.velocity || 0;
+        const h = panel.getBoundingClientRect().height || 420;
+        panel.classList.remove('is-dragging');
+        if (dy >= 90 || (v > 0.55 && dy > 14)) {
+          panel.classList.add('is-dismissing');
+          panel.style.transform = 'translate3d(0,' + Math.round(h + 60) + 'px,0)';
+          bk.style.opacity = '0';
+          panel.addEventListener('transitionend', onDismissEnd);
+          releaseTimer = setTimeout(finishDismiss, prefersReducedMotion() ? 30 : 300);
+        } else {
+          panel.classList.add('is-snapback');
+          panel.style.transform = 'translate3d(0,0,0)';
+          bk.style.opacity = '';
+          panel.addEventListener('transitionend', onSnapEnd);
+          releaseTimer = setTimeout(finishSnapback, prefersReducedMotion() ? 30 : 480);
+        }
+      }
+
+      // ---- touch (phones): the non-passive move listener exists only during an active gesture ----
+      function findTouch(list, id) {
+        for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+        return null;
+      }
+      function detachTouch() {
+        panel.removeEventListener('touchmove', onTouchMove);
+        panel.removeEventListener('touchend', onTouchEnd);
+        panel.removeEventListener('touchcancel', onTouchEnd);
+      }
+      function onTouchStart(e) {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        if (!canBegin(e.target)) return;
+        drag = {
+          kind: 'touch', id: t.identifier, target: e.target,
+          startX: t.clientX, startY: t.clientY, lastY: t.clientY, lastT: perfNow(),
+          dy: 0, velocity: 0, engaged: false
+        };
+        panel.addEventListener('touchmove', onTouchMove, { passive: false });
+        panel.addEventListener('touchend', onTouchEnd);
+        panel.addEventListener('touchcancel', onTouchEnd);
+      }
+      function onTouchMove(e) {
+        if (!drag || drag.kind !== 'touch') return;
+        const t = findTouch(e.touches, drag.id);
+        if (!t) return;
+        const dyRaw = t.clientY - drag.startY;
+        const dx = t.clientX - drag.startX;
+        if (!drag.engaged) {
+          if (dyRaw > 6 && dyRaw > Math.abs(dx) * 1.15) {
+            if (!headerZone(drag.target) && scrollLocked(drag.target)) { detachTouch(); drag = null; return; }
+            engage();
+          } else if (dyRaw < -4 || Math.abs(dx) > 12) {
+            detachTouch(); drag = null; return; // scrolling up / swiping sideways: let the sheet scroll normally
+          } else {
+            return;
+          }
+        }
+        if (e.cancelable) e.preventDefault();
+        applyDrag(t.clientY, perfNow());
+      }
+      function onTouchEnd(e) {
+        if (!drag || drag.kind !== 'touch') return;
+        if (e.type === 'touchend' && e.touches && e.touches.length) return;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (t && drag.engaged) drag.velocity = (t.clientY - drag.lastY) / Math.max(4, perfNow() - drag.lastT);
+        release();
+      }
+
+      // ---- pointer (mouse / pen): drag from the grabber or header only ----
+      function endPointer() {
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        drag = null;
+      }
+      function onPointerDown(e) {
+        if (e.pointerType === 'touch') return; // touch gestures use the touch listeners above
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (!canBegin(e.target) || !headerZone(e.target)) return;
+        drag = {
+          kind: 'pointer', id: e.pointerId, target: e.target,
+          startX: e.clientX, startY: e.clientY, lastY: e.clientY, lastT: perfNow(),
+          dy: 0, velocity: 0, engaged: false
+        };
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerUp);
+      }
+      function onPointerMove(e) {
+        if (!drag || drag.kind !== 'pointer' || e.pointerId !== drag.id) return;
+        const dyRaw = e.clientY - drag.startY;
+        if (!drag.engaged) {
+          if (dyRaw > 5) engage();
+          else if (dyRaw < -3) { endPointer(); return; }
+          if (!drag.engaged) return;
+        }
+        if (e.cancelable) e.preventDefault();
+        applyDrag(e.clientY, perfNow());
+      }
+      function onPointerUp(e) {
+        if (!drag || drag.kind !== 'pointer' || e.pointerId !== drag.id) return;
+        if (drag.engaged) drag.velocity = (e.clientY - drag.lastY) / Math.max(4, perfNow() - drag.lastT);
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        release();
+      }
+
+      bk.addEventListener('touchstart', onTouchStart, { passive: true });
+      bk.addEventListener('pointerdown', onPointerDown);
+      // A drag that snaps back must not fire the button/tap under the finger.
+      bk.addEventListener('click', function(e) {
+        if (!suppressClick) return;
+        suppressClick = false;
+        e.stopPropagation();
+        e.preventDefault();
+      }, true);
+    });
+  })();
+
   function setSheetOpen(id, open) {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.toggle('open', !!open);
     el.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (!open) resetSheetDragState(el);
   }
   function openCapSheet(cat, currentCap) {
     if (!CATEGORIES[cat]) return;
@@ -7109,13 +7515,10 @@
     const c = normCurrency(cur);
     const simEl = document.getElementById('simContrib');
     if (simEl) simContribUsd = (Number(simEl.value) || 0) / currencyRate();
-    runViewSwap(function() {
-      currency = c;
-      try { localStorage.setItem('bt_currency', c); } catch (_) {}
-      syncCurrencyUI();
-      countForceFromZero = true;
-      render();
-    });
+    currency = c;
+    try { localStorage.setItem('bt_currency', c); } catch (_) {}
+    syncCurrencyUI();
+    render(); // headline figures play their own switch roll (countTo currency branch)
   }
   (function() {
     const btns = (typeof document.querySelectorAll === 'function') ? document.querySelectorAll('[data-cur-set]') : [];
@@ -9486,6 +9889,7 @@
     if (!bk || !bk.classList.contains('open')) return;
     bk.classList.remove('open');
     bk.setAttribute('aria-hidden', 'true');
+    resetSheetDragState(bk);
     clearFormulaHighlight();
   }
   function jumpToSection(selector, mode) {
@@ -9736,6 +10140,48 @@
       });
     }
   }
+
+  // ===== Frosted sticky mini-header: slides in once the hero balance scrolls under it =====
+  (function initMiniBar() {
+    const bar = document.getElementById('miniBar');
+    const heroNet = document.getElementById('heroNet');
+    if (!bar || !heroNet) return;
+    let shown = false;
+    function syncChrome() {
+      const islandOpen = !!document.querySelector('.island.open');
+      document.documentElement.classList.toggle('mini-bar-on', shown && !islandOpen);
+    }
+    function update() {
+      const h = bar.getBoundingClientRect().height || 52;
+      const r = heroNet.getBoundingClientRect();
+      const next = (window.scrollY || 0) > 24 && r.bottom <= h + 6;
+      if (next !== shown) {
+        shown = next;
+        bar.classList.toggle('is-visible', shown);
+        bar.setAttribute('aria-hidden', shown ? 'false' : 'true');
+      }
+      syncChrome();
+    }
+    let ticking = false;
+    window.addEventListener('scroll', function() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function() { update(); ticking = false; });
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    const island = document.getElementById('island');
+    if (island && window.MutationObserver) {
+      try { new MutationObserver(syncChrome).observe(island, { attributes: true, attributeFilter: ['class'] }); } catch (_) {}
+    }
+    const topBtn = document.getElementById('miniBarTop');
+    if (topBtn) topBtn.addEventListener('click', function() {
+      try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
+      catch (_) { window.scrollTo(0, 0); }
+    });
+    const monthEl = document.getElementById('miniMonth');
+    if (monthEl) monthEl.textContent = miniMonthShort();
+    update();
+  })();
 
   syncCurrencyUI();
   let lastTightScreen = isTightScreen();
