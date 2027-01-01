@@ -3164,7 +3164,7 @@
     -webkit-user-select: none;
     user-select: none;
   }
-  .wealth-frame svg { display: block; width: 100%; height: auto; }
+  .wealth-frame svg { display: block; width: 100%; height: auto; cursor: crosshair; }
   .goal-pill {
     position: absolute; top: 8px; right: 8px; z-index: 3; height: 27px;
     display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border-radius: 999px;
@@ -6856,13 +6856,6 @@
         const t = e.target;
         if (t && t.closest && t.closest('.wealth-tip, .goal-pill, .goal-pop, .wc-goal-hit')) return;
         wealthDrag = true;
-        wealthScrubAt(e.clientX);
-      });
-      frame.addEventListener('pointermove', function(e) {
-        if (activeMonth !== 'all' || wealthDrag) return;
-        if (e.pointerType && e.pointerType !== 'mouse') return;
-        const t = e.target;
-        if (t && t.closest && t.closest('.wealth-tip, .goal-pill, .goal-pop, .wc-goal-hit')) return;
         wealthScrubAt(e.clientX);
       });
       frame.addEventListener('click', function(e) {
