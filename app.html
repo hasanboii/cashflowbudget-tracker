@@ -3181,7 +3181,7 @@
     background: rgba(12, 17, 25, 0.92); border: 1px solid rgba(48, 209, 88, 0.55);
     box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(0, 0, 0, 0.4);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #FFFFFF;
-    pointer-events: none;
+    pointer-events: auto;
   }
   .wealth-tip.is-proj { border-color: rgba(90, 200, 250, 0.5); }
   .wt-head { display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(255, 255, 255, 0.62); white-space: nowrap; }
@@ -6725,6 +6725,8 @@
     const py = st.yOf(nd.cum) * sy;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     let left = px - tw / 2;
+    // With a forward projection, keep the tooltip left of the projected part so the 50% pin stays readable.
+    if (nd.kind === 'real' && i === st.n && st.projMonths > 0) left = px - tw + 24;
     left = Math.max(6, Math.min(fw - tw - 6, left));
     let top = py - th - 16;
     if (top < 6) top = Math.min(fh - th - 6, py + 16);
@@ -6852,7 +6854,7 @@
       frame.addEventListener('pointerdown', function(e) {
         if (activeMonth !== 'all') return;
         const t = e.target;
-        if (t && t.closest && t.closest('.wt-open, .goal-pill, .goal-pop, .wc-goal-hit')) return;
+        if (t && t.closest && t.closest('.wealth-tip, .goal-pill, .goal-pop, .wc-goal-hit')) return;
         wealthDrag = true;
         wealthScrubAt(e.clientX);
       });
@@ -6860,7 +6862,7 @@
         if (activeMonth !== 'all' || wealthDrag) return;
         if (e.pointerType && e.pointerType !== 'mouse') return;
         const t = e.target;
-        if (t && t.closest && t.closest('.wt-open, .goal-pill, .goal-pop, .wc-goal-hit')) return;
+        if (t && t.closest && t.closest('.wealth-tip, .goal-pill, .goal-pop, .wc-goal-hit')) return;
         wealthScrubAt(e.clientX);
       });
       frame.addEventListener('click', function(e) {
