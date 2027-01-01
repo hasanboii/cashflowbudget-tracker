@@ -3032,6 +3032,211 @@
   .wrapped-actions .btn { width: 100%; min-height: 46px; font-weight: 700; }
   .wrapped-note { margin: 0; font-size: 11px; line-height: 1.45; color: var(--quiet); text-align: center; }
   @media (max-height: 720px) { #wrappedCanvas { width: min(172px, 44vw); } }
+
+  /* ===== v19 · True Multi-Month: month switcher · Start card · closed month · Pure Wealth Curve ===== */
+  #heroPills[hidden], #heroKpis[hidden], #heroBudgetWrap[hidden], #heroRingBtn[hidden], .hero-eta[hidden], #wealthWrap[hidden], #wealthTiles[hidden], #wealthHint[hidden], #startCard[hidden], #scrubCard[hidden], #safeLive[hidden], .safe-closed[hidden], .sc-recap[hidden], .wealth-tip[hidden], .goal-pop[hidden] { display: none !important; }
+
+  /* Active Month switcher pill — ‹ Dec 2026 | Jan 2027 | All › right above the Hero */
+  .month-bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--spec-top);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .mb-chev {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background 180ms ease, color 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+  .mb-chev .glyph { width: 18px; height: 18px; }
+  .mb-chev:active { transform: scale(0.92); background: var(--fill); }
+  .mb-chev:disabled { opacity: 0.26; cursor: default; }
+  .mb-pill { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; }
+  .mb-chip {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background 220ms ease, color 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mb-chip:active { transform: scale(0.96); }
+  .mb-chip.active {
+    background: var(--key);
+    color: var(--on-key);
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .mb-chip.mb-all { flex: 0 0 auto; min-width: 62px; }
+
+  /* Gentle start card for an empty new month */
+  .start-card { display: grid; gap: 12px; }
+  .sc-top { display: flex; gap: 12px; align-items: flex-start; }
+  .sc-ic {
+    width: 38px; height: 38px; flex: 0 0 auto; border-radius: 12px;
+    display: grid; place-items: center;
+    background: linear-gradient(160deg, rgba(10, 132, 255, 0.16), rgba(48, 209, 88, 0.18));
+    color: var(--green);
+  }
+  .sc-ic .glyph { width: 19px; height: 19px; }
+  .sc-titles { min-width: 0; }
+  .sc-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .sc-sub { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+  .sc-recap {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; padding: 11px 12px; border: 1px solid var(--hairline); border-radius: 16px;
+    background: var(--fill-2); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+  }
+  .sc-recap:active { transform: scale(0.985); background: var(--fill); }
+  .sc-recap-pill { font-size: 12px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; min-width: 0; }
+  .sc-recap-go { font-size: 12.5px; font-weight: 800; color: var(--blue); white-space: nowrap; flex: 0 0 auto; }
+  .sc-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .sc-add {
+    min-height: 46px; border: 0; border-radius: 999px; background: var(--blue); color: #FFFFFF;
+    font: inherit; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    box-shadow: 0 10px 22px -12px rgba(10, 132, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+  }
+  .sc-add:active { transform: scale(0.975); filter: brightness(1.06); }
+  .sc-note { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--faint); }
+
+  /* Closed month / All-time state of the Safe-to-Spend column */
+  .safe-closed { display: flex; align-items: center; gap: 12px; padding: 18px 2px 10px; min-height: 132px; }
+  .sf-ic { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px; display: grid; place-items: center; background: var(--fill); color: var(--quiet); }
+  .sf-ic .glyph { width: 19px; height: 19px; }
+  .sf-text { min-width: 0; }
+  .sf-main { font-size: 16.5px; font-weight: 800; letter-spacing: -0.025em; color: var(--text); line-height: 1.25; }
+  .sf-sub { margin-top: 4px; font-size: 12px; line-height: 1.45; color: var(--quiet); }
+
+  /* Signature All view — Pure Cumulative Wealth Curve inside the Hero */
+  .hero.is-all .hero-num { font-size: clamp(28px, 7.8vw, 44px); }
+  .hero.is-all .hero-eta { position: absolute; top: 18px; right: 0; }
+  .hero-eta { display: grid; justify-items: end; gap: 6px; flex: 0 0 auto; padding-top: 2px; }
+  .eta-pill {
+    display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid rgba(255, 214, 10, 0.55); background: rgba(255, 214, 10, 0.12); color: #FFD60A;
+    font-size: 12px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .eta-pill.is-paused, .eta-pill.is-done { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.86); }
+  .eta-pill.is-done { border-color: rgba(48, 209, 88, 0.55); background: rgba(48, 209, 88, 0.16); color: #6EE787; }
+  .eta-sub { font-size: 11.5px; font-weight: 600; color: rgba(255, 255, 255, 0.72); white-space: nowrap; font-variant-numeric: tabular-nums; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+  .wealth-wrap { min-width: 0; }
+  .wealth-frame {
+    position: relative;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(6, 10, 18, 0.78), rgba(3, 6, 12, 0.88));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 22px 44px -28px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .wealth-frame svg { display: block; width: 100%; height: auto; }
+  .goal-pill {
+    position: absolute; top: 8px; right: 8px; z-index: 3; height: 27px;
+    display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid rgba(255, 214, 10, 0.5); background: rgba(22, 17, 2, 0.78); color: #FFD60A;
+    font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -0.005em; white-space: nowrap; cursor: pointer;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+  }
+  .goal-pill:active { transform: scale(0.95); background: rgba(255, 214, 10, 0.2); }
+  .wealth-tip {
+    position: absolute; z-index: 5; min-width: 142px; max-width: calc(100% - 12px);
+    padding: 8px 11px 7px; border-radius: 14px;
+    background: rgba(12, 17, 25, 0.92); border: 1px solid rgba(48, 209, 88, 0.55);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(0, 0, 0, 0.4);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #FFFFFF;
+    pointer-events: none;
+  }
+  .wealth-tip.is-proj { border-color: rgba(90, 200, 250, 0.5); }
+  .wt-head { display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(255, 255, 255, 0.62); white-space: nowrap; }
+  .wt-star { color: #FFD60A; letter-spacing: 0.02em; }
+  .wt-total { margin-top: 4px; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wt-foot { margin-top: 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, 0.72); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wt-open {
+    pointer-events: auto; border: 0; background: transparent; color: #5AC8FA; font: inherit;
+    font-size: 11.5px; font-weight: 800; padding: 3px 0 3px 6px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .goal-pop {
+    position: absolute; top: 40px; right: 8px; z-index: 7; width: 206px; padding: 10px 11px;
+    border-radius: 16px; background: rgba(18, 22, 30, 0.95); border: 1px solid rgba(255, 214, 10, 0.42);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.88); color: #FFFFFF;
+  }
+  .gp-label { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); margin-bottom: 5px; }
+  .gp-row { display: flex; gap: 6px; }
+  .gp-input {
+    flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 10px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #FFFFFF;
+    font: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none;
+  }
+  .gp-input:focus { border-color: rgba(255, 214, 10, 0.65); }
+  .gp-save { flex: 0 0 auto; height: 36px; padding: 0 13px; border: 0; border-radius: 10px; background: #FFD60A; color: #1A1500; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .gp-save:active { filter: brightness(0.94); }
+  .gp-hint { margin: 6px 0 0; font-size: 10.5px; line-height: 1.35; color: rgba(255, 255, 255, 0.5); }
+  .wealth-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .wtile { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: var(--r-inner); padding: 10px 11px; min-width: 0; }
+  .wtile .k { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); margin-bottom: 4px; white-space: nowrap; }
+  .wtile .v { font-size: clamp(14px, 4.2vw, 17px); font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .wtile .v.is-inc { color: #32D74B; }
+  .wtile .v.is-exp { color: #64D2FF; }
+  .wtile .v.is-avg { color: #FFD60A; }
+  .wealth-hint { margin: -6px 0 0; font-size: 11px; line-height: 1.4; color: rgba(255, 255, 255, 0.5); text-align: center; }
+  .wc-grid { stroke: rgba(255, 255, 255, 0.06); stroke-width: 1; }
+  .wc-goal-line { stroke: #FFD60A; stroke-width: 1.4; stroke-dasharray: 3 5; stroke-linecap: round; opacity: 0.9; }
+  .wc-goal-hit { fill: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wc-area { fill: url(#wcAreaGrad); }
+  .wc-line-real { fill: none; stroke: #30D158; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(48, 209, 88, 0.55)); }
+  .wc-line-pace { fill: none; stroke: #4DA3FF; stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(77, 163, 255, 0.45)); }
+  .wc-guide { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; stroke-dasharray: 2 3; }
+  .wc-axis { fill: rgba(235, 235, 245, 0.46); font-size: 8.6px; font-weight: 700; }
+  .wc-node { fill: #0A0F14; stroke: #30D158; stroke-width: 1.8; }
+  .wc-node.is-start { fill: #30D158; stroke: none; opacity: 0.75; }
+  .wc-node.is-active { fill: #30D158; stroke: #EEFFF3; stroke-width: 1.6; filter: drop-shadow(0 0 7px rgba(48, 209, 88, 0.9)); }
+  .wc-dot { stroke: #05101C; stroke-width: 1.4; }
+  .wc-dot-half { fill: #4DA3FF; }
+  .wc-dot-five { fill: #30D158; }
+  .wc-dot-goal { fill: #FFD60A; stroke: #1A1500; filter: drop-shadow(0 0 6px rgba(255, 214, 10, 0.75)); }
+  .wc-pin-label { fill: rgba(255, 255, 255, 0.74); font-size: 8.4px; font-weight: 700; }
+  .wc-pin-label.is-gold { fill: #FFD60A; }
+  .wc-pin-label.is-blue { fill: #7CC4FF; }
+  .wc-pin-label.is-green { fill: #6EE787; }
+  .wc-empty { fill: rgba(235, 235, 245, 0.55); font-size: 10.5px; font-weight: 600; }
+  @media print { .month-bar, .start-card { display: none !important; } }
 </style>
 </head>
 <body>
@@ -3200,6 +3405,17 @@
   </header>
 
   <main class="grid-main">
+    <!-- Active Month switcher — one living ledger: ‹ Dec 2026 | Jan 2027 | All › -->
+    <div class="month-bar span-2" id="monthBar" data-focus="overview analytics forecast ledger lab" role="group" aria-label="Active month switcher">
+      <button class="mb-chev" id="mbPrev" type="button" aria-label="Previous month">
+        <svg class="glyph" data-glyph="chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="mb-pill" id="mbPill" role="tablist" aria-label="Months"></div>
+      <button class="mb-chev" id="mbNext" type="button" aria-label="Next month">
+        <svg class="glyph" data-glyph="chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
     <!-- Hero Net Cash Flow Card (Apple Card adaptive gradient) -->
     <section class="card hero span-2" id="heroCard" aria-label="Monthly Cash Flow Summary" data-focus="overview analytics">
       <div class="hero-mood" aria-hidden="true"></div>
@@ -3212,10 +3428,14 @@
           <div class="hero-main">
             <p class="hero-label" id="heroMonthLabel">December 2026 · Net Cash Flow</p>
             <p class="hero-num" id="heroNet">$0</p>
-            <div class="hero-pills">
+            <div class="hero-pills" id="heroPills">
               <span class="hero-pill" id="savingsRatePill">Savings Rate <span id="savingsRateVal">0%</span></span>
               <span class="hero-pill hero-pill-sub" id="heroMixPill">Needs 0% · Wants 0% · Savings 0%</span>
             </div>
+          </div>
+          <div class="hero-eta" id="heroEta" hidden>
+            <span class="eta-pill" id="etaPill">ETA · —</span>
+            <span class="eta-sub" id="etaSub">0% kept · 0% of goal</span>
           </div>
           <button class="hero-ring" id="heroRingBtn" type="button" role="button" tabindex="0" aria-label="Explain budget percentage" aria-haspopup="dialog" aria-controls="usageSheet" title="What does this % mean? Tap to see">
             <svg id="utilRing" viewBox="0 0 120 120" aria-hidden="true"></svg>
@@ -3223,7 +3443,31 @@
           </button>
         </div>
 
-        <div class="hero-kpis">
+        <!-- Signature All view: Pure Cumulative Wealth Curve (replaces the 1-month ring + KPIs) -->
+        <div class="wealth-wrap" id="wealthWrap" hidden>
+          <div class="wealth-frame" id="wealthFrame" tabindex="0" role="group" aria-label="Cumulative wealth curve — drag to scrub, tap the goal line to edit">
+            <svg id="wealthSvg" viewBox="0 0 320 216" role="img" aria-label="Cumulative cash kept by month"></svg>
+            <button class="goal-pill" id="goalPill" type="button" aria-label="Edit yearly goal">Goal — · tap to edit</button>
+            <div class="wealth-tip" id="wealthTip" hidden aria-live="off"></div>
+            <div class="goal-pop" id="goalPop" hidden role="dialog" aria-label="Edit yearly goal">
+              <label class="gp-label" for="goalInput">Yearly goal · <span id="goalCurLbl">KRW ₩</span></label>
+              <div class="gp-row">
+                <input class="gp-input" id="goalInput" type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" autocomplete="off" spellcheck="false">
+                <button class="gp-save" id="goalSaveBtn" type="button">Save</button>
+              </div>
+              <p class="gp-hint">Total cash kept across all months. Saved on this device.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="wealth-tiles" id="wealthTiles" hidden>
+          <div class="wtile"><div class="k">Total income</div><div class="v is-inc" id="wtIncome">₩0</div></div>
+          <div class="wtile"><div class="k">Total spent</div><div class="v is-exp" id="wtSpent">₩0</div></div>
+          <div class="wtile"><div class="k">Avg / month</div><div class="v is-avg" id="wtAvg">₩0</div></div>
+        </div>
+        <p class="wealth-hint" id="wealthHint" hidden>Drag anywhere to scrub · Tap goal line to edit · Tap tooltip to open month</p>
+
+        <div class="hero-kpis" id="heroKpis">
           <div class="hero-kpi">
             <div class="k">Income</div>
             <div class="v" id="kpiIncome">$0</div>
@@ -3252,7 +3496,7 @@
           </div>
         </div>
 
-        <div class="hero-bar-wrap">
+        <div class="hero-bar-wrap" id="heroBudgetWrap">
           <div class="hero-bar-meta">
             <span id="budgetUsedLabel">Budget utilization</span>
             <span id="budgetUsedPct">0%</span>
@@ -3260,6 +3504,27 @@
           <div class="track"><div class="bar-fill bar-grow" id="heroBudgetBar" style="width:0%;--d:120ms"></div></div>
         </div>
       </div>
+    </section>
+
+    <!-- Gentle New-Month Start Card (shown when the active month has no entries yet) -->
+    <section class="card start-card span-2" id="startCard" data-focus="overview analytics" hidden aria-label="New month welcome">
+      <div class="sc-top">
+        <span class="sc-ic" aria-hidden="true">
+          <svg class="glyph" data-glyph="star" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+        </span>
+        <div class="sc-titles">
+          <h2 class="sc-title" id="scTitle">Fresh start</h2>
+          <p class="sc-sub" id="scSub">A clean slate: income, spending and budget rings reset to zero. Net Worth, open loans and category caps carried over.</p>
+        </div>
+      </div>
+      <button class="sc-recap" id="scRecapBtn" type="button">
+        <span class="sc-recap-pill" id="scRecapText">No previous month yet</span>
+        <span class="sc-recap-go" id="scRecapGo">View →</span>
+      </button>
+      <div class="sc-actions">
+        <button class="sc-add" id="scAddBtn" type="button">+ Log first entry</button>
+      </div>
+      <p class="sc-note" id="scNote"></p>
     </section>
 
     <!-- Month Time-Travel Scrubber (replay the month day by day) + Month Wrapped -->
@@ -3302,6 +3567,7 @@
             <h2 class="card-title">Safe-to-Spend Today</h2>
             <span class="tag tag-ok" id="safeTag">In a good spot</span>
           </div>
+          <div id="safeLive">
           <div class="gauge-wrap">
             <svg id="safeGauge" viewBox="0 0 240 140" role="img" aria-label="Safe-to-spend daily gauge"></svg>
           </div>
@@ -3320,6 +3586,16 @@
             </div>
           </div>
           <p class="hint" id="safeNote"></p>
+          </div>
+          <div class="safe-closed" id="safeClosed" hidden>
+            <span class="sf-ic" aria-hidden="true">
+              <svg class="glyph" data-glyph="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div class="sf-text">
+              <div class="sf-main" id="safeClosedMain">Closed</div>
+              <div class="sf-sub" id="safeClosedSub"></div>
+            </div>
+          </div>
         </div>
 
         <div class="duo-col">
@@ -5357,6 +5633,9 @@
 
   // ===== Frosted sticky mini-header: month · net balance in fmt() =====
   function miniMonthShort() {
+    // v19: the frosted sticky bar always mirrors the selected month (or All)
+    if (activeMonth === 'all') return 'All months';
+    if (monthKeyParts(activeMonth)) return monthKeyLabel(activeMonth);
     try { return new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); }
     catch (_) { return ''; }
   }
@@ -5864,6 +6143,7 @@
   let scrubRaf = 0;
 
   function monthDaysCount() {
+    if (monthKeyParts(activeMonth)) return monthDaysIn(activeMonth);
     const n = new Date();
     return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate();
   }
@@ -5872,12 +6152,16 @@
     return m ? Number(m[1]) : 0;
   }
   function scrubEffectiveDay() {
+    if (activeMonth === 'all') return null;
     const max = monthDaysCount();
     return (scrubDay != null && scrubDay < max) ? scrubDay : null;
   }
   function scrubDateLabel(day) {
-    const n = new Date();
-    const d = new Date(n.getFullYear(), n.getMonth(), day);
+    let y, mo;
+    const p = monthKeyParts(activeMonth);
+    if (p) { y = p.y; mo = p.m - 1; }
+    else { const n = new Date(); y = n.getFullYear(); mo = n.getMonth(); }
+    const d = new Date(y, mo, day);
     try { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (_) { return 'Day ' + day; }
   }
   function syncScrubUI() {
@@ -6001,15 +6285,643 @@
     }
   }
 
+  // ======================================================================
+  // v19 · True Multi-Month architecture + Signature "All" Pure Wealth Curve
+  // ======================================================================
+  const YEAR_GOAL_KEY = 'bt_yearly_goal_usd';
+  const DEFAULT_YEAR_GOAL_USD = 20000000 / 1430;   // ₩20,000,000 in USD base
+  const FIRST_FIVE_M_USD = 5000000 / 1430;         // First ₩5M milestone in USD base
+  let activeMonth = '';                              // 'YYYY-MM' | 'all' — set in initPersonaState()
+  let yearGoalUsd = DEFAULT_YEAR_GOAL_USD;
+  let wealthHoverIdx = -1;                           // scrubbed node on the All wealth curve (-1 = last real month)
+  let wealthDrag = false;
+  let goalPopOpen = false;
+  let wealthState = null;                            // last built series + geometry for drag-scrubbing
+
+  function monthKeyOf(dateStr) { return String(dateStr || '').slice(0, 7); }
+  function currentMonthKey() {
+    const n = new Date();
+    return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0');
+  }
+  function monthKeyParts(key) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return null;
+    const mo = Number(m[2]);
+    if (mo < 1 || mo > 12) return null;
+    return { y: Number(m[1]), m: mo };
+  }
+  function monthAddKey(key, add) {
+    const p = monthKeyParts(key);
+    if (!p) return key;
+    const d = new Date(p.y, p.m - 1 + add, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+  function monthKeyLabel(key) {
+    const p = monthKeyParts(key);
+    if (!p) return String(key || '');
+    const d = new Date(p.y, p.m - 1, 1);
+    try { return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); } catch (_) { return key; }
+  }
+  function monthKeyLong(key) {
+    const p = monthKeyParts(key);
+    if (!p) return String(key || '');
+    const d = new Date(p.y, p.m - 1, 1);
+    try { return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); } catch (_) { return key; }
+  }
+  function monthKeyShort(key) {
+    const p = monthKeyParts(key);
+    if (!p) return String(key || '');
+    const d = new Date(p.y, p.m - 1, 1);
+    try { return d.toLocaleDateString('en-US', { month: 'short' }); } catch (_) { return key; }
+  }
+  function monthKeySlug(key) {
+    const p = monthKeyParts(key);
+    if (!p) return 'month';
+    const mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][p.m - 1] || 'month';
+    return mon + '-' + p.y;
+  }
+  function monthDaysIn(key) {
+    const p = monthKeyParts(key);
+    if (!p) return 31;
+    return new Date(p.y, p.m, 0).getDate();
+  }
+  function monthKeysOf(txs) {
+    const set = {};
+    for (const t of txs || []) {
+      const k = monthKeyOf(t && t.date);
+      if (monthKeyParts(k)) set[k] = 1;
+    }
+    return Object.keys(set).sort();
+  }
+  function availableMonthKeys(txs) {
+    const keys = monthKeysOf(txs);
+    const cur = currentMonthKey();
+    if (keys.indexOf(cur) < 0) keys.push(cur);
+    return keys.sort();
+  }
+  function pickDefaultMonth(kind) {
+    const cur = currentMonthKey();
+    if (kind === 'live') return cur;
+    const keys = monthKeysOf(loadTxs());
+    if (keys.indexOf(cur) >= 0) return cur;
+    if (keys.length) return keys[keys.length - 1];
+    return cur;
+  }
+  function ensureActiveMonth(txs) {
+    if (activeMonth === 'all') return;
+    const keys = availableMonthKeys(txs);
+    if (keys.indexOf(activeMonth) < 0) activeMonth = currentMonthKey();
+  }
+  function fmtWealth(usd) {
+    // Compact wealth figure with 2 decimals: +₩3.56M · ₩20M · $2.49K · 46.4B so'm
+    if (!isFinite(usd)) return '—';
+    const neg = usd < 0;
+    const sign = neg ? '-' : '';
+    if (currency === 'KRW') {
+      const abs = Math.abs(Math.round(usd * KRW_RATE));
+      if (abs >= 1000000000) return sign + '₩' + (abs / 1000000000).toFixed(2).replace(/\.?0+$/, '') + 'B';
+      if (abs >= 1000000) return sign + '₩' + (abs / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+      if (abs >= 1000) return sign + '₩' + Math.round(abs / 1000) + 'K';
+      return sign + '₩' + abs.toLocaleString('en-US');
+    }
+    if (currency === 'UZS') {
+      const abs = Math.abs(Math.round(usd * UZS_RATE));
+      if (abs >= 1000000000) return sign + (abs / 1000000000).toFixed(2).replace(/\.?0+$/, '') + 'B so\'m';
+      if (abs >= 1000000) return sign + (abs / 1000000).toFixed(2).replace(/\.?0+$/, '') + "M so'm";
+      if (abs >= 1000) return sign + Math.round(abs / 1000) + "K so'm";
+      return sign + abs.toLocaleString('en-US') + " so'm";
+    }
+    const abs = Math.abs(usd);
+    if (abs >= 1000000) return sign + '$' + (abs / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(2).replace(/\.?0+$/, '') + 'K';
+    return sign + '$' + Math.round(abs).toLocaleString('en-US');
+  }
+  function signedCompact(usd) {
+    if (!isFinite(usd)) return '—';
+    return (usd > 0 ? '+' : '') + fmtWealth(usd);
+  }
+  function defaultEntryDate() {
+    // Closed past month: default the date to that month's last day so forgotten rows never land in the wrong month.
+    if (activeMonth && activeMonth !== 'all' && activeMonth !== currentMonthKey()) {
+      return activeMonth + '-' + String(monthDaysIn(activeMonth)).padStart(2, '0');
+    }
+    return todayYmd();
+  }
+  function loadYearGoalUsd() {
+    try {
+      const raw = Number(localStorage.getItem(YEAR_GOAL_KEY));
+      if (isFinite(raw) && raw > 0) return raw;
+    } catch (_) {}
+    return DEFAULT_YEAR_GOAL_USD;
+  }
+
+  function setActiveMonth(key) {
+    let next = String(key == null ? '' : key);
+    if (next !== 'all' && !monthKeyParts(next)) next = currentMonthKey();
+    if (next === activeMonth) return;
+    activeMonth = next;
+    scrubDay = null;
+    stopScrubPlay();
+    chartMonthFilter = null;
+    wealthHoverIdx = -1;
+    wealthDrag = false;
+    closeGoalPop();
+    render();
+  }
+  function stepActiveMonth(dir) {
+    const order = availableMonthKeys(loadTxs()).concat(['all']);
+    const idx = order.indexOf(activeMonth);
+    const next = Math.max(0, Math.min(order.length - 1, (idx < 0 ? 0 : idx) + dir));
+    if (order[next] && order[next] !== activeMonth) setActiveMonth(order[next]);
+  }
+
+  function renderMonthBar(allTxs) {
+    const pill = document.getElementById('mbPill');
+    const prev = document.getElementById('mbPrev');
+    const next = document.getElementById('mbNext');
+    if (!pill) return;
+    const keys = availableMonthKeys(allTxs);
+    const order = keys.concat(['all']);
+    const sel = activeMonth;
+    const selIdx = Math.max(0, order.indexOf(sel));
+    const n = keys.length;
+    const mi = keys.indexOf(sel);
+    let winStart = 0;
+    if (sel === 'all') winStart = Math.max(0, n - 2);
+    else winStart = Math.max(0, Math.min(mi > 0 ? mi - 1 : 0, Math.max(0, n - 2)));
+    const shown = keys.slice(winStart, winStart + 2);
+    let h = '';
+    shown.forEach(function(k) {
+      const on = sel === k;
+      h += '<button class="mb-chip' + (on ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-month-key="' + esc(k) + '">' + esc(monthKeyLabel(k)) + '</button>';
+    });
+    const onAll = sel === 'all';
+    h += '<button class="mb-chip mb-all' + (onAll ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (onAll ? 'true' : 'false') + '" data-month-key="all">All</button>';
+    pill.innerHTML = h;
+    if (prev) prev.disabled = selIdx <= 0;
+    if (next) next.disabled = selIdx >= order.length - 1;
+  }
+
+  function renderStartCard(allTxs, scopedTxs) {
+    const card = document.getElementById('startCard');
+    if (!card) return;
+    const show = activeMonth !== 'all' && scopedTxs.length === 0;
+    card.hidden = !show;
+    if (!show) return;
+    const label = monthKeyLabel(activeMonth);
+    const shortMon = monthKeyShort(activeMonth);
+    const isCur = activeMonth === currentMonthKey();
+    const title = document.getElementById('scTitle');
+    const sub = document.getElementById('scSub');
+    if (title) title.textContent = (isCur ? 'Fresh start · ' : 'No entries · ') + label;
+    if (sub) {
+      sub.textContent = isCur
+        ? 'A clean slate: income, spending, the budget ring, 50/30/20 rings and Safe-to-Spend reset to ' + fmt(0) + '. Net Worth, open loans and category caps carried over.'
+        : 'Nothing logged for ' + label + ' yet. Tap below to add an entry for this month.';
+    }
+    const recap = document.getElementById('scRecapBtn');
+    const recapText = document.getElementById('scRecapText');
+    const recapGo = document.getElementById('scRecapGo');
+    const prevKeys = monthKeysOf(allTxs).filter(function(k) { return k < activeMonth; });
+    const prevKey = prevKeys.length ? prevKeys[prevKeys.length - 1] : '';
+    if (recap) {
+      if (prevKey) {
+        let inc = 0, exp = 0;
+        allTxs.forEach(function(t) {
+          if (monthKeyOf(t.date) !== prevKey) return;
+          if (t.type === 'income') inc += t.amount;
+          else if (t.type !== 'invest') exp += t.amount;
+        });
+        const net = inc - exp;
+        const rate = inc > 0 ? Math.round((net / inc) * 100) : 0;
+        recap.hidden = false;
+        recap.setAttribute('data-month-key', prevKey);
+        if (recapText) recapText.textContent = monthKeyLabel(prevKey) + ' closed · ' + signedCompact(net) + ' · ' + rate + '% saved';
+        if (recapGo) recapGo.textContent = 'View ' + monthKeyLabel(prevKey) + ' →';
+        recap.setAttribute('aria-label', 'Open ' + monthKeyLabel(prevKey) + ' — ' + (recapText ? recapText.textContent : ''));
+      } else {
+        recap.hidden = true;
+        recap.removeAttribute('data-month-key');
+      }
+    }
+    const addBtn = document.getElementById('scAddBtn');
+    if (addBtn) addBtn.textContent = '+ Log first ' + shortMon + ' entry';
+    const note = document.getElementById('scNote');
+    if (note) {
+      const lt = loanTotals(loadLoans());
+      const openTotal = lt.lentOpen + lt.borrowedOpen;
+      if (lt.openCount > 0) {
+        note.textContent = 'All ' + lt.openCount + ' open loan' + (lt.openCount === 1 ? '' : 's') + ' (' + fmt(openTotal) + ') carried over automatically.';
+      } else {
+        note.textContent = 'Net Worth and category caps carried over automatically.';
+      }
+    }
+  }
+
+  // ----- Signature All view: Pure Cumulative Wealth Curve (4 sharp features) -----
+  function buildWealthState(allTxs) {
+    const map = {};
+    for (const t of allTxs) {
+      const k = monthKeyOf(t.date);
+      if (!monthKeyParts(k)) continue;
+      let m = map[k];
+      if (!m) m = map[k] = { key: k, inc: 0, exp: 0, inv: 0 };
+      if (t.type === 'income') m.inc += t.amount;
+      else if (t.type === 'invest') m.inv += t.amount;
+      else m.exp += t.amount;
+    }
+    const keys = Object.keys(map).sort();
+    const n = keys.length;
+    const goal = yearGoalUsd > 0 ? yearGoalUsd : DEFAULT_YEAR_GOAL_USD;
+    const nodes = [{ slot: 0, kind: 'start', key: '', label: 'Start', short: 'Start', cum: 0, delta: 0, inc: 0, exp: 0 }];
+    let cum = 0, bestIdx = -1, bestDelta = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const m = map[keys[i]];
+      const delta = m.inc - m.exp;
+      cum += delta;
+      const idx = nodes.length;
+      nodes.push({ slot: idx, kind: 'real', key: keys[i], label: monthKeyLabel(keys[i]), short: monthKeyShort(keys[i]), cum: cum, delta: delta, inc: m.inc, exp: m.exp });
+      if (delta > bestDelta) { bestDelta = delta; bestIdx = idx; }
+    }
+    const lastKey = n ? keys[n - 1] : currentMonthKey();
+    const lastCum = cum;
+    const avg = n > 0 ? lastCum / n : 0;
+    let monthsToGoal = 0;
+    let etaLabel = '';
+    let etaState = 'ok'; // ok | done | paused
+    if (n === 0) {
+      etaLabel = 'No months yet';
+      etaState = 'paused';
+    } else if (goal > 0 && lastCum >= goal) {
+      etaLabel = 'Goal reached';
+      etaState = 'done';
+    } else if (avg <= 0) {
+      etaLabel = 'Pace paused';
+      etaState = 'paused';
+    } else {
+      monthsToGoal = Math.max(1, Math.ceil((goal - lastCum) / avg));
+      etaLabel = 'ETA · ' + monthKeyLabel(monthAddKey(lastKey, monthsToGoal));
+    }
+    const projMonths = monthsToGoal > 0 ? Math.min(monthsToGoal, 12) : 0;
+    for (let j = 1; j <= projMonths; j++) {
+      let c = lastCum + avg * j;
+      if (j === monthsToGoal) c = goal;
+      const k = monthAddKey(lastKey, j);
+      nodes.push({ slot: n + j, kind: 'proj', key: '', label: monthKeyLabel(k), short: monthKeyShort(k), cum: c, delta: avg, inc: 0, exp: 0 });
+    }
+    const pins = [];
+    if (bestIdx >= 1) pins.push({ kind: 'best', slot: bestIdx, cum: nodes[bestIdx].cum, idx: bestIdx });
+    if (goal > 0) {
+      const half = goal / 2;
+      let halfSlot = -1;
+      for (let i = 1; i <= n; i++) { if (nodes[i].cum >= half) { halfSlot = i; break; } }
+      if (halfSlot >= 0) pins.push({ kind: 'half', slot: halfSlot, cum: nodes[halfSlot].cum, idx: halfSlot });
+      else if (projMonths > 0 && avg > 0) {
+        const slotF = n + (half - lastCum) / avg;
+        if (slotF <= n + projMonths + 0.001) pins.push({ kind: 'half', slot: slotF, cum: half, idx: -1 });
+      }
+      let goalSlot = -1;
+      for (let i = 1; i <= n; i++) { if (nodes[i].cum >= goal) { goalSlot = i; break; } }
+      if (goalSlot >= 0) pins.push({ kind: 'goal', slot: goalSlot, cum: nodes[goalSlot].cum, idx: goalSlot });
+      else if (monthsToGoal > 0 && monthsToGoal <= 12) pins.push({ kind: 'goal', slot: n + monthsToGoal, cum: goal, idx: -1 });
+    }
+    let fiveIdx = -1;
+    for (let i = 1; i <= n; i++) { if (nodes[i].cum >= FIRST_FIVE_M_USD) { fiveIdx = i; break; } }
+    if (fiveIdx >= 1) pins.push({ kind: 'five', slot: fiveIdx, cum: nodes[fiveIdx].cum, idx: fiveIdx });
+    return { n: n, keys: keys, nodes: nodes, pins: pins, goal: goal, avg: avg, lastCum: lastCum, lastKey: lastKey, monthsToGoal: monthsToGoal, projMonths: projMonths, etaLabel: etaLabel, etaState: etaState, bestIdx: bestIdx };
+  }
+
+  function wealthTipHtml(st, i) {
+    const nd = st.nodes[i];
+    if (!nd) return '';
+    if (nd.kind === 'start') {
+      return '<div class="wt-head"><span>Start</span></div>' +
+        '<div class="wt-total">Total ' + esc(fmtWealth(0)) + '</div>' +
+        '<div class="wt-foot"><span>Where the curve begins</span></div>';
+    }
+    if (nd.kind === 'real') {
+      const star = i === st.bestIdx ? '<span class="wt-star">★ Best Month</span>' : '';
+      return '<div class="wt-head"><span>' + esc(String(nd.label).toUpperCase()) + ' · REAL</span>' + star + '</div>' +
+        '<div class="wt-total">Total ' + esc(signedCompact(nd.cum)) + '</div>' +
+        '<div class="wt-foot"><span>Delta ' + esc(signedCompact(nd.delta)) + '</span>' +
+        '<button class="wt-open" type="button" data-open-month="' + esc(nd.key) + '">Open ' + esc(nd.short) + ' ›</button></div>';
+    }
+    return '<div class="wt-head"><span>' + esc(String(nd.label).toUpperCase()) + ' · PROJECTED</span></div>' +
+      '<div class="wt-total">Total ' + esc(signedCompact(nd.cum)) + '</div>' +
+      '<div class="wt-foot"><span>Pace ' + esc(signedCompact(st.avg)) + ' / mo</span></div>';
+  }
+
+  function paintWealth() {
+    const st = wealthState;
+    const svg = document.getElementById('wealthSvg');
+    const frame = document.getElementById('wealthFrame');
+    if (!svg || !frame || !st) return;
+    const W = st.W, H = st.H, padL = st.padL, padR = st.padR, padT = st.padT, padB = st.padB;
+    const n = st.n;
+    const xOfSlot = st.xOfSlot, yOf = st.yOf;
+    const hover = (wealthHoverIdx >= 0 && wealthHoverIdx < st.nodes.length) ? wealthHoverIdx : (n >= 1 ? n : 0);
+    let out = '';
+    out += '<defs><linearGradient id="wcAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#30D158" stop-opacity="0.34"/>' +
+      '<stop offset="100%" stop-color="#30D158" stop-opacity="0.02"/></linearGradient></defs>';
+    for (let g = 1; g <= 3; g++) {
+      const gy = padT + st.plotH * (g / 4);
+      out += '<line class="wc-grid" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '"/>';
+    }
+    if (n >= 1) {
+      let line = '';
+      for (let i = 0; i <= n; i++) {
+        line += (i ? 'L' : 'M') + xOfSlot(i).toFixed(1) + ' ' + yOf(st.nodes[i].cum).toFixed(1);
+      }
+      const area = line + 'L' + xOfSlot(n).toFixed(1) + ' ' + st.baseY.toFixed(1) + 'L' + xOfSlot(0).toFixed(1) + ' ' + st.baseY.toFixed(1) + 'Z';
+      out += '<path class="wc-area" d="' + area + '"/>';
+      out += '<path class="wc-line-real" d="' + line + '"/>';
+    }
+    if (st.projMonths > 0) {
+      let p = 'M' + xOfSlot(n).toFixed(1) + ' ' + yOf(st.lastCum).toFixed(1);
+      for (let j = 1; j <= st.projMonths; j++) p += 'L' + xOfSlot(n + j).toFixed(1) + ' ' + yOf(st.nodes[n + j].cum).toFixed(1);
+      out += '<path class="wc-line-pace" d="' + p + '"/>';
+    }
+    const gyGoal = yOf(st.goal);
+    out += '<line class="wc-goal-line" x1="' + padL + '" y1="' + gyGoal.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gyGoal.toFixed(1) + '"/>';
+    out += '<rect class="wc-goal-hit" data-goal-edit="1" x="' + padL + '" y="' + Math.max(0, gyGoal - 12).toFixed(1) + '" width="' + st.plotW + '" height="24" rx="8"/>';
+    const hv = st.nodes[hover];
+    if (hv) {
+      const hx = xOfSlot(hv.slot).toFixed(1);
+      out += '<line class="wc-guide" x1="' + hx + '" y1="' + (padT - 8) + '" x2="' + hx + '" y2="' + st.baseY.toFixed(1) + '"/>';
+    }
+    if (n >= 1) {
+      out += '<circle class="wc-node is-start" cx="' + xOfSlot(0).toFixed(1) + '" cy="' + yOf(0).toFixed(1) + '" r="2.6"/>';
+      for (let i = 1; i <= n; i++) {
+        const nd = st.nodes[i];
+        const x = xOfSlot(i), y = yOf(nd.cum);
+        if (i === hover) out += '<circle class="wc-node is-active" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5"/>';
+        else out += '<circle class="wc-node" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.8"/>';
+      }
+    }
+    st.pins.forEach(function(pin) {
+      const x = xOfSlot(pin.slot), y = yOf(pin.cum);
+      if (pin.kind === 'best') {
+        if (pin.idx !== hover) out += '<text class="wc-pin-label is-gold" x="' + x.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle">★ Best</text>';
+        return;
+      }
+      if (pin.kind === 'half') {
+        out += '<circle class="wc-dot wc-dot-half" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2"/>';
+        const lbl = '50% · ' + fmtWealth(st.goal / 2);
+        const right = x < W - 78;
+        out += '<text class="wc-pin-label is-blue" x="' + (right ? x + 7 : x - 7).toFixed(1) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="' + (right ? 'start' : 'end') + '">' + esc(lbl) + '</text>';
+        return;
+      }
+      if (pin.kind === 'goal') {
+        out += '<circle class="wc-dot wc-dot-goal" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.4"/>';
+        out += '<text class="wc-pin-label is-gold" x="' + (x + 2).toFixed(1) + '" y="' + (y + 15).toFixed(1) + '" text-anchor="end">Hits ' + esc(fmtWealth(st.goal)) + '</text>';
+        return;
+      }
+      if (pin.kind === 'five') {
+        out += '<circle class="wc-dot wc-dot-five" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4"/>';
+        out += '<text class="wc-pin-label is-green" x="' + x.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle">First ' + esc(fmtWealth(FIRST_FIVE_M_USD)) + '</text>';
+      }
+    });
+    const ticks = [{ slot: 0, text: 'Start' }];
+    if (n === 1) ticks.push({ slot: 1, text: monthKeyShort(st.keys[0]) });
+    else if (n === 2) { ticks.push({ slot: 1, text: monthKeyShort(st.keys[0]) }); ticks.push({ slot: 2, text: monthKeyShort(st.keys[1]) }); }
+    else if (n > 2) { ticks.push({ slot: 1, text: monthKeyShort(st.keys[0]) }); ticks.push({ slot: n, text: monthKeyShort(st.keys[n - 1]) }); }
+    if (st.projMonths > 0) {
+      const step = Math.max(1, Math.round(st.projMonths / 3));
+      for (let j = step; j < st.projMonths; j += step) ticks.push({ slot: n + j, text: monthKeyShort(monthAddKey(st.lastKey, j)) });
+      ticks.push({ slot: n + st.projMonths, text: monthKeyShort(monthAddKey(st.lastKey, st.projMonths)) });
+    }
+    ticks.forEach(function(tk) {
+      const x = xOfSlot(tk.slot);
+      let anchor = 'middle', tx = x;
+      if (tk.slot === 0) { anchor = 'start'; tx = padL; }
+      else if (st.projMonths > 0 && tk.slot === n + st.projMonths) { anchor = 'end'; tx = W - padR; }
+      else if (x > W - 30) { anchor = 'end'; tx = W - padR; }
+      out += '<text class="wc-axis" x="' + tx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(tk.text) + '</text>';
+    });
+    if (n === 0) {
+      out += '<text class="wc-empty" x="160" y="118" text-anchor="middle">Log a month of income and spending to start your wealth curve.</text>';
+    }
+    svg.innerHTML = out;
+    updateWealthTip();
+  }
+
+  function updateWealthTip() {
+    const tip = document.getElementById('wealthTip');
+    const frame = document.getElementById('wealthFrame');
+    if (!tip || !frame) return;
+    const st = wealthState;
+    if (!st || activeMonth !== 'all' || st.n === 0) { tip.hidden = true; return; }
+    const i = (wealthHoverIdx >= 0 && wealthHoverIdx < st.nodes.length) ? wealthHoverIdx : st.n;
+    const nd = st.nodes[i];
+    if (!nd) { tip.hidden = true; return; }
+    tip.innerHTML = wealthTipHtml(st, i);
+    tip.className = 'wealth-tip' + (nd.kind === 'proj' ? ' is-proj' : '');
+    tip.hidden = false;
+    const fw = frame.clientWidth, fh = frame.clientHeight;
+    if (!fw || !fh) return;
+    const sx = fw / st.W, sy = fh / st.H;
+    const px = st.xOfSlot(nd.slot) * sx;
+    const py = st.yOf(nd.cum) * sy;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = px - tw / 2;
+    left = Math.max(6, Math.min(fw - tw - 6, left));
+    let top = py - th - 16;
+    if (top < 6) top = Math.min(fh - th - 6, py + 16);
+    tip.style.left = left.toFixed(1) + 'px';
+    tip.style.top = top.toFixed(1) + 'px';
+  }
+
+  function wealthScrubAt(clientX) {
+    const st = wealthState;
+    const frame = document.getElementById('wealthFrame');
+    if (!st || !frame || activeMonth !== 'all' || !st.nodes.length) return;
+    const rect = frame.getBoundingClientRect();
+    if (!rect.width) return;
+    const localX = (clientX - rect.left) * (st.W / rect.width);
+    let best = 0, bestD = Infinity;
+    for (let i = 0; i < st.nodes.length; i++) {
+      const d = Math.abs(st.xOfSlot(st.nodes[i].slot) - localX);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    if (best !== wealthHoverIdx) {
+      wealthHoverIdx = best;
+      paintWealth();
+    }
+  }
+
+  function renderWealth(allTxs, ctx) {
+    const st = buildWealthState(allTxs);
+    const W = 320, H = 216, padL = 10, padR = 10, padT = 36, padB = 22;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const n = st.n;
+    const realSpan = Math.max(1.8, n * 1.8);
+    const totalUnits = Math.max(0.0001, realSpan + st.projMonths);
+    const xOfSlot = function(slot) {
+      let u;
+      if (slot <= n) u = (slot / Math.max(1, n)) * realSpan;
+      else u = realSpan + (slot - n);
+      return padL + (u / totalUnits) * plotW;
+    };
+    let maxCum = 0, minCum = 0;
+    st.nodes.forEach(function(nd) { if (nd.cum > maxCum) maxCum = nd.cum; if (nd.cum < minCum) minCum = nd.cum; });
+    const yTop = Math.max(st.goal, maxCum) * 1.08 || 1;
+    const yBot = Math.min(0, minCum * 1.15);
+    const yOf = function(v) { return padT + (1 - (v - yBot) / Math.max(0.0001, yTop - yBot)) * plotH; };
+    const baseY = padT + plotH;
+    st.W = W; st.H = H; st.padL = padL; st.padR = padR; st.padT = padT; st.padB = padB;
+    st.plotW = plotW; st.plotH = plotH; st.xOfSlot = xOfSlot; st.yOf = yOf; st.baseY = baseY;
+    wealthState = st;
+    if (wealthHoverIdx < 0 || wealthHoverIdx >= st.nodes.length) wealthHoverIdx = n >= 1 ? n : 0;
+
+    const etaPill = document.getElementById('etaPill');
+    const etaSub = document.getElementById('etaSub');
+    if (etaPill) {
+      etaPill.textContent = st.etaLabel;
+      etaPill.className = 'eta-pill' + (st.etaState === 'done' ? ' is-done' : (st.etaState === 'paused' ? ' is-paused' : ''));
+    }
+    if (etaSub && ctx) {
+      const kept = ctx.income > 0 ? Math.round((ctx.netCashFlow / ctx.income) * 100) : 0;
+      const goalPct = st.goal > 0 ? Math.max(0, Math.round((st.lastCum / st.goal) * 100)) : 0;
+      etaSub.textContent = kept + '% kept · ' + goalPct + '% of ' + fmtWealth(st.goal);
+    }
+    const wtInc = document.getElementById('wtIncome');
+    const wtSp = document.getElementById('wtSpent');
+    const wtAvg = document.getElementById('wtAvg');
+    if (wtInc && ctx) { wtInc.textContent = fmtWealth(ctx.income); wtInc.setAttribute('title', fmt(ctx.income)); }
+    if (wtSp && ctx) { wtSp.textContent = fmtWealth(ctx.expense); wtSp.setAttribute('title', fmt(ctx.expense)); }
+    if (wtAvg) { wtAvg.textContent = signedCompact(st.avg); wtAvg.setAttribute('title', fmt(st.avg)); }
+    const goalPill = document.getElementById('goalPill');
+    if (goalPill) goalPill.textContent = 'Goal ' + fmtWealth(st.goal) + ' · tap to edit';
+    paintWealth();
+  }
+
+  function openGoalPop() {
+    const pop = document.getElementById('goalPop');
+    const inp = document.getElementById('goalInput');
+    const lbl = document.getElementById('goalCurLbl');
+    if (!pop) return;
+    goalPopOpen = true;
+    if (lbl) lbl.textContent = currency === 'KRW' ? 'KRW ₩' : (currency === 'UZS' ? "UZS so'm" : 'USD $');
+    if (inp) inp.value = String(displayAmount(yearGoalUsd));
+    pop.hidden = false;
+    if (inp) { try { inp.focus(); inp.select(); } catch (_) {} }
+  }
+  function closeGoalPop() {
+    const pop = document.getElementById('goalPop');
+    goalPopOpen = false;
+    if (pop) pop.hidden = true;
+  }
+  function saveGoalFromPop() {
+    const inp = document.getElementById('goalInput');
+    if (!inp) return;
+    const raw = Number(String(inp.value).replace(/[^0-9.]/g, ''));
+    if (!isFinite(raw) || raw <= 0) { showSyncToast('Enter a goal above zero', true); return; }
+    const usd = Math.round((raw / currencyRate()) * 10000) / 10000;
+    if (!(usd > 0)) { showSyncToast('Enter a goal above zero', true); return; }
+    yearGoalUsd = usd;
+    try { localStorage.setItem(YEAR_GOAL_KEY, String(usd)); } catch (_) {}
+    closeGoalPop();
+    render();
+    showSyncToast('Yearly goal updated · ' + fmtWealth(usd));
+  }
+
+  (function initV19Wiring() {
+    yearGoalUsd = loadYearGoalUsd();
+    const bar = document.getElementById('monthBar');
+    if (bar) {
+      bar.addEventListener('click', function(e) {
+        const t = e.target;
+        const chip = t && t.closest ? t.closest('[data-month-key]') : null;
+        if (chip) { setActiveMonth(chip.getAttribute('data-month-key')); return; }
+        if (t && t.closest && t.closest('#mbPrev')) { stepActiveMonth(-1); return; }
+        if (t && t.closest && t.closest('#mbNext')) stepActiveMonth(1);
+      });
+    }
+    const startCard = document.getElementById('startCard');
+    if (startCard) {
+      startCard.addEventListener('click', function(e) {
+        const t = e.target;
+        if (t && t.closest && t.closest('#scAddBtn')) { openTxSheet(); return; }
+        const r = t && t.closest ? t.closest('#scRecapBtn') : null;
+        if (r) { const k = r.getAttribute('data-month-key'); if (k) setActiveMonth(k); }
+      });
+    }
+    const frame = document.getElementById('wealthFrame');
+    if (frame) {
+      frame.addEventListener('pointerdown', function(e) {
+        if (activeMonth !== 'all') return;
+        const t = e.target;
+        if (t && t.closest && t.closest('.wt-open, .goal-pill, .goal-pop, .wc-goal-hit')) return;
+        wealthDrag = true;
+        wealthScrubAt(e.clientX);
+      });
+      frame.addEventListener('pointermove', function(e) {
+        if (activeMonth !== 'all' || wealthDrag) return;
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        const t = e.target;
+        if (t && t.closest && t.closest('.wt-open, .goal-pill, .goal-pop, .wc-goal-hit')) return;
+        wealthScrubAt(e.clientX);
+      });
+      frame.addEventListener('click', function(e) {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        const openBtn = t.closest('[data-open-month]');
+        if (openBtn) { e.stopPropagation(); setActiveMonth(openBtn.getAttribute('data-open-month')); return; }
+        if (t.closest('.goal-pill') || t.closest('.wc-goal-hit')) { e.stopPropagation(); openGoalPop(); return; }
+        if (t.closest('#goalSaveBtn')) { saveGoalFromPop(); }
+      });
+      frame.addEventListener('keydown', function(e) {
+        if (activeMonth !== 'all') return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          const st = wealthState;
+          if (!st) return;
+          e.preventDefault();
+          const d = e.key === 'ArrowLeft' ? -1 : 1;
+          const next = Math.max(0, Math.min(st.nodes.length - 1, wealthHoverIdx + d));
+          if (next !== wealthHoverIdx) { wealthHoverIdx = next; paintWealth(); }
+        } else if (e.key === 'Escape') {
+          closeGoalPop();
+        }
+      });
+    }
+    const goalInput = document.getElementById('goalInput');
+    if (goalInput) {
+      goalInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); saveGoalFromPop(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeGoalPop(); }
+      });
+    }
+    window.addEventListener('pointermove', function(e) {
+      if (!wealthDrag) return;
+      wealthScrubAt(e.clientX);
+    });
+    window.addEventListener('pointerup', function() { wealthDrag = false; });
+    window.addEventListener('pointercancel', function() { wealthDrag = false; });
+    document.addEventListener('click', function(e) {
+      if (!goalPopOpen) return;
+      const t = e.target;
+      if (t && t.closest && (t.closest('#goalPop') || t.closest('.goal-pill') || t.closest('.wc-goal-hit'))) return;
+      closeGoalPop();
+    });
+  })();
+
   function render() {
     const liveInput = (window.performance && performance.now ? performance.now() : Date.now()) < rapidInputUntil;
     txSwipeOpen = null; // ledger rows are rebuilt below, so any open swipe belongs to a detached row
     if (!pendingChartAnim) endChartEntrance();
-    const txs = loadTxs();
+    const allTxs = loadTxs();
+    ensureActiveMonth(allTxs);
+    const isAll = activeMonth === 'all';
+    const isCurrentMonth = !isAll && activeMonth === currentMonthKey();
+    const isClosedMonth = !isAll && !isCurrentMonth;
+    // v19 · One living ledger: every headline, ring, gauge and list is scoped to the active month
+    // (or every month in the signature All view).
+    const txs = isAll ? allTxs : allTxs.filter(function(t) { return monthKeyOf(t.date) === activeMonth; });
     const caps = loadCaps();
     // 2026 Creative Pass · Month Time-Travel: while replaying, every headline, ring, gauge and tag
     // aggregates only the days up to the scrub point. The Ledger and Recent lists keep every real row.
-    const scrubD = scrubEffectiveDay();
+    const scrubD = isAll ? null : scrubEffectiveDay();
     const aggTxs = scrubD ? txs.filter(function(t) { return txDayOfMonth(t.date) <= scrubD; }) : txs;
     const savTargetPct = getSavTargetPct();
     const savFrac = savTargetPct / 100;
@@ -6052,7 +6964,8 @@
     const kpiIncEl = document.getElementById('kpiIncome');
     const kpiExpEl = document.getElementById('kpiExpense');
     const kpiInvEl = document.getElementById('kpiInvest');
-    countTo(heroNetEl, netCashFlow, fmtTile, forceZeroThisRender);
+    const heroFmt = isAll ? signedCompact : fmtTile;
+    countTo(heroNetEl, netCashFlow, heroFmt, forceZeroThisRender);
     countTo(kpiIncEl, income, fmtTile, forceZeroThisRender);
     countTo(kpiExpEl, expense, fmtTile, forceZeroThisRender);
     countTo(kpiInvEl, invest, fmtTile, forceZeroThisRender);
@@ -6069,6 +6982,8 @@
       (tile || v).setAttribute('data-copy', fmt(pair[1]));
     });
     renderMiniBar(netCashFlow);
+    renderMonthBar(allTxs);
+    renderStartCard(allTxs, txs);
     renderHeroSparks(income, expense, invest);
     const savingsRateVal = document.getElementById('savingsRateVal');
     if (savingsRateVal) {
@@ -6112,8 +7027,8 @@
       allocEl.appendChild(row);
     });
 
-    // 6-Month Cash Flow SVG Chart
-    renderChart(income, expense, invest);
+    // 6-Month Cash Flow SVG Chart (anchored to the active month; real ledger months, sample history only for the built-in demo)
+    renderChart(income, expense, invest, allTxs);
 
     // Forecast & Runway
     renderForecast(expense, forceZeroThisRender);
@@ -6171,21 +7086,22 @@
 
     // --- Derived context for Safe-to-Spend, Net Worth, Sankey, Insights, Statement ---
     const now = new Date();
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const dayOfMonth = scrubD || now.getDate();
-    const daysLeft = daysInMonth - dayOfMonth + 1;
+    const daysInMonth = isAll ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() : monthDaysIn(activeMonth);
+    const dayOfMonth = scrubD || ((isAll || isCurrentMonth) ? now.getDate() : daysInMonth);
+    const daysLeft = Math.max(1, daysInMonth - dayOfMonth + 1);
     const savingsTarget = Math.round(income * savFrac * 100) / 100;
     const incomeCeiling = income > 0 ? Math.round(income * (1 - savFrac) * 100) / 100 : totalCap;
     const ceiling = income > 0 ? Math.min(totalCap > 0 ? totalCap : incomeCeiling, incomeCeiling) : totalCap;
     const remainingBudget = ceiling - expense;
-    const safeDaily = remainingBudget > 0 ? remainingBudget / daysLeft : 0;
+    const safeMode = isAll ? 'all' : (isClosedMonth ? 'closed' : 'live');
+    const safeDaily = (safeMode === 'live' && remainingBudget > 0) ? remainingBudget / daysLeft : 0;
     const spentPct = ceiling > 0 ? expense / ceiling : 0;
     const pace = dayOfMonth / daysInMonth;
     const incomeDays = {};
     for (const t of txs) { if (t.type === 'income') incomeDays[txDayOfMonth(t.date)] = true; }
     const ctx = {
       txs: aggTxs, caps: caps, income: income, expense: expense, invest: invest,
-      scrubDay: scrubD, incomeDays: incomeDays,
+      scrubDay: scrubD, incomeDays: incomeDays, safeMode: safeMode, activeMonth: activeMonth,
       needs: needs, wants: wants, savings: savings, catTotals: catTotals,
       netCashFlow: netCashFlow, savingsRate: savingsRate, totalCap: totalCap, utilPct: utilPct,
       daysInMonth: daysInMonth, dayOfMonth: dayOfMonth, daysLeft: daysLeft,
@@ -6202,8 +7118,29 @@
     lastCtx = ctx;
     syncScrubUI();
     applyMoodGlow(ctx);
+
+    // v19 · Hero mode: month view shows the budget ring + KPIs; the All view swaps them for the Pure Wealth Curve.
+    const setHidden = function(id, hidden) { const el = document.getElementById(id); if (el) el.hidden = !!hidden; };
+    setHidden('heroRingBtn', isAll);
+    setHidden('heroPills', isAll);
+    setHidden('heroEta', !isAll);
+    setHidden('heroKpis', isAll);
+    setHidden('heroBudgetWrap', isAll);
+    setHidden('wealthWrap', !isAll);
+    setHidden('wealthTiles', !isAll);
+    setHidden('wealthHint', !isAll);
+    setHidden('scrubCard', isAll);
+    const heroCardEl = document.getElementById('heroCard');
+    if (heroCardEl) heroCardEl.classList.toggle('is-all', isAll);
+    if (isAll) {
+      renderWealth(allTxs, ctx);
+    } else if (wealthState) {
+      wealthState = null;
+      const tipEl = document.getElementById('wealthTip');
+      if (tipEl) tipEl.hidden = true;
+    }
     const heroLabelEl = document.getElementById('heroMonthLabel');
-    if (heroLabelEl) heroLabelEl.textContent = periodLabel() + (scrubD ? ' · Replayed to ' + scrubDateLabel(scrubD) : ' · Net Cash Flow');
+    if (heroLabelEl) heroLabelEl.textContent = isAll ? 'All time · Cumulative cash kept' : (periodLabel() + (scrubD ? ' · Replayed to ' + scrubDateLabel(scrubD) : ' · Net Cash Flow'));
     if (shortcutsIsOpen()) renderFormulaDiagram(ctx);
 
     renderHeroSplit(ctx);
@@ -6222,7 +7159,7 @@
     if (editingCat) renderCapSheet();
     syncPersonaUI();
 
-    // Ledger (type chip + owner chip + Sankey filter + chart-month filter + search)
+    // Ledger (scoped to the active month or All; type chip + owner chip + Sankey filter + search)
     const hasHusTx = txs.some(function(t) { return txOwner(t) === 'husanjon'; });
     if (!hasHusTx && ownerFilter !== 'all') ownerFilter = 'all';
     const ownerChipsEl = document.getElementById('ownerChips');
@@ -6234,29 +7171,26 @@
       if (ownerFilter === 'me' && txOwner(t) === 'husanjon') return false;
       if (ownerFilter === 'husanjon' && txOwner(t) !== 'husanjon') return false;
       if (sankeyFilter && !txMatchesSankey(t, sankeyFilter)) return false;
-      if (chartMonthFilter && String(t.date || '').slice(0, 7) !== chartMonthFilter.key) return false;
       if (q && !t.title.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
       return true;
     });
-    document.getElementById('txCountSub').textContent = filtered.length + ' entries';
+    const ledgerMonthScoped = !isAll && txs.length > 0;
+    document.getElementById('txCountSub').textContent = filtered.length + ' entr' + (filtered.length === 1 ? 'y' : 'ies') + (ledgerMonthScoped ? ' · ' + monthKeyLabel(activeMonth) : (isAll ? ' · all months' : ''));
     renderActiveFilters();
     const txEl = document.getElementById('txList');
     destroyHairline('riffleLedger');
     txEl.innerHTML = '';
     if (!filtered.length) {
-      const hasQuery = !!q || activeFilter !== 'all' || ownerFilter !== 'all' || !!sankeyFilter || !!chartMonthFilter;
+      const hasQuery = !!q || activeFilter !== 'all' || ownerFilter !== 'all' || !!sankeyFilter;
       const rawQuery = document.getElementById('searchInput').value.trim();
-      const monthHasTx = chartMonthFilter ? txs.some(function(t) { return String(t.date || '').slice(0, 7) === chartMonthFilter.key; }) : true;
       if (hasQuery) {
         txEl.appendChild(buildLedgerEmpty({
-          sub: chartMonthFilter && !monthHasTx
-            ? chartMonthFilter.label + ' is a summary month. It has no ledger entries. Clear the filters to see all entries.'
-            : ((rawQuery ? 'Nothing matches “' + rawQuery + '”.' : 'No entries in this filter.') + ' Try a different search, or clear the filters.')
+          sub: (rawQuery ? 'Nothing matches “' + rawQuery + '”.' : 'No entries in this filter.') + ' Try a different search, or clear the filters.'
         }));
       } else {
         const ledgerEmpty = buildHairlineEmpty({
-          title: 'No transactions yet',
-          sub: 'Tap Add entry to log income, an expense or an ETF purchase.',
+          title: isAll ? 'No transactions yet' : ('No entries in ' + monthKeyLabel(activeMonth)),
+          sub: isAll ? 'Tap Add entry to log income, an expense or an ETF purchase.' : 'Tap Add entry to log the first one for this month.',
           actions: [{ label: 'Add entry', primary: true, onClick: openTxSheet }]
         });
         txEl.appendChild(ledgerEmpty.wrap);
@@ -6534,6 +7468,28 @@
   function renderIsland(c) {
     const safeEl = document.getElementById('islSafe');
     if (!safeEl) return;
+    if (c.safeMode && c.safeMode !== 'live') {
+      const closed = c.safeMode === 'closed';
+      const txt = closed ? 'Closed' : 'All time';
+      if (safeEl.textContent !== '—') safeEl.textContent = '—';
+      const paceEl = document.getElementById('islPace');
+      if (paceEl) {
+        if (paceEl.textContent !== txt || paceEl.getAttribute('data-cls') !== '') {
+          paceEl.className = 'island-pace';
+          paceEl.setAttribute('data-cls', '');
+          paceEl.textContent = txt;
+        }
+      }
+      const fill = document.getElementById('islPaceFill');
+      if (fill) { fill.style.width = '0%'; fill.className = 'ip-fill bar-grow'; }
+      const lbl = document.getElementById('islPaceLabel');
+      if (lbl) lbl.textContent = closed ? (monthKeyLabel(activeMonth) + ' · closed') : 'All months';
+      const sl = document.getElementById('islSpentLabel');
+      if (sl) sl.textContent = closed ? ('Spent ' + Math.round(c.spentPct * 100) + '% of ' + fmt(c.totalCap)) : 'All-time totals';
+      const live = document.getElementById('islandLive');
+      if (live) live.className = 'island-live';
+      return;
+    }
     const safeTxt = c.noData ? '—' : fmt(c.safeDaily);
     const safeChanged = safeEl.textContent !== safeTxt;
     safeEl.textContent = safeTxt;
@@ -6697,6 +7653,7 @@
     hero.addEventListener('pointerenter', function() { rect = hero.getBoundingClientRect(); });
     hero.addEventListener('pointermove', function(e) {
       if (!allowed() || e.pointerType === 'touch') return;
+      if (activeMonth === 'all') return; // v19: keep the All-view wealth curve steady while scrubbing
       if (!rect) rect = hero.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const nx = clampNum(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
@@ -6869,21 +7826,40 @@
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
-  function renderChart(curInc, curExp, curSav) {
-    const now = new Date();
+  function renderChart(curInc, curExp, curSav, allTxs) {
+    // v19: the 6-month window ends at the active month (current month in All); every bar is a real ledger month
+    // (the built-in sample keeps its sample history for the months before its first row).
+    const isAllMode = activeMonth === 'all';
+    const anchorKey = isAllMode ? currentMonthKey() : activeMonth;
+    const ap = monthKeyParts(anchorKey) || { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
     const months = [];
     for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const d = new Date(ap.y, ap.m - 1 - i, 1);
       months.push({
         key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
         label: d.toLocaleDateString('en-US', { month: 'short' }),
         full: d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
       });
     }
-    const data = months.map(function(m, i) {
-      if (i === 5) return { key: m.key, label: m.label, full: m.full, inc: curInc, exp: curExp, sav: curSav };
-      const h = HIST_MONTHS[i] || { inc: 0, exp: 0, sav: 0 };
-      return { key: m.key, label: m.label, full: m.full, inc: h.inc, exp: h.exp, sav: h.sav };
+    const agg = {};
+    (allTxs || []).forEach(function(t) {
+      const k = monthKeyOf(t.date);
+      if (!monthKeyParts(k)) return;
+      const m = agg[k] || (agg[k] = { inc: 0, exp: 0, sav: 0 });
+      if (t.type === 'income') m.inc += t.amount;
+      else if (t.type === 'invest') m.sav += t.amount;
+      else m.exp += t.amount;
+    });
+    const sampleHistory = !hasCustomData();
+    const data = months.map(function(m, i, arr) {
+      if (i === 5 && !isAllMode) return { key: m.key, label: m.label, full: m.full, inc: curInc, exp: curExp, sav: curSav };
+      const a = agg[m.key];
+      if (a) return { key: m.key, label: m.label, full: m.full, inc: a.inc, exp: a.exp, sav: a.sav };
+      if (sampleHistory) {
+        const h = HIST_MONTHS[i] || { inc: 0, exp: 0, sav: 0 };
+        return { key: m.key, label: m.label, full: m.full, inc: h.inc, exp: h.exp, sav: h.sav };
+      }
+      return { key: m.key, label: m.label, full: m.full, inc: 0, exp: 0, sav: 0 };
     });
     const maxRaw = Math.max(2000, ...data.map(d => Math.max(d.inc, d.exp + d.sav)));
     const maxVal = niceAxisMax(maxRaw);
@@ -6907,7 +7883,7 @@
       const hSav = (d.sav / maxVal) * chartH;
       const sel = chartMonthFilter && chartMonthFilter.key === d.key;
       const delay = (110 + idx * 35) + 'ms';
-      out += '<g class="chart-bar-group' + (sel ? ' selected' : '') + '" data-month="' + d.key + '" data-month-label="' + esc(d.full) + '" role="button" tabindex="0" aria-label="' + esc(d.full) + ' — income, expenses and savings. Tap to highlight and filter the ledger">';
+      out += '<g class="chart-bar-group' + (sel ? ' selected' : '') + '" data-month="' + d.key + '" data-month-label="' + esc(d.full) + '" role="button" tabindex="0" aria-label="' + esc(d.full) + ' — income, expenses and savings. Tap to show this month">';
       out += '<rect class="chart-bg" x="' + (padL + idx * groupW + 2).toFixed(1) + '" y="' + (padT - 4) + '" width="' + (groupW - 4).toFixed(1) + '" height="' + (chartH + 8) + '" rx="10"/>';
       out += '<rect class="chart-bar" style="--bd:' + delay + '" x="' + x0.toFixed(1) + '" y="' + (baseY - hInc).toFixed(1) + '" width="' + bw + '" height="' + hInc.toFixed(1) + '" rx="4" fill="var(--green)" opacity="0.88"/>';
       out += '<rect class="chart-bar" style="--bd:' + delay + '" x="' + (x0 + bw + 3).toFixed(1) + '" y="' + (baseY - hExp).toFixed(1) + '" width="' + bw + '" height="' + hExp.toFixed(1) + '" rx="4" fill="var(--blue)" opacity="0.88"/>';
@@ -6931,7 +7907,7 @@
     el.innerHTML = '<span class="cd-title">' + esc(d.full) + ' breakdown</span>' +
       'Income <strong>' + esc(fmt(d.inc)) + '</strong> · Expenses <strong>' + esc(fmt(d.exp)) + '</strong> · Savings/ETF <strong>' + esc(fmt(d.sav)) + '</strong> · Net <strong>' + esc(fmt(net)) + '</strong> (' + rate + '% savings rate)<br>' +
       (count
-        ? count + ' ledger entr' + (count === 1 ? 'y' : 'ies') + ' in ' + esc(d.full) + ' — filtered in the Transaction Ledger.'
+        ? (count + ' ledger entr' + (count === 1 ? 'y' : 'ies') + ' in ' + esc(d.full) + ' — open that month from the switcher above the hero.')
         : 'Summary month — no ledger entries are stored for ' + esc(d.full) + '. Tap the bar again or × to reset.');
     el.classList.add('show');
   }
@@ -7114,6 +8090,8 @@
   }
 
   function periodLabel() {
+    if (activeMonth === 'all') return 'All time';
+    if (monthKeyParts(activeMonth)) return monthKeyLong(activeMonth);
     return new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   }
 
@@ -7145,6 +8123,32 @@
 
   function renderSafe(c) {
     const tag = document.getElementById('safeTag');
+    const safeLive = document.getElementById('safeLive');
+    const safeClosed = document.getElementById('safeClosed');
+    const safeMain = document.getElementById('safeClosedMain');
+    const safeSub = document.getElementById('safeClosedSub');
+    const safeMode = c.safeMode || 'live';
+    if (safeMode !== 'live') {
+      // v19 · Closed past month — Safe-to-Spend only applies to the current calendar month.
+      if (safeLive) safeLive.hidden = true;
+      if (safeClosed) safeClosed.hidden = false;
+      if (safeMode === 'closed') {
+        tag.className = 'tag tag-neutral';
+        tag.textContent = 'Closed';
+        const under = c.remainingBudget >= 0;
+        const diff = Math.abs(c.remainingBudget);
+        if (safeMain) safeMain.textContent = 'Closed · ' + fmt(diff) + (under ? ' under budget' : ' over budget');
+        if (safeSub) safeSub.textContent = monthKeyLabel(activeMonth) + ' · spent ' + fmt(c.expense) + ' of ' + fmt(c.totalCap) + ' budget (' + c.utilPct + '%).';
+      } else {
+        tag.className = 'tag tag-neutral';
+        tag.textContent = 'All time';
+        if (safeMain) safeMain.textContent = 'All time · ' + (c.netCashFlow >= 0 ? (fmt(c.netCashFlow) + ' kept') : (fmt(-c.netCashFlow) + ' short'));
+        if (safeSub) safeSub.textContent = 'Safe-to-Spend is daily guidance for the current month — open ' + monthKeyLabel(currentMonthKey()) + ' to see today\'s pace.';
+      }
+      return;
+    }
+    if (safeLive) safeLive.hidden = false;
+    if (safeClosed) safeClosed.hidden = true;
     let tagClass = 'tag-ok', tagText = 'In a good spot';
     if (c.noData) {
       tagClass = 'tag-neutral'; tagText = 'Nothing yet';
@@ -8143,6 +9147,7 @@
   function capCategoryTxs(cat) {
     const isSav = cat === 'ETF / Savings';
     const list = loadTxs().filter(function(t) {
+      if (activeMonth !== 'all' && monthKeyOf(t.date) !== activeMonth) return false;
       if (isSav) return t.type === 'invest' || t.category === 'ETF / Savings';
       return t.type === 'expense' && t.category === cat;
     });
@@ -8165,7 +9170,7 @@
     const list = capCategoryTxs(cat);
     let spent = 0;
     for (let i = 0; i < list.length; i++) spent += list[i].amount;
-    const all = loadTxs();
+    const all = loadTxs().filter(function(t) { return activeMonth === 'all' || monthKeyOf(t.date) === activeMonth; });
     let totalOutflow = 0;
     for (let i = 0; i < all.length; i++) {
       if (all[i].type === 'expense' || all[i].type === 'invest') totalOutflow += all[i].amount;
@@ -8352,7 +9357,7 @@
   }
   function quickAddPreset(p) {
     if (!p) return;
-    const obj = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type: 'expense', category: p.category, amount: quickAddUsd(p), date: todayYmd(), title: p.name };
+    const obj = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type: 'expense', category: p.category, amount: quickAddUsd(p), date: defaultEntryDate(), title: p.name };
     saveTxRecord(obj);
     rememberCat(p.category);
     render();
@@ -8409,7 +9414,8 @@
     }
   }
   function openTxSheet() {
-    document.getElementById('fDate').value = todayYmd();
+    // v19: a closed past month defaults the date to its last day (e.g. 2026-12-31) so forgotten entries land in that month
+    document.getElementById('fDate').value = defaultEntryDate();
     const ty = document.getElementById('fType');
     const cat = document.getElementById('fCat');
     if (ty && cat && ty.value === 'expense') cat.value = lastUsedCat();
@@ -9368,6 +10374,9 @@
     }
 
     pendingChartAnim = true;
+    // v19 · a fresh import is live data: open on the current calendar month (empty Jan shows the gentle Start card)
+    activeMonth = pickDefaultMonth('live');
+    scrubDay = null; stopScrubPlay(); chartMonthFilter = null; wealthHoverIdx = -1; closeGoalPop();
     render();
     const nwKeys = Array.isArray(res.netWorthUpdated) ? res.netWorthUpdated : [];
     if (res.mode === 'replace') {
@@ -9871,6 +10880,10 @@
     document.querySelectorAll('#loanChips .chip').forEach(function(c) { c.classList.toggle('active', c.getAttribute('data-loan-filter') === 'all'); });
     shockPct = 0;
     document.querySelectorAll('#stressChips .chip').forEach(function(c) { c.classList.toggle('active', Number(c.getAttribute('data-shock')) === 0); });
+    // v19 · land on a month that has data: demos and snapshots jump to their latest month (Dec 2026),
+    // live My Data opens on the current calendar month.
+    try { activeMonth = pickDefaultMonth(workspaceState().kind === 'live' ? 'live' : 'demo'); } catch (_) { activeMonth = currentMonthKey(); }
+    scrubDay = null; stopScrubPlay(); chartMonthFilter = null; wealthHoverIdx = -1; wealthDrag = false; closeGoalPop();
     syncCapTunerUI();
     pendingChartAnim = true;
     render();
@@ -10166,6 +11179,9 @@
     if (activePersona === 'default') { activePersona = 'custom'; try { localStorage.removeItem(PERSONA_KEY); } catch (_) {} }
     if (activePersona !== 'custom' && !PERSONAS[activePersona]) activePersona = 'custom';
     loadSnapshots();
+    // v19 · Active Month: live data opens on the current calendar month (Jan 2027); demos / sample / snapshots
+    // jump to their latest month with rows (Dec 2026) so nobody ever lands on an empty screen.
+    try { activeMonth = pickDefaultMonth(workspaceState().kind === 'live' ? 'live' : 'demo'); } catch (_) { activeMonth = currentMonthKey(); }
     syncPersonaUI();
   }
 
@@ -10327,6 +11343,8 @@
         else if (ext === 'csv' || ext === 'tsv' || ext === 'txt') res = importCsvText(text);
         else throw new Error('unsupported');
         pendingChartAnim = true;
+        activeMonth = pickDefaultMonth('live');
+        scrubDay = null; stopScrubPlay(); chartMonthFilter = null; wealthHoverIdx = -1; closeGoalPop();
         render();
         const bits = [];
         if (res.added > 0) bits.push('Imported ' + res.added + ' transaction' + (res.added === 1 ? '' : 's'));
@@ -10707,8 +11725,14 @@
         const label = isNaN(d.getTime()) ? key : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
         if (chartMonthFilter && chartMonthFilter.key === key) { chartMonthFilter = null; render(); return; }
         chartMonthFilter = { key: key, label: label };
+        // v19 · tapping a real ledger month jumps straight into that month
+        const allNow = loadTxs();
+        const hasTx = allNow.some(function(t) { return String(t.date || '').slice(0, 7) === key; });
+        if (hasTx && activeMonth !== key) {
+          activeMonth = key;
+          scrubDay = null; stopScrubPlay(); wealthHoverIdx = -1; closeGoalPop();
+        }
         render();
-        const hasTx = loadTxs().some(function(t) { return String(t.date || '').slice(0, 7) === key; });
         if (hasTx) {
           const ledgerSec = document.querySelector('#ledgerCard');
           if (ledgerSec) {
@@ -11272,24 +12296,26 @@
   // ======================================================================
   let wrappedStyle = 'dark';
 
+  function wrappedMonthKey() {
+    // v19: Month Wrapped always operates on the currently selected month
+    return monthKeyParts(activeMonth) ? activeMonth : currentMonthKey();
+  }
   function wrappedMonthLabel() {
-    const n = new Date();
-    try { return n.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); } catch (_) { return ''; }
+    try { return monthKeyLabel(wrappedMonthKey()); } catch (_) { return ''; }
   }
   function wrappedMonthLong() {
-    const n = new Date();
-    try { return n.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); } catch (_) { return ''; }
+    try { return monthKeyLong(wrappedMonthKey()); } catch (_) { return ''; }
   }
   function wrappedSlug() {
-    const n = new Date();
-    const mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][n.getMonth()] || 'month';
-    return mon + '-' + n.getFullYear();
+    return monthKeySlug(wrappedMonthKey());
   }
   function wrappedStats() {
-    const txs = loadTxs();
+    const wmk = wrappedMonthKey();
+    const txs = loadTxs().filter(function(t) { return monthKeyOf(t.date) === wmk; });
     const caps = loadCaps();
     const now = new Date();
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const wp = monthKeyParts(wmk);
+    const daysInMonth = wp ? new Date(wp.y, wp.m, 0).getDate() : new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     let income = 0, expense = 0, invest = 0;
     const catTotals = {};
     for (const c of Object.keys(CATEGORIES)) catTotals[c] = 0;
